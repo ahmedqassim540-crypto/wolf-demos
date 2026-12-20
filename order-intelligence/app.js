@@ -66,6 +66,8 @@
   // ------------------------------------------------------------- shell
   function applyLang() {
     document.documentElement.lang = I18N.lang; document.documentElement.dir = I18N.lang === 'ar' ? 'rtl' : 'ltr';
+    // static text outside the app (demo footer) follows the language too
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
   }
   function shell(content) {
     const nav = ['dashboard', 'inbox', 'orders', 'review', 'master', 'settings', 'audit'];
@@ -97,6 +99,7 @@
     try { if (location.hash !== hsh) history.pushState({ view, id: state.orderId }, '', hsh); } catch (e) { /* file:// or sandbox */ }
     return render().then(toTop);
   }
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
   window.addEventListener('popstate', () => {
     if (!state.user) return;
     const s = fromHash() || { view: 'dashboard' };
@@ -220,7 +223,7 @@
         h('thead', {}, h('tr', {}, ['#', T('file'), T('type'), T('method'), T('status'), T('order'), ''].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, docs.map(d => h('tr', { class: d.parent_id ? 'child' : '' },
           h('td', {}, String(d.id)), h('td', { class: 'ellip', title: d.filename }, (d.parent_id ? '↳ ' : '') + d.filename),
-          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', {}, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
+          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', { class: 'wrap' }, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
           h('td', {}, d.order_id ? '#' + d.order_id : ''), h('td', {}, d.order_id ? h('button', { class: 'small', onclick: () => go('order', d.order_id) }, T('open')) : null))))))));
   }
 
@@ -302,7 +305,7 @@
     const lineRows = d.lines.map(l => {
       const m = l.match || {};
       let matchCell;
-      if (m.status === 'confirmed') matchCell = h('div', {}, h('strong', {}, m.sku), h('div', { class: 'small muted' }, m.method));
+      if (m.status === 'confirmed') matchCell = h('div', {}, h('strong', {}, m.sku), h('div', { class: 'small muted' }, I18N.t('m_' + m.method) === 'm_' + m.method ? (m.method || '') : I18N.t('m_' + m.method)));
       else {
         const remember = h('input', { type: 'checkbox', checked: !!v(l.sku) });
         const pick = h('select', { 'aria-label': T('choose_product'), disabled: !editable }, h('option', { value: '' }, T('choose_product')),
@@ -316,10 +319,10 @@
           } }, T('confirm')) : null);
       }
       const c = comp[l.key] || {};
-      const issues = (byLine[l.key] || []).map(f => h('span', { class: 'pill ' + (f.severity === 'critical' ? 'p-bad' : 'p-warn'), title: f.message }, I18N.f(f.code)));
+      const issues = (byLine[l.key] || []).map(f => h('span', { class: 'pill ' + (f.severity === 'critical' ? 'p-bad' : 'p-warn'), title: I18N.fdesc(f.code, f.message) || I18N.f(f.code) }, I18N.f(f.code)));
       return h('tr', { onclick: () => l.source && highlight(l.source.page, l.source.line) },
         h('th', { scope: 'row' }, l.key), ...['sku', 'description', 'quantity', 'unit', 'unit_price', 'discount_pct', 'line_total'].map(k => h('td', {}, fieldInput('lines', k, l[k], l.key))),
-        h('td', {}, matchCell), h('td', { class: 'small' }, c.margin_pct !== null && c.margin_pct !== undefined ? c.margin_pct + '%' : '—'), h('td', {}, issues));
+        h('td', { class: 'wrap' }, matchCell), h('td', { class: 'small' }, c.margin_pct !== null && c.margin_pct !== undefined ? c.margin_pct + '%' : '—'), h('td', {}, issues));
     });
     const linesBox = h('div', { class: 'tablewrap' }, h('table', { class: 'lines' },
       h('thead', {}, h('tr', {}, ['#', T('sku'), T('description'), T('quantity'), T('unit'), T('unit_price'), T('discount_pct'), T('line_total'), T('match'), T('margin'), T('col_check')].map(x => h('th', { scope: 'col' }, x)))),
@@ -344,7 +347,7 @@
           h('div', {}, h('strong', {}, I18N.f(f.code)), f.line ? ` · ${f.line}` : '', ' ', h('span', { class: 'pill p-' + (f.kind === 'confirmed' ? 'bad' : 'warn') }, T('kind_' + f.kind)),
             f.category ? h('span', { class: 'pill' }, T('cat_' + f.category)) : null,
             f.amount ? h('span', { class: 'amt' }, ' ' + money(f.amount, cur)) : null),
-          h('div', { class: 'small muted' }, f.message), Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : /price/.test(k) && x !== null && x !== '' && !isNaN(Number(x)) ? Number(x).toFixed(2) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
+          I18N.fdesc(f.code, f.message) ? h('div', { class: 'small muted' }, I18N.fdesc(f.code, f.message)) : null, Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : /price/.test(k) && x !== null && x !== '' && !isNaN(Number(x)) ? Number(x).toFixed(2) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
           done ? h('div', { class: 'small' }, '✓ ' + T('override') + ': ' + report.overrides.find(o => o.code === f.code && (o.line ?? null) === (f.line ?? null)).reason) :
             (canApprove && f.overridable && f.severity === 'critical' ? h('button', { class: 'small', onclick: async () => {
               const reason = prompt(T('override_reason')); if (!reason) return;
@@ -380,7 +383,7 @@
       report.blocking.length ? h('strong', { class: 'bad' }, T('blocking_n', report.blocking.length)) : (order.status === 'in_review' ? h('strong', { class: 'ok' }, T('ready')) : ''));
 
     return h('section', {},
-      h('div', { class: 'row between' }, h('h1', {}, `${T('order')} #${order.id} · ${v(d.header.po_number) || '—'}`), h('button', { class: 'ghost', onclick: () => go('orders') }, T('back_orders'))),
+      h('div', { class: 'row between' }, h('h1', {}, T('order'), ' ', h('bdi', {}, '#' + order.id), ' · ', h('bdi', {}, v(d.header.po_number) || '—')), h('button', { class: 'ghost', onclick: () => go('orders') }, T('back_orders'))),
       statusLine,
       h('div', { class: 'split' },
         h('div', { class: 'card' }, h('h2', {}, T('source')), h('p', { class: 'small muted' }, `${methodLabel(d.method)}${(d.warnings || []).length ? ' · ' + d.warnings.join('; ') : ''}`), srcPane),
