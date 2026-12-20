@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="robots" content="noindex">
+<title>Emma Brown — Palm Stays</title>
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6b4a'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">S</span><span>Palm Stays</span></div>
+    <nav class="nav">
+              <a href="today.html" class=""><span class="ic">🏠</span>Today          </a>
+              <a href="calendar.html" class=""><span class="ic">📅</span>Calendar          </a>
+              <a href="bookings.html" class="on"><span class="ic">🧾</span>Bookings          <span class="badge">1</span></a>
+              <a href="units.html" class=""><span class="ic">🏘️</span>Units          </a>
+              <a href="cleaning.html" class=""><span class="ic">🧹</span>Cleaning          </a>
+              <a href="reports.html" class=""><span class="ic">📊</span>Reports          </a>
+              <a href="settings.html" class=""><span class="ic">⚙️</span>Settings          </a>
+          </nav>
+    <div class="foot">
+      <div class="who">Abu Qasim · Admin</div>
+      <a href="bookings.ar.html">العربية</a> ·
+      <a href="login.html">Log out</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <span class="logo sm mobile-only">S</span>
+      <h1>Emma Brown</h1>
+      <a class="pill" href="bookings.html">← Back</a>      <a class="pill mobile-only" href="bookings.ar.html">ع</a>
+      <a class="pill mobile-only" href="login.html" title="Log out">🚪</a>
+    </header>
+    <div class="content">
+    
+  <div class="card summary">
+    <div class="sum-main">
+      <div>
+        <div class="big">Emma Brown</div>
+        <div class="mut">🌇 Rooftop Loft · Wed 30 December → Sat 2 January · 3 nights · 1 👤</div>
+      </div>
+      <div class="tags"><span class="tag src" style="--c:#7c3aed"><i class="dot" style="background:#7c3aed"></i>Gathern</span><span class="tag ok">Confirmed</span></div>
+    </div>
+        <div class="money-row">
+      <div><span class="l">Total</span><b>330 USD</b></div>
+      <div><span class="l">Paid</span><b>99 USD</b></div>
+      <div><span class="l">Balance</span><b class="bad-t">231 USD</b></div>
+    </div>
+        <div class="btns">
+                    <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/15550001444?text=Hi%20Emma%20%F0%9F%91%8B%0AWelcome%20to%20Rooftop%20Loft%21%0ACheck-in%3A%20Wed%2030%20December%20from%2015%3A00%0ACheck-out%3A%20Sat%202%20January%20by%2011%3A00%0AAddress%3A%2012%20Harbor%20Street%2C%20Floor%203%0ASee%20you%20soon%21">WhatsApp · Send check-in info</a>
+        <a class="btn ghost" href="tel:+15550001444">📞 Call</a>
+                          <form method="post" class="inline" data-confirm="Cancel this booking?"><input type="hidden" name="act" value="cancel"><button class="btn ghost bad-t">Cancel booking</button></form>
+          </div>
+      </div>
+
+<form method="post" class="card f" id="bform"
+      data-weekend="5,6"
+      data-units='[{&quot;id&quot;:1,&quot;base&quot;:120,&quot;wk&quot;:150,&quot;clean&quot;:30},{&quot;id&quot;:2,&quot;base&quot;:70,&quot;wk&quot;:85,&quot;clean&quot;:20},{&quot;id&quot;:3,&quot;base&quot;:260,&quot;wk&quot;:320,&quot;clean&quot;:60},{&quot;id&quot;:4,&quot;base&quot;:95,&quot;wk&quot;:115,&quot;clean&quot;:25}]'>
+    <h3>✏️ Edit</h3>
+  <div class="grid g2">
+    <label>Unit      <select name="unit_id" id="fUnit" ><option value="1">🌊 Seaview Apartment</option><option value="2">🏙️ City Studio</option><option value="3">🌿 Garden Villa</option><option value="4" selected>🌇 Rooftop Loft</option></select>
+    </label>
+    <label>Channel      <select name="source" ><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option><option value="vrbo">Vrbo</option><option value="gathern" selected>Gathern</option><option value="direct">Direct</option><option value="other">Other</option></select>
+    </label>
+    <label>Check-in<input type="date" name="check_in" id="fIn" value="2026-12-30" required ></label>
+    <label>Check-out<input type="date" name="check_out" id="fOut" value="2027-01-02" required ></label>
+    <label>Status      <select name="status"><option value="confirmed" selected>Confirmed</option><option value="pending">Request</option><option value="blocked">Blocked</option><option value="cancelled">Cancelled</option></select>
+    </label>
+    <label>Guests<input type="number" name="guests" min="1" max="50" value="1"></label>
+    <label>Guest name<input name="guest_name" value="Emma Brown"></label>
+    <label>Phone <small class="mut">(WhatsApp)</small><input name="guest_phone" value="+15550001444" inputmode="tel" placeholder="+9665…"></label>
+    <label>Email<input name="guest_email" type="email" value=""></label>
+    <div></div>
+    <label>Total (USD)
+      <span class="input-btn"><input name="total" id="fTotal" inputmode="decimal" value="330">
+      <button type="button" class="btn sm ghost" id="calcBtn" title="Use the unit prices">🧮 Calculate</button></span>
+      <small class="mut" id="calcOut"></small>
+    </label>
+    <label>Paid (USD)<input name="paid" inputmode="decimal" value="99"></label>
+  </div>
+  <label>Notes<textarea name="notes" rows="3"></textarea></label>
+    <div class="btns">
+    <button class="btn acc">Save</button>
+    <a class="btn ghost" href="bookings.html">Cancel</a>
+  </div>
+</form>
+  <form method="post" class="danger-zone" data-confirm="Delete permanently?"><input type="hidden" name="act" value="delete">
+    <button class="btn sm ghost bad-t">🗑 Delete booking</button>
+      </form>
+    </div>
+  </main>
+  <nav class="tabbar">
+              <a href="today.html" class=""><span>🏠</span>Today</a>
+          <a href="calendar.html" class=""><span>📅</span>Calendar</a>
+          <a href="bookings.html" class=""><span>🧾</span>Bookings</a>
+          <a href="cleaning.html" class=""><span>🧹</span>Cleaning</a>
+          <a href="reports.html" class=""><span>📊</span>Reports</a>
+        <a href="settings.html" class=""><span>☰</span>More</a>  </nav>
+</div>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>

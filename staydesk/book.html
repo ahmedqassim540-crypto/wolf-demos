@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palm Stays</title>
+<meta name="description" content="">
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body class="site"><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<header class="site-top">
+  <a class="brand" href="book.html"><span class="logo">S</span>Palm Stays</a>
+  <a class="pill" href="book.ar.html">العربية</a>
+</header>
+<main class="site-main">
+  <section class="site-hero">
+    <h1>Book your stay directly</h1>
+    <p>Best price, no booking fees. Choose a place, pick your dates and send a request — we confirm quickly on WhatsApp.</p>
+  </section>
+  <div class="grid g3 units">
+          <a class="card unit-card" href="book-1.html">
+        <div class="ph" style="background:#0891b2">🌊</div>
+        <div class="body">
+          <div class="t">Seaview Apartment</div>
+          <div class="s">2 🛏 · 4 👤</div>
+          <div class="price">from <b>120 USD</b> / night</div>
+        </div>
+      </a>
+          <a class="card unit-card" href="book-2.html">
+        <div class="ph" style="background:#7c3aed">🏙️</div>
+        <div class="body">
+          <div class="t">City Studio</div>
+          <div class="s">1 🛏 · 2 👤</div>
+          <div class="price">from <b>70 USD</b> / night</div>
+        </div>
+      </a>
+          <a class="card unit-card" href="book-3.html">
+        <div class="ph" style="background:#16a34a">🌿</div>
+        <div class="body">
+          <div class="t">Garden Villa</div>
+          <div class="s">4 🛏 · 8 👤</div>
+          <div class="price">from <b>260 USD</b> / night</div>
+        </div>
+      </a>
+          <a class="card unit-card" href="book-4.html">
+        <div class="ph" style="background:#ea580c">🌇</div>
+        <div class="body">
+          <div class="t">Rooftop Loft</div>
+          <div class="s">1 🛏 · 3 👤</div>
+          <div class="price">from <b>95 USD</b> / night</div>
+        </div>
+      </a>
+          </div>
+</main>
+<footer class="site-foot">© 2026 Palm Stays</footer>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>

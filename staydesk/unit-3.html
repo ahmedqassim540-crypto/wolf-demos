@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="robots" content="noindex">
+<title>🌿 Garden Villa — Palm Stays</title>
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6b4a'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">S</span><span>Palm Stays</span></div>
+    <nav class="nav">
+              <a href="today.html" class=""><span class="ic">🏠</span>Today          </a>
+              <a href="calendar.html" class=""><span class="ic">📅</span>Calendar          </a>
+              <a href="bookings.html" class=""><span class="ic">🧾</span>Bookings          <span class="badge">1</span></a>
+              <a href="units.html" class="on"><span class="ic">🏘️</span>Units          </a>
+              <a href="cleaning.html" class=""><span class="ic">🧹</span>Cleaning          </a>
+              <a href="reports.html" class=""><span class="ic">📊</span>Reports          </a>
+              <a href="settings.html" class=""><span class="ic">⚙️</span>Settings          </a>
+          </nav>
+    <div class="foot">
+      <div class="who">Abu Qasim · Admin</div>
+      <a href="units.ar.html">العربية</a> ·
+      <a href="login.html">Log out</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <span class="logo sm mobile-only">S</span>
+      <h1>🌿 Garden Villa</h1>
+      <a class="pill" href="units.html">← Back</a>      <a class="pill mobile-only" href="units.ar.html">ع</a>
+      <a class="pill mobile-only" href="login.html" title="Log out">🚪</a>
+    </header>
+    <div class="content">
+    
+<div class="card" id="sync">
+  <h3>⟳ Calendar sync</h3>
+  <p class="mut small">Connect each channel once. StayDesk imports its bookings and sends your blocked dates back, so you never get double bookings.</p>
+
+  <h4>1. Import from channels</h4>
+    <form method="post" class="add-channel">
+    <input type="hidden" name="act" value="add_channel">
+    <select name="source"><option value="airbnb" selected>Airbnb</option><option value="booking">Booking.com</option><option value="vrbo">Vrbo</option><option value="gathern">Gathern</option><option value="other">Other</option></select>
+    <input name="url" placeholder="https://www.airbnb.com/calendar/ical/….ics" required>
+    <button class="btn">＋ Connect</button>
+  </form>
+  <details class="help"><summary>Where do I find the calendar link?</summary>
+    <ul>
+      <li><b>Airbnb:</b> Listings → your listing → Availability → Connect calendars → Export calendar → copy the link.</li>
+      <li><b>Booking.com:</b> Extranet → Rates &amp; Availability → Sync calendars → Export calendar → copy the link.</li>
+      <li><b>Vrbo:</b> Calendar → Import &amp; export → Export calendar → copy the link.</li>
+      <li><b>Gathern:</b> Gathern does not offer a calendar link at the moment. Add its bookings manually with the channel &quot;Gathern&quot; so they block your other calendars.</li>
+    </ul>
+  </details>
+
+  <h4>2. Export to channels</h4>
+  <p class="mut small">Paste this link in each channel&#039;s &quot;Import calendar&quot; setting so dates booked elsewhere get blocked there.</p>
+      <div class="copy-row">
+      <span class="tag"><i class="dot" style="background:#ff5a5f"></i>For Airbnb</span>
+      <input readonly value="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=airbnb" onclick="this.select()">
+      <button type="button" class="btn sm ghost" data-copy="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=airbnb">Copy</button>
+    </div>
+      <div class="copy-row">
+      <span class="tag"><i class="dot" style="background:#1d4ed8"></i>For Booking.com</span>
+      <input readonly value="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=booking" onclick="this.select()">
+      <button type="button" class="btn sm ghost" data-copy="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=booking">Copy</button>
+    </div>
+      <div class="copy-row">
+      <span class="tag"><i class="dot" style="background:#0891b2"></i>For Vrbo</span>
+      <input readonly value="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=vrbo" onclick="this.select()">
+      <button type="button" class="btn sm ghost" data-copy="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f&amp;exclude=vrbo">Copy</button>
+    </div>
+      <div class="copy-row">
+      <span class="tag"><i class="dot" style="background:#64708a"></i>Any other site</span>
+      <input readonly value="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f" onclick="this.select()">
+      <button type="button" class="btn sm ghost" data-copy="https://yourdomain.com/staydesk/ical.php?unit=3&amp;token=420e8970948a035e254b607f">Copy</button>
+    </div>
+    <form method="post" class="inline" data-confirm="The old link will stop working. You must paste the new one in every channel. Continue?"><input type="hidden" name="act" value="new_token"><button class="link-btn small">Create a new secret link (the old one stops working)</button></form>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card f">
+    <h3>🏠 Unit details</h3>
+  <div class="grid g2">
+    <label>Name<input name="name" value="Garden Villa" required placeholder="e.g. Seaview Apartment 2B"></label>
+    <div class="grid g2">
+      <label>Icon<input name="emoji" value="🌿" maxlength="8"></label>
+      <label>Color<input type="color" name="color" value="#16a34a"></label>
+    </div>
+    <label>Bedrooms<input type="number" name="bedrooms" min="0" value="4"></label>
+    <label>Max guests<input type="number" name="capacity" min="1" value="8"></label>
+    <label>Nightly price (USD)<input name="base_rate" inputmode="decimal" value="260"></label>
+    <label>Weekend price (USD)<input name="weekend_rate" inputmode="decimal" value="320" placeholder="optional"></label>
+    <label>Cleaning fee (USD)<input name="cleaning_fee" inputmode="decimal" value="60"></label>
+    <label>Minimum nights<input type="number" name="min_nights" min="1" value="2"></label>
+    <label>Check-in time<input type="time" name="checkin_time" value="15:00"></label>
+    <label>Check-out time<input type="time" name="checkout_time" value="11:00"></label>
+    <label>Default cleaner<select name="cleaner_id"><option value="">—</option><option value="3" selected>Amina</option></select></label>
+    <label>Owner<select name="owner_id"><option value="" selected>—</option><option value="2">Khalid A.</option></select></label>
+    <label>Management commission %<input name="commission_pct" inputmode="decimal" value="0"></label>
+    <label>Address<input name="address" value="12 Harbor Street, Floor 3"></label>
+  </div>
+  <label>Description <small class="mut">(shown on the booking site)</small><textarea name="description" rows="4">Bright, comfortable place close to everything. Fast Wi-Fi, full kitchen and self check-in.</textarea></label>
+  <label>House rules<textarea name="house_rules" rows="2">No smoking. No parties.</textarea></label>
+  <label>Photo <small class="mut">(JPG / PNG / WebP, 4 MB)</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="check"><input type="checkbox" name="is_public" value="1" checked> Show on the booking site</label>
+  <div class="btns"><button class="btn acc">Save</button></div>
+</form>
+  <form method="post" class="danger-zone" data-confirm="Delete this unit with all its past bookings and expenses?"><input type="hidden" name="act" value="delete"><button class="btn sm ghost bad-t">🗑 Delete unit</button></form>
+    </div>
+  </main>
+  <nav class="tabbar">
+              <a href="today.html" class=""><span>🏠</span>Today</a>
+          <a href="calendar.html" class=""><span>📅</span>Calendar</a>
+          <a href="bookings.html" class=""><span>🧾</span>Bookings</a>
+          <a href="cleaning.html" class=""><span>🧹</span>Cleaning</a>
+          <a href="reports.html" class=""><span>📊</span>Reports</a>
+        <a href="settings.html" class="on"><span>☰</span>More</a>  </nav>
+</div>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>

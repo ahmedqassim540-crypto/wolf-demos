@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="robots" content="noindex">
+<title>Reports — Palm Stays</title>
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6b4a'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">S</span><span>Palm Stays</span></div>
+    <nav class="nav">
+              <a href="today.html" class=""><span class="ic">🏠</span>Today          </a>
+              <a href="calendar.html" class=""><span class="ic">📅</span>Calendar          </a>
+              <a href="bookings.html" class=""><span class="ic">🧾</span>Bookings          <span class="badge">1</span></a>
+              <a href="units.html" class=""><span class="ic">🏘️</span>Units          </a>
+              <a href="cleaning.html" class=""><span class="ic">🧹</span>Cleaning          </a>
+              <a href="reports.html" class="on"><span class="ic">📊</span>Reports          </a>
+              <a href="settings.html" class=""><span class="ic">⚙️</span>Settings          </a>
+          </nav>
+    <div class="foot">
+      <div class="who">Abu Qasim · Admin</div>
+      <a href="reports.ar.html">العربية</a> ·
+      <a href="login.html">Log out</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <span class="logo sm mobile-only">S</span>
+      <h1>Reports</h1>
+      <div class="seg"><a href="reports.html">‹</a><a class="on">December 2026</a><a href="reports.html">›</a></div><button class="pill noprint" onclick="window.print()">🖨️ <span class="hide-sm">Print</span></button>      <a class="pill mobile-only" href="reports.ar.html">ع</a>
+      <a class="pill mobile-only" href="login.html" title="Log out">🚪</a>
+    </header>
+    <div class="content">
+      <form class="toolbar noprint" method="get"><input type="hidden" name="p" value="reports"><input type="hidden" name="m" value="2026-12">
+    <select name="owner" onchange="this.form.submit()"><option value="" selected>All units</option><option value="2">Owner statement: Khalid A.</option></select>
+  </form>
+
+<div class="print-head">
+  <div><b>Palm Stays</b><br>Monthly report</div>
+  <div>December 2026<br><small>Generated 2026-12-20</small></div>
+</div>
+
+
+<div class="grid g4 stats">
+  <div class="card stat"><div class="n sm">7,251.55 USD</div><div class="l">Revenue</div></div>
+  <div class="card stat"><div class="n">40%</div><div class="l">Occupancy · 50 nights</div></div>
+  <div class="card stat"><div class="n sm">875.17 USD</div><div class="l">Management commission + Expenses</div></div>
+  <div class="card stat"><div class="n sm ok-t">6,376.38 USD</div><div class="l">Net</div></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h3>📈 Revenue — last 6 months</h3>
+  <div class="bars">
+          <div class="bcol "><span class="bv">0</span><span class="b" style="height:2%"></span><span class="bl">Jul</span></div>
+          <div class="bcol "><span class="bv">0</span><span class="b" style="height:2%"></span><span class="bl">Aug</span></div>
+          <div class="bcol "><span class="bv">0</span><span class="b" style="height:2%"></span><span class="bl">Sep</span></div>
+          <div class="bcol "><span class="bv">0</span><span class="b" style="height:2%"></span><span class="bl">Oct</span></div>
+          <div class="bcol "><span class="bv">1,842</span><span class="b" style="height:25%"></span><span class="bl">Nov</span></div>
+          <div class="bcol cur"><span class="bv">7,252</span><span class="b" style="height:100%"></span><span class="bl">Dec</span></div>
+      </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h3>🏘️ By unit</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Unit</th><th>Nights</th><th>Occupancy</th><th>Avg / night</th><th>Revenue</th><th>Management commission</th><th>Expenses</th><th>Net</th></tr></thead>
+    <tbody>
+          <tr><td><span class="dot" style="background:#0891b2"></span> 🌊 Seaview Apartment</td>
+        <td>15</td><td>48%</td><td>131.50 USD</td>
+        <td>1,972.50 USD</td><td>394.50 USD <small class="mut">(20%)</small></td>
+        <td>45 USD</td><td><b>1,533 USD</b></td></tr>
+          <tr><td><span class="dot" style="background:#7c3aed"></span> 🏙️ City Studio</td>
+        <td>14</td><td>45%</td><td>78.81 USD</td>
+        <td>1,103.33 USD</td><td>220.67 USD <small class="mut">(20%)</small></td>
+        <td>120 USD</td><td><b>762.67 USD</b></td></tr>
+          <tr><td><span class="dot" style="background:#16a34a"></span> 🌿 Garden Villa</td>
+        <td>10</td><td>32%</td><td>298.57 USD</td>
+        <td>2,985.71 USD</td><td>0 USD <small class="mut">(0%)</small></td>
+        <td>60 USD</td><td><b>2,925.71 USD</b></td></tr>
+          <tr><td><span class="dot" style="background:#ea580c"></span> 🌇 Rooftop Loft</td>
+        <td>11</td><td>35%</td><td>108.18 USD</td>
+        <td>1,190 USD</td><td>0 USD <small class="mut">(0%)</small></td>
+        <td>35 USD</td><td><b>1,155 USD</b></td></tr>
+            </tbody>
+        <tfoot><tr><td>Total</td><td>50</td><td>40%</td><td></td><td>7,251.55 USD</td><td>615.17 USD</td><td>260 USD</td><td>6,376.38 USD</td></tr></tfoot>
+      </table></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h3>🧾 Stays this month</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Guest</th><th>Unit</th><th>Dates</th><th>Channel</th><th>Nights in month</th><th>Amount</th></tr></thead>
+    <tbody>
+          <tr><td><a href="booking-15.html">Aisha Khan</a></td><td>Seaview Apartment</td>
+        <td>30 November → 4 December</td><td>Booking.com</td>
+        <td>3</td><td>382.50 USD</td></tr>
+          <tr><td><a href="booking-1.html">Sarah Miller</a></td><td>Seaview Apartment</td>
+        <td>17 December → 20 December</td><td>Airbnb</td>
+        <td>3</td><td>450 USD</td></tr>
+          <tr><td><a href="booking-2.html">James Lee</a></td><td>Seaview Apartment</td>
+        <td>21 December → 25 December</td><td>Booking.com</td>
+        <td>4</td><td>510 USD</td></tr>
+          <tr><td><a href="booking-3.html">Maria Garcia</a></td><td>Seaview Apartment</td>
+        <td>27 December → 1 January</td><td>Direct</td>
+        <td>5</td><td>630 USD</td></tr>
+          <tr><td><a href="booking-16.html">Noah Wilson</a></td><td>City Studio</td>
+        <td>5 December → 10 December</td><td>Direct</td>
+        <td>5</td><td>385 USD</td></tr>
+          <tr><td><a href="booking-5.html">Emma Brown</a></td><td>City Studio</td>
+        <td>19 December → 21 December</td><td>Gathern</td>
+        <td>2</td><td>175 USD</td></tr>
+          <tr><td><a href="booking-6.html">Lucas Martin</a></td><td>City Studio</td>
+        <td>22 December → 25 December</td><td>Airbnb</td>
+        <td>3</td><td>230 USD</td></tr>
+          <tr><td><a href="booking-7.html">Aisha Khan</a></td><td>City Studio</td>
+        <td>28 December → 3 January</td><td>Booking.com</td>
+        <td>4</td><td>313.33 USD</td></tr>
+          <tr><td><a href="booking-17.html">Sarah Miller</a></td><td>Garden Villa</td>
+        <td>25 November → 2 December</td><td>Airbnb</td>
+        <td>1</td><td>285.71 USD</td></tr>
+          <tr><td><a href="booking-8.html">Noah Wilson</a></td><td>Garden Villa</td>
+        <td>16 December → 22 December</td><td>Direct</td>
+        <td>6</td><td>1,740 USD</td></tr>
+          <tr><td><a href="booking-9.html">Sarah Miller</a></td><td>Garden Villa</td>
+        <td>25 December → 28 December</td><td>Airbnb</td>
+        <td>3</td><td>960 USD</td></tr>
+          <tr><td><a href="booking-18.html">James Lee</a></td><td>Rooftop Loft</td>
+        <td>8 December → 11 December</td><td>Booking.com</td>
+        <td>3</td><td>310 USD</td></tr>
+          <tr><td><a href="booking-11.html">Maria Garcia</a></td><td>Rooftop Loft</td>
+        <td>20 December → 22 December</td><td>Direct</td>
+        <td>2</td><td>215 USD</td></tr>
+          <tr><td><a href="booking-12.html">Omar Hassan</a></td><td>Rooftop Loft</td>
+        <td>23 December → 27 December</td><td>Vrbo</td>
+        <td>4</td><td>445 USD</td></tr>
+          <tr><td><a href="booking-13.html">Emma Brown</a></td><td>Rooftop Loft</td>
+        <td>30 December → 2 January</td><td>Gathern</td>
+        <td>2</td><td>220 USD</td></tr>
+            </tbody>
+  </table></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h3>💸 Expenses</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Date</th><th>Unit</th><th>Category</th><th>Note</th><th>Amount</th><th class="noprint"></th></tr></thead>
+    <tbody>
+          <tr><td>2026-12-05</td><td>Seaview Apartment</td><td>Supplies</td><td></td><td>45 USD</td>
+        <td class="noprint"><form method="post" class="inline" data-confirm="Delete permanently?"><input type="hidden" name="act" value="del_expense"><input type="hidden" name="id" value="1"><button class="link-btn bad-t">✕</button></form></td></tr>
+          <tr><td>2026-12-05</td><td>City Studio</td><td>Maintenance</td><td></td><td>120 USD</td>
+        <td class="noprint"><form method="post" class="inline" data-confirm="Delete permanently?"><input type="hidden" name="act" value="del_expense"><input type="hidden" name="id" value="2"><button class="link-btn bad-t">✕</button></form></td></tr>
+          <tr><td>2026-12-05</td><td>Garden Villa</td><td>Utilities</td><td></td><td>60 USD</td>
+        <td class="noprint"><form method="post" class="inline" data-confirm="Delete permanently?"><input type="hidden" name="act" value="del_expense"><input type="hidden" name="id" value="3"><button class="link-btn bad-t">✕</button></form></td></tr>
+          <tr><td>2026-12-05</td><td>Rooftop Loft</td><td>Cleaning</td><td></td><td>35 USD</td>
+        <td class="noprint"><form method="post" class="inline" data-confirm="Delete permanently?"><input type="hidden" name="act" value="del_expense"><input type="hidden" name="id" value="4"><button class="link-btn bad-t">✕</button></form></td></tr>
+            </tbody>
+  </table></div>
+      <form method="post" class="add-expense noprint"><input type="hidden" name="act" value="add_expense">
+      <select name="unit_id"><option value="1">🌊 Seaview Apartment</option><option value="2">🏙️ City Studio</option><option value="3">🌿 Garden Villa</option><option value="4">🌇 Rooftop Loft</option></select>
+      <input type="date" name="spent_on" value="2026-12-20">
+      <select name="category"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option><option value="utilities">Utilities</option><option value="supplies" selected>Supplies</option><option value="fees">Channel fees</option><option value="other">Other</option></select>
+      <input name="amount" inputmode="decimal" placeholder="Amount" required>
+      <input name="note" placeholder="Note">
+      <button class="btn sm">＋ Add expense</button>
+    </form>
+  </div>
+    </div>
+  </main>
+  <nav class="tabbar">
+              <a href="today.html" class=""><span>🏠</span>Today</a>
+          <a href="calendar.html" class=""><span>📅</span>Calendar</a>
+          <a href="bookings.html" class=""><span>🧾</span>Bookings</a>
+          <a href="cleaning.html" class=""><span>🧹</span>Cleaning</a>
+          <a href="reports.html" class="on"><span>📊</span>Reports</a>
+        <a href="settings.html" class=""><span>☰</span>More</a>  </nav>
+</div>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>

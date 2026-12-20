@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seaview Apartment — Palm Stays</title>
+<meta name="description" content="Bright, comfortable place close to everything. Fast Wi-Fi, full kitchen and self check-in.">
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body class="site"><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<header class="site-top">
+  <a class="brand" href="book.html"><span class="logo">S</span>Palm Stays</a>
+  <a class="pill" href="book-1.ar.html">العربية</a>
+</header>
+<main class="site-main"><div class="card thanks"><div class="big-ic">🎉</div>
+<h1>Request sent!</h1>
+<p>In the real app the request reaches your dashboard and the dates are held until you confirm.</p>
+<p class="mut">Seaview Apartment</p>
+<div class="pay-info"><b>How to pay</b><p>Bank transfer within 24 hours to confirm.</p></div>
+<a class="btn ghost" href="book.html">Back to all places</a></div></main>
+<footer class="site-foot">© 2026 Palm Stays</footer>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>

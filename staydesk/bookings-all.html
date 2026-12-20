@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="robots" content="noindex">
+<title>Bookings — Palm Stays</title>
+<link rel="stylesheet" href="assets/app.css?v=1.0.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6b4a'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>">
+<style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
+.app .side{height:calc(100vh - 34px)}
+.demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
+<body><div class="demo-bar">Live demo (read-only) · nothing is saved · The download contains the full PHP + MySQL app</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">S</span><span>Palm Stays</span></div>
+    <nav class="nav">
+              <a href="today.html" class=""><span class="ic">🏠</span>Today          </a>
+              <a href="calendar.html" class=""><span class="ic">📅</span>Calendar          </a>
+              <a href="bookings.html" class="on"><span class="ic">🧾</span>Bookings          <span class="badge">1</span></a>
+              <a href="units.html" class=""><span class="ic">🏘️</span>Units          </a>
+              <a href="cleaning.html" class=""><span class="ic">🧹</span>Cleaning          </a>
+              <a href="reports.html" class=""><span class="ic">📊</span>Reports          </a>
+              <a href="settings.html" class=""><span class="ic">⚙️</span>Settings          </a>
+          </nav>
+    <div class="foot">
+      <div class="who">Abu Qasim · Admin</div>
+      <a href="bookings-all.ar.html">العربية</a> ·
+      <a href="login.html">Log out</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <span class="logo sm mobile-only">S</span>
+      <h1>Bookings</h1>
+      <a class="pill" href="#" data-demo-off="1">⬇ CSV</a><a class="btn acc sm" href="booking-new.html">＋ <span class="hide-sm">New booking</span></a>      <a class="pill mobile-only" href="bookings-all.ar.html">ع</a>
+      <a class="pill mobile-only" href="login.html" title="Log out">🚪</a>
+    </header>
+    <div class="content">
+    <form class="toolbar" method="get">
+  <input type="hidden" name="p" value="bookings">
+  <input type="hidden" name="view" value="all">
+  <input name="q" value="" placeholder="Search guest, phone, email…">
+  <select name="unit" onchange="this.form.submit()"><option value="" selected>All units</option><option value="1">🌊 Seaview Apartment</option><option value="2">🏙️ City Studio</option><option value="3">🌿 Garden Villa</option><option value="4">🌇 Rooftop Loft</option></select>
+  <select name="src" onchange="this.form.submit()"><option value="" selected>All channels</option><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option><option value="vrbo">Vrbo</option><option value="gathern">Gathern</option><option value="direct">Direct</option><option value="other">Other</option></select>
+</form>
+<div class="seg wrap" style="margin-bottom:14px">
+      <a class="" href="bookings.html">Upcoming</a>
+      <a class="" href="bookings-pending.html">Requests</a>
+      <a class="" href="bookings-past.html">Past</a>
+      <a class="" href="bookings-cancelled.html">Cancelled</a>
+      <a class="on" href="bookings-all.html">All</a>
+  </div>
+<div class="card list">
+        <a class="row link" href="booking-17.html">
+      <span class="dot" style="background:#16a34a"></span>
+      <span class="grow">
+        <span class="t">Sarah Miller</span>
+        <span class="s">🌿 Garden Villa · Wed 25 November → Wed 2 December · 7 nights</span>
+      </span>
+      <span class="end">
+                  <b>2,000 USD</b>                <span class="tags"><span class="tag src" style="--c:#ff5a5f"><i class="dot" style="background:#ff5a5f"></i>Airbnb</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-15.html">
+      <span class="dot" style="background:#0891b2"></span>
+      <span class="grow">
+        <span class="t">Aisha Khan</span>
+        <span class="s">🌊 Seaview Apartment · Mon 30 November → Fri 4 December · 4 nights</span>
+      </span>
+      <span class="end">
+                  <b>510 USD</b>                <span class="tags"><span class="tag src" style="--c:#1d4ed8"><i class="dot" style="background:#1d4ed8"></i>Booking.com</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-16.html">
+      <span class="dot" style="background:#7c3aed"></span>
+      <span class="grow">
+        <span class="t">Noah Wilson</span>
+        <span class="s">🏙️ City Studio · Sat 5 December → Thu 10 December · 5 nights</span>
+      </span>
+      <span class="end">
+                  <b>385 USD</b>                <span class="tags"><span class="tag src" style="--c:#16a34a"><i class="dot" style="background:#16a34a"></i>Direct</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-18.html">
+      <span class="dot" style="background:#ea580c"></span>
+      <span class="grow">
+        <span class="t">James Lee</span>
+        <span class="s">🌇 Rooftop Loft · Tue 8 December → Fri 11 December · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>310 USD</b>                <span class="tags"><span class="tag src" style="--c:#1d4ed8"><i class="dot" style="background:#1d4ed8"></i>Booking.com</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-8.html">
+      <span class="dot" style="background:#16a34a"></span>
+      <span class="grow">
+        <span class="t">Noah Wilson</span>
+        <span class="s">🌿 Garden Villa · Wed 16 December → Tue 22 December · 6 nights</span>
+      </span>
+      <span class="end">
+                  <b>1,740 USD</b>                <span class="tags"><span class="tag src" style="--c:#16a34a"><i class="dot" style="background:#16a34a"></i>Direct</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-1.html">
+      <span class="dot" style="background:#0891b2"></span>
+      <span class="grow">
+        <span class="t">Sarah Miller</span>
+        <span class="s">🌊 Seaview Apartment · Thu 17 December → Sun 20 December · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>450 USD</b>                <span class="tags"><span class="tag src" style="--c:#ff5a5f"><i class="dot" style="background:#ff5a5f"></i>Airbnb</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-5.html">
+      <span class="dot" style="background:#7c3aed"></span>
+      <span class="grow">
+        <span class="t">Emma Brown</span>
+        <span class="s">🏙️ City Studio · Sat 19 December → Mon 21 December · 2 nights</span>
+      </span>
+      <span class="end">
+                  <b>175 USD</b>                <span class="tags"><span class="tag src" style="--c:#7c3aed"><i class="dot" style="background:#7c3aed"></i>Gathern</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-11.html">
+      <span class="dot" style="background:#ea580c"></span>
+      <span class="grow">
+        <span class="t">Maria Garcia</span>
+        <span class="s">🌇 Rooftop Loft · Sun 20 December → Tue 22 December · 2 nights</span>
+      </span>
+      <span class="end">
+                  <b>215 USD</b><span class="s bad-t">Balance 150 USD</span>                <span class="tags"><span class="tag src" style="--c:#16a34a"><i class="dot" style="background:#16a34a"></i>Direct</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-2.html">
+      <span class="dot" style="background:#0891b2"></span>
+      <span class="grow">
+        <span class="t">James Lee</span>
+        <span class="s">🌊 Seaview Apartment · Mon 21 December → Fri 25 December · 4 nights</span>
+      </span>
+      <span class="end">
+                  <b>510 USD</b><span class="s bad-t">Balance 357 USD</span>                <span class="tags"><span class="tag src" style="--c:#1d4ed8"><i class="dot" style="background:#1d4ed8"></i>Booking.com</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-6.html">
+      <span class="dot" style="background:#7c3aed"></span>
+      <span class="grow">
+        <span class="t">Lucas Martin</span>
+        <span class="s">🏙️ City Studio · Tue 22 December → Fri 25 December · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>230 USD</b><span class="s bad-t">Balance 161 USD</span>                <span class="tags"><span class="tag src" style="--c:#ff5a5f"><i class="dot" style="background:#ff5a5f"></i>Airbnb</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-12.html">
+      <span class="dot" style="background:#ea580c"></span>
+      <span class="grow">
+        <span class="t">Omar Hassan</span>
+        <span class="s">🌇 Rooftop Loft · Wed 23 December → Sun 27 December · 4 nights</span>
+      </span>
+      <span class="end">
+                  <b>445 USD</b><span class="s bad-t">Balance 311 USD</span>                <span class="tags"><span class="tag src" style="--c:#0891b2"><i class="dot" style="background:#0891b2"></i>Vrbo</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-9.html">
+      <span class="dot" style="background:#16a34a"></span>
+      <span class="grow">
+        <span class="t">Sarah Miller</span>
+        <span class="s">🌿 Garden Villa · Fri 25 December → Mon 28 December · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>960 USD</b><span class="s bad-t">Balance 672 USD</span>                <span class="tags"><span class="tag src" style="--c:#ff5a5f"><i class="dot" style="background:#ff5a5f"></i>Airbnb</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-3.html">
+      <span class="dot" style="background:#0891b2"></span>
+      <span class="grow">
+        <span class="t">Maria Garcia</span>
+        <span class="s">🌊 Seaview Apartment · Sun 27 December → Fri 1 January · 5 nights</span>
+      </span>
+      <span class="end">
+                  <b>630 USD</b><span class="s bad-t">Balance 441 USD</span>                <span class="tags"><span class="tag src" style="--c:#16a34a"><i class="dot" style="background:#16a34a"></i>Direct</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-7.html">
+      <span class="dot" style="background:#7c3aed"></span>
+      <span class="grow">
+        <span class="t">Aisha Khan</span>
+        <span class="s">🏙️ City Studio · Mon 28 December → Sun 3 January · 6 nights</span>
+      </span>
+      <span class="end">
+                  <b>470 USD</b><span class="s bad-t">Balance 329 USD</span>                <span class="tags"><span class="tag src" style="--c:#1d4ed8"><i class="dot" style="background:#1d4ed8"></i>Booking.com</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-13.html">
+      <span class="dot" style="background:#ea580c"></span>
+      <span class="grow">
+        <span class="t">Emma Brown</span>
+        <span class="s">🌇 Rooftop Loft · Wed 30 December → Sat 2 January · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>330 USD</b><span class="s bad-t">Balance 231 USD</span>                <span class="tags"><span class="tag src" style="--c:#7c3aed"><i class="dot" style="background:#7c3aed"></i>Gathern</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-10.html">
+      <span class="dot" style="background:#16a34a"></span>
+      <span class="grow">
+        <span class="t">James Lee</span>
+        <span class="s">🌿 Garden Villa · Fri 1 January → Tue 5 January · 4 nights</span>
+      </span>
+      <span class="end">
+                  <b>1,220 USD</b><span class="s bad-t">Balance 854 USD</span>                <span class="tags"><span class="tag src" style="--c:#1d4ed8"><i class="dot" style="background:#1d4ed8"></i>Booking.com</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-20.html">
+      <span class="dot" style="background:#7c3aed"></span>
+      <span class="grow">
+        <span class="t">Chloe Davis</span>
+        <span class="s">🏙️ City Studio · Mon 4 January → Thu 7 January · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>230 USD</b><span class="s bad-t">Balance 230 USD</span>                <span class="tags"><span class="tag src" style="--c:#16a34a"><i class="dot" style="background:#16a34a"></i>Direct</span><span class="tag warn">Request</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-4.html">
+      <span class="dot" style="background:#0891b2"></span>
+      <span class="grow">
+        <span class="t">Omar Hassan</span>
+        <span class="s">🌊 Seaview Apartment · Tue 5 January → Fri 8 January · 3 nights</span>
+      </span>
+      <span class="end">
+                  <b>390 USD</b><span class="s bad-t">Balance 273 USD</span>                <span class="tags"><span class="tag src" style="--c:#0891b2"><i class="dot" style="background:#0891b2"></i>Vrbo</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-14.html">
+      <span class="dot" style="background:#ea580c"></span>
+      <span class="grow">
+        <span class="t">Lucas Martin</span>
+        <span class="s">🌇 Rooftop Loft · Thu 7 January → Tue 12 January · 5 nights</span>
+      </span>
+      <span class="end">
+                  <b>540 USD</b><span class="s bad-t">Balance 378 USD</span>                <span class="tags"><span class="tag src" style="--c:#ff5a5f"><i class="dot" style="background:#ff5a5f"></i>Airbnb</span></span>
+      </span>
+    </a>
+      <a class="row link" href="booking-19.html">
+      <span class="dot" style="background:#16a34a"></span>
+      <span class="grow">
+        <span class="t">Blocked</span>
+        <span class="s">🌿 Garden Villa · Sat 9 January → Tue 12 January · 3 nights</span>
+      </span>
+      <span class="end">
+                <span class="tags"><span class="tag src" style="--c:#64708a"><i class="dot" style="background:#64708a"></i>Other</span><span class="tag ">Blocked</span></span>
+      </span>
+    </a>
+  </div>
+    </div>
+  </main>
+  <nav class="tabbar">
+              <a href="today.html" class=""><span>🏠</span>Today</a>
+          <a href="calendar.html" class=""><span>📅</span>Calendar</a>
+          <a href="bookings.html" class="on"><span>🧾</span>Bookings</a>
+          <a href="cleaning.html" class=""><span>🧹</span>Cleaning</a>
+          <a href="reports.html" class=""><span>📊</span>Reports</a>
+        <a href="settings.html" class=""><span>☰</span>More</a>  </nav>
+</div>
+<script src="assets/app.js?v=1.0.0"></script>
+<script>
+(function(){var L=document.documentElement.lang==='ar'?'ar':'en';var T={"en": "Demo mode: changes are not saved. Buy StayDesk to use it for real.", "ar": "وضع العرض: التغييرات لا تُحفظ. اشترِ StayDesk لتستخدمه فعليًا."};
+function toast(){var t=document.createElement('div');t.className='demo-toast';t.textContent=T[L];document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();e.stopImmediatePropagation();
+ var go=f.getAttribute('data-demo-go');if(go){location.href=go;return}
+ if(f.method.toLowerCase()==='get'){var s=f.querySelector('select');if(s&&f.getAttribute('data-demo-get')){location.href=f.getAttribute('data-demo-get')}return}
+ toast()},true);
+document.querySelectorAll('select[onchange]').forEach(function(s){s.removeAttribute('onchange')});
+document.querySelectorAll('a[data-demo-off]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast()})});
+})();
+</script></body>
+</html>
