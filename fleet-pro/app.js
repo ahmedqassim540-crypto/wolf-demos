@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:11:28.796Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:18:41.750Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1479,7 +1479,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     language: 'Language', english: 'English', arabic: 'العربية', notes: 'Notes', status: 'Status', date: 'Date', vehicle: 'Vehicle', amount: 'Amount', currency: 'Currency',
     total: 'Total', type: 'Type', name: 'Name', description: 'Description', reference: 'Reference', provider: 'Provider', category: 'Category', kind: 'Kind',
     demo_banner: 'Public demo — synthetic sample data stored only in this browser. Some product features are limited.', demo_reset: 'Reset demo data', demo_buy: 'Get the full version',
-    demo_limited: 'Available in the full version', demo_cap: 'The demo is limited to {n} vehicles.',
+    demo_limited: 'Available in the full version', demo_import_cap: 'The demo imports the first 200 rows of a file; the full version imports up to 20,000.', choose_file: 'Choose file', no_file_chosen: 'No file chosen', demo_cap: 'The demo is limited to {n} vehicles.',
     // nav
     nav_dashboard: 'Dashboard', nav_vehicles: 'Vehicles', nav_maintenance: 'Maintenance', nav_workorders: 'Work orders', nav_inspections: 'Inspections', nav_defects: 'Defects',
     nav_fuel: 'Fuel', nav_parts: 'Parts & stock', nav_costs: 'Costs & revenue', nav_renewals: 'Renewals', nav_finance: 'Financial intelligence', nav_scenarios: 'Keep / repair / replace',
@@ -1616,7 +1616,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     language: 'اللغة', english: 'English', arabic: 'العربية', notes: 'ملاحظات', status: 'الحالة', date: 'التاريخ', vehicle: 'المركبة', amount: 'المبلغ', currency: 'العملة',
     total: 'الإجمالي', type: 'النوع', name: 'الاسم', description: 'الوصف', reference: 'المرجع', provider: 'الجهة', category: 'التصنيف', kind: 'النوع',
     demo_banner: 'عرض تجريبي عام — بيانات تجريبية مصطنعة محفوظة في هذا المتصفح فقط. بعض مزايا المنتج محدودة.', demo_reset: 'إعادة البيانات التجريبية', demo_buy: 'احصل على النسخة الكاملة',
-    demo_limited: 'متاح في النسخة الكاملة', demo_cap: 'العرض التجريبي محدود بـ {n} مركبة.',
+    demo_limited: 'متاح في النسخة الكاملة', demo_import_cap: 'العرض التجريبي يستورد أول 200 صف من الملف فقط؛ النسخة الكاملة تستورد حتى 20,000 صف.', choose_file: 'اختر ملفًا', no_file_chosen: 'لم يتم اختيار ملف', demo_cap: 'العرض التجريبي محدود بـ {n} مركبة.',
     nav_dashboard: 'لوحة التحكم', nav_vehicles: 'المركبات', nav_maintenance: 'الصيانة الدورية', nav_workorders: 'أوامر العمل', nav_inspections: 'الفحوصات', nav_defects: 'الأعطال',
     nav_fuel: 'الوقود', nav_parts: 'قطع الغيار والمخزون', nav_costs: 'التكاليف والإيرادات', nav_renewals: 'التجديدات', nav_finance: 'التحليل المالي', nav_scenarios: 'إبقاء / إصلاح / استبدال',
     nav_reports: 'التقارير', nav_import: 'الاستيراد', nav_data: 'النسخ الاحتياطي والبيانات', nav_settings: 'الإعدادات', nav_users: 'المستخدمون والصلاحيات', nav_audit: 'سجل التدقيق', nav_help: 'المساعدة والترخيص',
@@ -2161,6 +2161,15 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   };
   UI.bytes = function (n) { return n > 1048576 ? UI.num(n / 1048576, 1) + ' MB' : UI.num(n / 1024, 0) + ' KB'; };
 
+  // File picker with translated text (the browser's own file input text is not translatable).
+  UI.filePicker = function (id, accept) {
+    return '<span class="file-pick"><input type="file" class="file-input" id="' + esc(id) + '" accept="' + esc(accept) + '">' +
+      '<span class="btn" aria-hidden="true">' + esc(T('choose_file')) + '</span> <span class="file-name muted">' + esc(T('no_file_chosen')) + '</span></span>';
+  };
+  if (root.document) root.document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('file-input')) return;
+    var n = t.parentNode.querySelector('.file-name'); if (n) n.textContent = t.files && t.files[0] ? t.files[0].name : T('no_file_chosen');
+  });
   WFP.UI = UI;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -3150,8 +3159,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     render: function () {
       var html = '<p class="lead">' + esc(T('imp_intro')) + '</p><section class="card"><div class="grid">' +
         '<label class="fld"><span>' + esc(T('imp_kind')) + '</span><select id="imp-kind">' + ['vehicles', 'fuel', 'transactions', 'parts'].map(function (k) { return '<option value="' + k + '"' + (imp.kind === k ? ' selected' : '') + '>' + esc(T('nav_' + (k === 'transactions' ? 'costs' : k))) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="fld"><span>' + esc(T('imp_file')) + '</span><input type="file" id="imp-file" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>' +
-        '<p><button class="btn sm" data-act="impTemplate">' + esc(T('imp_template')) + '</button> <small class="muted">' + esc(T('imp_limits')) + (WFP.BUILD.demo ? ' ' + esc(T('demo_limited')) + ': 200' : '') + '</small></p></section><div id="imp-step" aria-live="polite"></div>';
+        '<label class="fld"><span>' + esc(T('imp_file')) + '</span>' + UI.filePicker('imp-file', '.csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') + '</label></div>' +
+        '<p><button class="btn sm" data-act="impTemplate">' + esc(T('imp_template')) + '</button> <small class="muted">' + esc(T('imp_limits')) + (WFP.BUILD.demo ? ' ' + esc(T('demo_import_cap')) : '') + '</small></p></section><div id="imp-step" aria-live="polite"></div>';
       return html;
     },
     mount: function (el) {
@@ -3256,7 +3265,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   A.sample = async function () {
     if (!can('*')) { UI.toast(T('no_permission'), 'bad'); return; }
     if (D().vehicles.length && !(await UI.confirm(T('load_sample'), { danger: true }))) return;
-    var data = WFP.seed.seed({ today: today(), vehicles: WFP.BUILD.demo ? 24 : 24, currency: D().settings.baseCurrency || 'USD' });
+    var data = WFP.seed.seed({ today: today(), vehicles: 24, currency: D().settings.baseCurrency || 'USD' });
     data.settings = Object.assign({}, data.settings, { language: D().settings.language, requireLogin: D().settings.requireLogin, digits: D().settings.digits });
     data.users = D().users; data.audit = D().audit;
     try { await S().replaceAll(data, 'seed'); UI.toast(T('saved')); WFP.app.boot(true); } catch (e) { WFP.app.handleError(e); }
