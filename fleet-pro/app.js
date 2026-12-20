@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:53:23.560Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:06:55.918Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1513,7 +1513,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     // maintenance
     task: 'Service task', interval_days: 'Every (days)', interval_distance: 'Every (distance)', soon_days: 'Warn days before', soon_distance: 'Warn distance before',
     last_date: 'Last done (date)', last_odometer: 'Last done (odometer)', recurring: 'Recurring', active: 'Active', due_date: 'Due date', due_odometer: 'Due at odometer',
-    days_left: 'Days left', distance_left: 'Distance left', over_by: '{v} overdue', days_over: '{n} days overdue', in_days: 'in {n} day(s)', add_schedule: 'Add schedule', due_list: 'Due list', schedules: 'Schedules',
+    days_left: 'Days left', distance_left: 'Distance left', over_by: '{v} overdue', days_over: '{d} overdue', in_days: 'in {d}', due_today_txt: 'due today', add_schedule: 'Add schedule', due_list: 'Due list', schedules: 'Schedules',
     ds_overdue: 'Overdue', ds_due: 'Due', ds_soon: 'Due soon', ds_ok: 'OK', ds_unknown: 'Needs data', create_wo: 'Create work order', mark_done: 'Record as done',
     schedule_needs_interval: 'Set a time interval, a distance interval, or both.',
     // work orders
@@ -1551,6 +1551,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     downtime_cost: 'Downtime cost', result_alloc: 'Result after declared allocations', distance: 'Distance', cost_per: 'Direct cost per {u}', full_cost_per: 'Full cost per {u}', margin: 'Contribution margin',
     downtime_days: 'Downtime days', data_warnings: 'Data warnings', flags: 'Flags', trace: 'Show source records', trace_title: 'Where these numbers come from', excluded: 'Excluded (not counted)',
     fleet_total: 'Fleet total', incomplete_n: '{n} vehicle(s) have incomplete data — check warnings before deciding.', not_net_profit: 'Not net profit: allocations are your declared assumptions.',
+    sc_pick_hint: 'Choose a vehicle above to compare keeping, repairing or replacing it.', sc_suggest: 'Vehicles the financial analysis flags for review:',
     fl_high_cost: 'High cost per distance', fl_negative_contribution: 'Negative contribution', fl_negative_after_allocations: 'Negative after allocations', fl_incomplete_data: 'Incomplete data',
     w_no_opening_odometer: 'No odometer reading at period start (distance may be understated)', w_zero_distance: 'No distance recorded', w_missing_depreciation_inputs: 'Depreciation inputs missing (price, life or in-service date)',
     w_residual_above_price: 'Residual value is above purchase price', w_no_revenue: 'No revenue recorded', w_no_fuel_records: 'Distance recorded but no fuel entries', w_pending_work_orders: 'Open work orders not yet counted',
@@ -1645,7 +1646,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     tab_overview: 'نظرة عامة', tab_history: 'سجل الصيانة', tab_money: 'المالية', tab_odometer: 'سجل العداد',
     task: 'مهمة الصيانة', interval_days: 'كل (يوم)', interval_distance: 'كل (مسافة)', soon_days: 'التنبيه قبل (يوم)', soon_distance: 'التنبيه قبل (مسافة)',
     last_date: 'آخر تنفيذ (تاريخ)', last_odometer: 'آخر تنفيذ (عداد)', recurring: 'متكرر', active: 'فعّال', due_date: 'تاريخ الاستحقاق', due_odometer: 'مستحق عند العداد',
-    days_left: 'الأيام المتبقية', distance_left: 'المسافة المتبقية', over_by: 'متأخرة {v}', days_over: 'متأخرة {n} يوم', in_days: 'بعد {n} يوم', add_schedule: 'إضافة جدول صيانة', due_list: 'قائمة الاستحقاق', schedules: 'الجداول',
+    days_left: 'الأيام المتبقية', distance_left: 'المسافة المتبقية', over_by: 'متأخرة {v}', days_over: 'متأخرة {d}', in_days: 'بعد {d}', due_today_txt: 'مستحقة اليوم', add_schedule: 'إضافة جدول صيانة', due_list: 'قائمة الاستحقاق', schedules: 'الجداول',
     ds_overdue: 'متأخرة', ds_due: 'مستحقة', ds_soon: 'قريبة', ds_ok: 'سليمة', ds_unknown: 'تحتاج بيانات', create_wo: 'إنشاء أمر عمل', mark_done: 'تسجيل كمنفّذة',
     schedule_needs_interval: 'حدّد فترة زمنية أو فترة مسافة أو كليهما.',
     wo_number: 'رقم الأمر', title: 'العنوان', priority: 'الأولوية', opened: 'تاريخ الفتح', completed: 'تاريخ الإنجاز', labour: 'العمالة', parts: 'قطع الغيار', external: 'خدمات خارجية',
@@ -1676,6 +1677,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     downtime_cost: 'تكلفة التوقف', result_alloc: 'النتيجة بعد التوزيعات المعلنة', distance: 'المسافة', cost_per: 'التكلفة المباشرة لكل {u}', full_cost_per: 'التكلفة الكاملة لكل {u}', margin: 'هامش المساهمة',
     downtime_days: 'أيام التوقف', data_warnings: 'تنبيهات البيانات', flags: 'مؤشرات', trace: 'عرض السجلات المصدر', trace_title: 'من أين جاءت هذه الأرقام', excluded: 'مستبعد (غير محسوب)',
     fleet_total: 'إجمالي الأسطول', incomplete_n: '{n} مركبة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', not_net_profit: 'ليست صافي ربح: التوزيعات هي افتراضاتك المعلنة.',
+    sc_pick_hint: 'اختر مركبة من الأعلى لمقارنة إبقائها أو إصلاحها أو استبدالها.', sc_suggest: 'مركبات يقترح التحليل المالي مراجعتها:',
     fl_high_cost: 'تكلفة عالية لكل مسافة', fl_negative_contribution: 'مساهمة سالبة', fl_negative_after_allocations: 'سالبة بعد التوزيع', fl_incomplete_data: 'بيانات ناقصة',
     w_no_opening_odometer: 'لا توجد قراءة عداد عند بداية الفترة (قد تكون المسافة أقل من الحقيقة)', w_zero_distance: 'لا توجد مسافة مسجلة', w_missing_depreciation_inputs: 'بيانات الإهلاك ناقصة (السعر أو العمر أو تاريخ التشغيل)',
     w_residual_above_price: 'القيمة المتبقية أعلى من سعر الشراء', w_no_revenue: 'لا يوجد إيراد مسجل', w_no_fuel_records: 'توجد مسافة بدون سجلات وقود', w_pending_work_orders: 'أوامر عمل مفتوحة لم تُحتسب بعد',
@@ -1954,7 +1956,18 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
 
   /** Human text for remaining distance / days (negative = overdue). */
   UI.distLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('over_by', { v: UI.dist(-n) }) : UI.dist(n); };
-  UI.daysLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('days_over', { n: UI.num(-n, 0) }) : T('in_days', { n: UI.num(n, 0) }); };
+  // "3 days" / "1 day" in English; Arabic uses its own number agreement (يوم واحد، يومين، 3 أيام، 11 يومًا).
+  UI.dayCount = function (n) {
+    n = Math.abs(n);
+    if (WFP.i18n.getLang() === 'ar') {
+      if (n === 1) return 'يوم واحد';
+      if (n === 2) return 'يومين';
+      var r = n % 100;
+      return UI.num(n, 0) + (r >= 3 && r <= 10 ? ' أيام' : ' يومًا');
+    }
+    return UI.num(n, 0) + (n === 1 ? ' day' : ' days');
+  };
+  UI.daysLeft = function (n) { if (n === null || n === undefined) return '—'; if (n === 0) return T('due_today_txt'); return n < 0 ? T('days_over', { d: UI.dayCount(n) }) : T('in_days', { d: UI.dayCount(n) }); };
   /** Short description of why a schedule is due: the trigger that fired first. */
   UI.dueText = function (st) {
     var parts = [];
@@ -2903,7 +2916,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       html += UI.table([
         { key: 'v', label: 'vehicle', render: function (r) { return plateLink(r.vehicleId); } }, { key: 'type', label: 'renewal_type', render: function (r) { return esc(T('rt_' + r.type)); } },
         { key: 'provider', label: 'provider' }, { key: 'reference', label: 'reference' }, { key: 'expiryDate', label: 'expiry', render: function (r) { return esc(UI.date(r.expiryDate)); } },
-        { key: 'st', label: 'status', render: function (r) { return UI.statusBadge('rs_', r.st.status) + (r.st.daysLeft !== null ? ' <small class="muted">' + esc(UI.num(r.st.daysLeft, 0)) + '</small>' : ''); } },
+        { key: 'st', label: 'status', render: function (r) { return UI.statusBadge('rs_', r.st.status) + (r.st.daysLeft !== null ? ' <small class="muted">' + esc(UI.daysLeft(r.st.daysLeft)) + '</small>' : ''); } },
         { key: 'a', label: 'actions', render: function (r) { return can('edit') ? '<button class="btn sm" data-act="renew" data-id="' + esc(r.id) + '">' + esc(T('renew')) + '</button> <button class="btn sm" data-act="editRenewal" data-id="' + esc(r.id) + '">' + esc(T('edit')) + '</button>' : ''; } }
       ], rows);
       return html;
@@ -3033,7 +3046,17 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     render: function (p) {
       var db = D(), vid = p && p[0];
       var html = '<p class="lead">' + esc(T('sc_intro')) + '</p><div class="toolbar"><form class="filters" id="sc-pick"><label class="inl">' + esc(T('vehicle')) + ' ' + sel('vehicle', [['', '—']].concat(UI.vehicleOptions().map(function (o) { return [o[0], o[1]]; })), vid) + '</label></form></div>';
-      if (!vid || !S().get('vehicles', vid)) return html;
+      if (!vid || !S().get('vehicles', vid)) {
+        // first visit: say what to do, and offer the vehicles the analysis flags for review
+        var flagged = [];
+        try {
+          var a12 = FIN.analyze(db, { from: C.addDays(C.addMonths(today(), -12), 1), to: today(), today: today() });
+          flagged = a12.vehicles.filter(function (r) { return r.flags.some(function (f) { return f !== 'incomplete_data'; }); }).slice(0, 4);
+        } catch (e) { flagged = []; }
+        html += '<div class="card"><p>' + esc(T(db.vehicles.length ? 'sc_pick_hint' : 'no_records')) + '</p>' +
+          (flagged.length ? '<p class="muted small">' + esc(T('sc_suggest')) + '</p><p class="btns">' + flagged.map(function (r) { return '<a class="btn sm" href="#/scenarios/' + esc(r.vehicleId) + '"><bdi>' + esc(r.plate) + '</bdi> · ' + esc(T('fl_' + r.flags.filter(function (f) { return f !== 'incomplete_data'; })[0])) + '</a>'; }).join(' ') + '</p>' : '') + '</div>';
+        return html;
+      }
       var d = FIN.scenarioDefaults(db, vid, today());
       var fieldsTop = [{ key: 'horizonMonths', label: 'horizon', type: 'number', integer: true, min: 1 }, { key: 'monthlyDistance', label: 'monthly_distance', type: 'number', min: 0 }, { key: 'monthlyRevenue', label: 'monthly_revenue', type: 'money', min: 0 }, { key: 'dailyRevenueAtRisk', label: 'daily_rev_risk', type: 'money', min: 0 }];
       html += '<form id="sc-form" class="form"><div class="grid">' + fieldsTop.map(function (f) { return inputHtml(f, d[f.key]); }).join('') + '</div><div class="sc-cols">' +
