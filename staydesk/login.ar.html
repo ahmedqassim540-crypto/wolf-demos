@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/app.css?v=1.0.0">
 <style>.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:7px 10px;position:relative;z-index:50}
 .app .side{height:calc(100vh - 34px)}
+body.auth-page,body.site{padding-top:34px}body.auth-page .demo-bar,body.site .demo-bar{position:fixed;top:0;left:0;right:0}
 .demo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f1f3d;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 24px #0004;max-width:90vw;text-align:center}</style></head>
 <body class="auth-page"><div class="demo-bar">عرض تجريبي (للقراءة فقط) · لا يتم حفظ أي شيء · الملف المباع فيه البرنامج الكامل PHP + MySQL</div>
 <div class="auth-box">
@@ -16,7 +17,7 @@
   <form method="post" class="card f" data-demo-go="today.ar.html">
     <h2 style="margin:0">أهلًا بعودتك</h2>
     <p class="mut" style="margin:0">سجّل دخولك لإدارة وحداتك.</p>
-            <label>البريد<input name="email" type="email" value="" value="demo@staydesk.app" autocomplete="username"></label>
+            <label>البريد<input name="email" type="email" value="demo@staydesk.app" autocomplete="username"></label>
     <label>كلمة المرور<input name="password" type="password" value="demo1234" autocomplete="current-password"></label>
     <button class="btn acc big">دخول</button>
   </form>
