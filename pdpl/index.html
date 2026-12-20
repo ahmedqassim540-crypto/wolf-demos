@@ -497,7 +497,7 @@ function applyTheme() {
  document.documentElement.style.setProperty("--brand", c);
  document.documentElement.style.setProperty("--brand2", darken(c, .22));
  document.documentElement.lang = L(); document.documentElement.dir = L() === "ar" ? "rtl" : "ltr";
- document.title = brandName() + " — " + T("product");
+ document.title = S.settings.brand ? brandName() + " — " + T("product") : T("product") + (CFG.DEMO ? " — Demo" : "");
 }
 function ring(p, size) {
  const s = size || 120, r = s / 2 - 10, C = 2 * Math.PI * r, off = C * (1 - p / 100);
