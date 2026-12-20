@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropLease — Demo | إدارة العقارات والحجوزات</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F6F6;--card:#fff;--ink:#1D2B2F;--mute:#6B7C80;--line:#E3E9E9;--acc:#1F6F6B;--acc2:#E4F0EE;--sand:#D8B982;--warn:#B4532A;}
+  body{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .btn{background:var(--acc);color:#fff;border-radius:10px;padding:.55rem 1rem;font-weight:500}
+  .btn:hover{filter:brightness(1.1)} .btn-o{border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem;background:#fff}
+  .inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:.55rem .75rem;background:#fff;outline:none}
+  .inp:focus,.btn:focus-visible,.btn-o:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .tab{padding:.5rem 1rem;border-radius:10px;color:var(--mute);white-space:nowrap}
+  .tab.on{background:var(--acc2);color:var(--acc);font-weight:600}
+  .pill{font-size:.75rem;padding:.15rem .6rem;border-radius:999px;white-space:nowrap}
+  .ok{background:#E4F0EE;color:#1F6F6B}.wait{background:#F8EBD3;color:#8A5E14}.bad{background:#F7E2D9;color:var(--warn)}.gray{background:#ECEFEF;color:#55666A}
+  .scroll-x{overflow-x:auto}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(135deg,#17524F 0%,#1F6F6B 55%,#2E8A84 100%)">
+  <div class="w-full max-w-4xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl" style="background:#fff">
+    <div class="hidden md:flex flex-col justify-between p-10 text-white" style="background:linear-gradient(160deg,#1F6F6B,#17524F)">
+      <div>
+        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-semibold" style="background:var(--sand);color:#17524F">P</div><div class="text-2xl font-semibold">PropLease</div></div>
+        <h2 class="text-3xl font-semibold leading-snug mt-10">أدِر وحداتك المفروشة وحجوزاتك من مكان واحد</h2>
+        <p class="mt-3 text-sm" style="color:#D6E8E5">Rental CRM &amp; booking dashboard</p>
+      </div>
+      <ul class="space-y-3 text-sm" style="color:#E4F0EE">
+        <li>✓ لوحة دخل شهري ونسبة إشغال لكل وحدة</li>
+        <li>✓ حجوزات بدون تعارض، وحالة دفع بضغطة</li>
+        <li>✓ تنبيهات الدخول والمغادرة القريبة</li>
+        <li>✓ قاعدة بيانات سحابية (Supabase) أو تشغيل محلي</li>
+      </ul>
+    </div>
+    <form id="loginForm" class="p-8 sm:p-10 space-y-5">
+      <div>
+        <div class="md:hidden flex items-center gap-2 mb-4"><div class="w-9 h-9 rounded-lg flex items-center justify-center font-semibold text-white" style="background:var(--acc)">P</div><div class="text-xl font-semibold" style="color:var(--acc)">PropLease</div></div>
+        <h1 class="text-2xl font-semibold">تسجيل الدخول</h1>
+        <p class="text-sm mt-1" style="color:var(--mute)">سجّل الدخول لإدارة وحداتك وحجوزاتك</p>
+      </div>
+      <p id="ldemo" class="text-sm rounded-xl p-3 hidden" style="background:var(--acc2);color:var(--acc)"></p>
+      <label class="block text-sm font-medium">البريد الإلكتروني
+        <input id="lu" class="inp mt-1" type="email" autocomplete="username" required></label>
+      <label class="block text-sm font-medium">كلمة المرور
+        <input id="lp" class="inp mt-1" type="password" autocomplete="current-password" required></label>
+      <p id="lerr" class="text-sm hidden" style="color:var(--warn)"></p>
+      <button id="lbtn" class="btn w-full py-3" type="submit">تسجيل الدخول</button>
+      <button id="ltoggle" type="button" class="text-sm underline hidden" style="color:var(--acc)">إنشاء حساب جديد</button>
+      <p id="lhint" class="text-xs" style="color:var(--mute)"></p>
+      <p class="text-xs pt-2" style="color:var(--mute)">© PropLease</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden min-h-screen">
+  <div class="text-center text-sm text-white py-1.5" style="background:var(--acc)">نسخة تجريبية — البيانات وهمية · Demo version — sample data · <button id="resetDemo" class="underline">إعادة البيانات التجريبية</button></div>
+  <header class="bg-white border-b" style="border-color:var(--line)">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="font-semibold text-lg" style="color:var(--acc)">PropLease</div>
+      <nav class="flex gap-1 scroll-x" aria-label="التنقل">
+        <button class="tab on" data-t="dash">لوحة التحكم</button>
+        <button class="tab" data-t="props">العقارات</button>
+        <button class="tab" data-t="books">الحجوزات</button>
+      </nav>
+      <button id="logout" class="btn-o text-sm">خروج</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- Dashboard -->
+    <section id="dash" class="space-y-6">
+      <div id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="card p-5 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h2 class="font-semibold">الدخل الشهري</h2>
+            <div class="flex gap-3 text-xs" style="color:var(--mute)">
+              <span><i class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:var(--acc)"></i>مدفوع</span>
+              <span><i class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:var(--sand)"></i>مستحق</span>
+            </div>
+          </div>
+          <div id="chart" class="scroll-x"></div>
+        </div>
+        <div class="card p-5">
+          <h2 class="font-semibold mb-4">نسبة الإشغال هذا الشهر</h2>
+          <div id="occ" class="space-y-4"></div>
+        </div>
+      </div>
+      <div class="card p-5">
+        <h2 class="font-semibold mb-3">مغادرات ودخول قريبة</h2>
+        <ul id="soon" class="divide-y" style="border-color:var(--line)"></ul>
+      </div>
+    </section>
+
+    <!-- Properties -->
+    <section id="props" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="font-semibold text-lg">العقارات والوحدات</h2>
+        <button class="btn" id="addPropBtn">إضافة وحدة</button>
+      </div>
+      <form id="propForm" class="card p-4 hidden grid sm:grid-cols-5 gap-3 items-end">
+        <label class="text-sm sm:col-span-2">اسم الوحدة<input name="name" class="inp mt-1" required></label>
+        <label class="text-sm">النوع
+          <select name="type" class="inp mt-1"><option>استوديو</option><option>غرفة وصالة</option><option>غرفتان وصالة</option></select></label>
+        <label class="text-sm">السعر لليلة (ر.س)<input name="price" type="number" min="1" class="inp mt-1" required></label>
+        <button class="btn">حفظ</button>
+      </form>
+      <div id="propList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Bookings -->
+    <section id="books" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="font-semibold text-lg">الحجوزات</h2>
+        <div class="flex gap-2">
+          <select id="bf" class="inp !w-auto">
+            <option value="all">كل الحجوزات</option><option value="paid">مدفوعة</option>
+            <option value="partial">مدفوعة جزئياً</option><option value="unpaid">غير مدفوعة</option></select>
+          <button class="btn" id="addBookBtn">حجز جديد</button>
+        </div>
+      </div>
+      <form id="bookForm" class="card p-4 hidden grid sm:grid-cols-6 gap-3 items-end">
+        <label class="text-sm sm:col-span-2">اسم العميل<input name="client" class="inp mt-1" required></label>
+        <label class="text-sm">الوحدة<select name="unit" id="bunit" class="inp mt-1"></select></label>
+        <label class="text-sm">الدخول<input name="in" type="date" class="inp mt-1" required></label>
+        <label class="text-sm">الخروج<input name="out" type="date" class="inp mt-1" required></label>
+        <label class="text-sm">الدفع
+          <select name="pay" class="inp mt-1"><option value="unpaid">غير مدفوع</option><option value="partial">جزئي</option><option value="paid">مدفوع</option></select></label>
+        <p id="berr" class="text-sm sm:col-span-5 hidden" style="color:var(--warn)"></p>
+        <button class="btn sm:col-start-6">حفظ الحجز</button>
+      </form>
+      <div class="card scroll-x">
+        <table class="w-full text-sm min-w-[720px]">
+          <thead style="color:var(--mute)"><tr class="text-right border-b" style="border-color:var(--line)">
+            <th class="p-3 font-medium">العميل</th><th class="p-3 font-medium">الوحدة</th>
+            <th class="p-3 font-medium">الدخول</th><th class="p-3 font-medium">الخروج</th>
+            <th class="p-3 font-medium">الإجمالي</th><th class="p-3 font-medium">حالة الدفع</th><th class="p-3"></th></tr></thead>
+          <tbody id="bookRows"></tbody>
+        </table>
+        <p id="bookEmpty" class="p-6 text-center text-sm hidden" style="color:var(--mute)">لا توجد حجوزات مطابقة. أضف حجزاً جديداً للبدء.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ====== CONFIG: paste your Supabase values (see SETUP.md). Leave empty for demo mode. ====== */
+const SUPABASE_URL=''; /* DEMO BUILD */   // e.g. https://abcdxyz.supabase.co
+const SUPABASE_KEY='';   // the "anon public" key
+const CLOUD=!!(SUPABASE_URL&&SUPABASE_KEY&&window.supabase);
+const sb=CLOUD?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5, today=new Date(new Date().toDateString());
+const addD=(d,n)=>new Date(+d+n*DAY), iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmtD=s=>pd(s).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{day:'numeric',month:'short'});
+const money=n=>Math.round(n).toLocaleString('en-US')+' ر.س';
+const nights=b=>Math.max(1,Math.round((pd(b.out)-pd(b.in))/DAY));
+const unitOf=id=>S.units.find(u=>u.id===id)||{name:'محذوفة',price:0};
+const total=b=>nights(b)*unitOf(b.unit).price;
+const PAY={paid:['مدفوع','ok'],partial:['جزئي','wait'],unpaid:['غير مدفوع','bad']};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+/* ---------- state (saved in the browser) ---------- */
+const KEY='proplease_demo_v1';
+function seed(){
+  const r=(o,n)=>({in:iso(addD(today,o)),out:iso(addD(today,o+n))});
+  return {
+    units:[
+      {id:'u1',name:'استوديو 101 — حطين',type:'استوديو',price:230},
+      {id:'u2',name:'استوديو 102 — حطين',type:'استوديو',price:230},
+      {id:'u3',name:'غرفة وصالة 201 — حطين',type:'غرفة وصالة',price:340},
+      {id:'u4',name:'غرفة وصالة 202 — حطين',type:'غرفة وصالة',price:340}],
+    bookings:[
+      {id:1,client:'محمد العتيبي',unit:'u1',...r(-35,6),pay:'paid'},
+      {id:2,client:'سارة القحطاني',unit:'u3',...r(-70,10),pay:'paid'},
+      {id:3,client:'فهد الدوسري',unit:'u2',...r(-20,12),pay:'paid'},
+      {id:4,client:'نورة الشمري',unit:'u4',...r(-12,9),pay:'paid'},
+      {id:5,client:'عبدالله الحربي',unit:'u1',...r(-3,5),pay:'partial'},
+      {id:6,client:'ريم الزهراني',unit:'u3',...r(-2,7),pay:'paid'},
+      {id:7,client:'خالد المطيري',unit:'u2',...r(4,6),pay:'unpaid'},
+      {id:8,client:'هند السبيعي',unit:'u4',...r(8,14),pay:'partial'},
+      {id:9,client:'يوسف العنزي',unit:'u1',...r(14,4),pay:'unpaid'},
+      {id:10,client:'لينا الغامدي',unit:'u3',...r(-100,20),pay:'paid'},
+      {id:11,client:'ماجد البقمي',unit:'u2',...r(-130,15),pay:'paid'}]
+  };
+}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.units)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- data layer: Supabase (cloud) or localStorage (demo) ---------- */
+const db={async load(){
+  if(!CLOUD)return;
+  const [u,b]=await Promise.all([sb.from('units').select('*').order('created_at'),sb.from('bookings').select('*').order('check_in',{ascending:false})]);
+  if(u.error||b.error){alert('تعذّر تحميل البيانات: '+(u.error||b.error).message);return}
+  S={units:u.data.map(x=>({id:x.id,name:x.name,type:x.type,price:+x.price})),
+     bookings:b.data.map(x=>({id:x.id,client:x.client,unit:x.unit_id,in:x.check_in,out:x.check_out,pay:x.pay}))};
+}};
+async function act(demo,cloud){
+  if(CLOUD){const r=await cloud();if(r.error){alert('تعذّر الحفظ: '+r.error.message);return}await db.load()}
+  else{demo();save()}
+  render();
+}
+
+/* ---------- login ---------- */
+const AUTH='proplease_auth';
+const authed=()=>{try{return sessionStorage.getItem(AUTH)==='1'}catch(e){return false}};
+function showApp(on){$('#login').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on);if(on)render()}
+const showErr=m=>{$('#lerr').textContent=m;$('#lerr').classList.toggle('hidden',!m)};
+let signup=false;
+if(CLOUD)$('#ltoggle').classList.remove('hidden');
+else{$('#lu').value='demo@proplease.com';$('#lp').value='demo1234';$('#ldemo').textContent='نسخة تجريبية: اكتب أي بريد وكلمة مرور واضغط تسجيل الدخول. البيانات وهمية وتُحفظ في متصفحك فقط. · Demo: any email and password work.';$('#ldemo').classList.remove('hidden')}
+$('#ltoggle').onclick=()=>{signup=!signup;$('#lbtn').textContent=signup?'إنشاء حساب':'تسجيل الدخول';$('#ltoggle').textContent=signup?'لديّ حساب بالفعل':'إنشاء حساب جديد'};
+async function enter(){await db.load();showApp(true)}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();showErr('');
+  const em=$('#lu').value.trim(),pw=$('#lp').value;
+  if(!CLOUD){
+    if(em&&pw){try{sessionStorage.setItem(AUTH,'1')}catch(x){}showApp(true)}
+    else showErr('اكتب البريد وكلمة المرور.');
+    return;
+  }
+  const r=signup?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error)return showErr(r.error.message.startsWith('Invalid login')?'البريد أو كلمة المرور غير صحيحة.':r.error.message);
+  if(!r.data.session)return showErr('تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.');
+  enter();
+});
+$('#logout').onclick=async()=>{if(CLOUD)await sb.auth.signOut();else{try{sessionStorage.removeItem(AUTH)}catch(e){}}showApp(false)};
+
+/* ---------- tabs ---------- */
+$$('.tab').forEach(t=>t.onclick=()=>{
+  $$('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['dash','props','books'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==t.dataset.t));
+});
+
+/* ---------- computations ---------- */
+function isBookedNow(u){return S.bookings.some(b=>b.unit===u.id&&pd(b.in)<=today&&today<pd(b.out))}
+function monthlyIncome(count=6){
+  const out=[];
+  for(let i=count-1;i>=0;i--){
+    const m=new Date(today.getFullYear(),today.getMonth()-i,1);
+    out.push({y:m.getFullYear(),m:m.getMonth(),paid:0,due:0});
+  }
+  S.bookings.forEach(b=>{
+    const p=unitOf(b.unit).price;
+    for(let d=pd(b.in);d<pd(b.out);d=addD(d,1)){
+      const slot=out.find(o=>o.y===d.getFullYear()&&o.m===d.getMonth());
+      if(!slot)continue;
+      if(b.pay==='paid')slot.paid+=p;
+      else if(b.pay==='partial'){slot.paid+=p/2;slot.due+=p/2}
+      else slot.due+=p;
+    }
+  });
+  return out;
+}
+function occupancy(u){
+  const y=today.getFullYear(),m=today.getMonth(),dim=new Date(y,m+1,0).getDate();
+  const s=new Date(y,m,1),e=new Date(y,m+1,1);let n=0;
+  S.bookings.filter(b=>b.unit===u.id).forEach(b=>{
+    const a=Math.max(+pd(b.in),+s),z=Math.min(+pd(b.out),+e);
+    if(z>a)n+=Math.round((z-a)/DAY);
+  });
+  return Math.min(100,Math.round(n/dim*100));
+}
+
+/* ---------- render ---------- */
+function render(){renderDash();renderProps();renderBooks()}
+
+function renderDash(){
+  const inc=monthlyIncome(),cur=inc[inc.length-1];
+  const occs=S.units.map(occupancy),avg=occs.length?Math.round(occs.reduce((a,b)=>a+b,0)/occs.length):0;
+  const booked=S.units.filter(isBookedNow).length;
+  const pending=S.bookings.filter(b=>b.pay!=='paid').length;
+  const k=[['دخل هذا الشهر (مدفوع)',money(cur.paid)],['مستحق التحصيل',money(cur.due)],
+           ['متوسط الإشغال',avg+'%'],['الوحدات المحجوزة الآن',booked+' من '+S.units.length]];
+  $('#kpis').innerHTML=k.map(([l,v])=>`<div class="card p-4"><div class="text-xs" style="color:var(--mute)">${l}</div><div class="text-xl font-semibold mt-1">${v}</div></div>`).join('');
+
+  const max=Math.max(1,...inc.map(o=>o.paid+o.due)),H=180,W=Math.max(420,inc.length*70);
+  let svg=`<svg viewBox="0 0 ${W} ${H+28}" class="w-full" style="min-width:420px" role="img" aria-label="الدخل الشهري">`;
+  inc.forEach((o,i)=>{
+    const x=i*(W/inc.length)+14,bw=W/inc.length-28,hp=o.paid/max*H,hd=o.due/max*H;
+    svg+=`<rect x="${x}" y="${H-hp}" width="${bw}" height="${hp}" rx="5" fill="#1F6F6B"/>`+
+         `<rect x="${x}" y="${H-hp-hd}" width="${bw}" height="${hd}" rx="5" fill="#D8B982"/>`+
+         `<text x="${x+bw/2}" y="${H-hp-hd-6}" text-anchor="middle" font-size="11" fill="#6B7C80">${Math.round((o.paid+o.due)/1000*10)/10}k</text>`+
+         `<text x="${x+bw/2}" y="${H+18}" text-anchor="middle" font-size="12" fill="#1D2B2F">${MON[o.m]}</text>`;
+  });
+  $('#chart').innerHTML=svg+'</svg>';
+
+  $('#occ').innerHTML=S.units.length?S.units.map((u,i)=>`
+    <div><div class="flex justify-between text-sm mb-1"><span>${esc(u.name)}</span><span class="font-medium">${occs[i]}%</span></div>
+    <div class="h-2 rounded-full" style="background:var(--acc2)"><div class="h-2 rounded-full" style="width:${occs[i]}%;background:var(--acc)"></div></div></div>`).join('')
+    :'<p class="text-sm" style="color:var(--mute)">أضف وحدة لعرض الإشغال.</p>';
+
+  const ev=[];
+  S.bookings.forEach(b=>{
+    const di=Math.round((pd(b.in)-today)/DAY),dout=Math.round((pd(b.out)-today)/DAY);
+    if(di>=0&&di<=7)ev.push({d:di,t:'دخول',b});
+    if(dout>=0&&dout<=7)ev.push({d:dout,t:'خروج',b});
+  });
+  ev.sort((a,b)=>a.d-b.d);
+  $('#soon').innerHTML=ev.length?ev.map(e=>`<li class="py-2.5 flex items-center justify-between gap-2 text-sm">
+    <span><span class="pill ${e.t==='دخول'?'ok':'gray'} me-2">${e.t}</span>${esc(e.b.client)} — ${esc(unitOf(e.b.unit).name)}</span>
+    <span style="color:var(--mute)">${e.d===0?'اليوم':e.d===1?'غداً':'بعد '+e.d+' أيام'}</span></li>`).join('')
+    :'<li class="py-3 text-sm" style="color:var(--mute)">لا توجد حركات خلال الأسبوع القادم.</li>';
+}
+
+function renderProps(){
+  $('#propList').innerHTML=S.units.map(u=>{
+    const now=isBookedNow(u),next=S.bookings.filter(b=>b.unit===u.id&&pd(b.in)>today).sort((a,b)=>pd(a.in)-pd(b.in))[0];
+    const cur=S.bookings.find(b=>b.unit===u.id&&pd(b.in)<=today&&today<pd(b.out));
+    return `<article class="card p-5 space-y-3">
+      <div class="flex items-start justify-between gap-2"><div><h3 class="font-semibold">${esc(u.name)}</h3>
+        <p class="text-sm" style="color:var(--mute)">${esc(u.type)}</p></div>
+        <span class="pill ${now?'wait':'ok'}">${now?'محجوزة':'متاحة'}</span></div>
+      <div class="text-lg font-semibold">${money(u.price)} <span class="text-xs font-normal" style="color:var(--mute)">لليلة</span></div>
+      <div class="text-sm space-y-1" style="color:var(--mute)">
+        ${cur?`<div>النزيل الحالي: <span style="color:var(--ink)">${esc(cur.client)}</span> — حتى ${fmtD(cur.out)}</div>`:''}
+        ${next?`<div>الحجز القادم: <span style="color:var(--ink)">${esc(next.client)}</span> — ${fmtD(next.in)}</div>`:'<div>لا حجوزات قادمة</div>'}
+      </div>
+      <button class="btn-o text-sm" data-del="${u.id}">حذف الوحدة</button></article>`}).join('')
+    ||'<p class="text-sm" style="color:var(--mute)">لا توجد وحدات بعد. اضغط «إضافة وحدة».</p>';
+  $$('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('حذف الوحدة وكل حجوزاتها؟'))return;
+    act(()=>{S.units=S.units.filter(u=>u.id!==b.dataset.del);S.bookings=S.bookings.filter(x=>x.unit!==b.dataset.del)},()=>sb.from('units').delete().eq('id',b.dataset.del));
+  });
+  $('#bunit').innerHTML=S.units.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
+}
+
+function renderBooks(){
+  const f=$('#bf').value;
+  const rows=S.bookings.filter(b=>f==='all'||b.pay===f).sort((a,b)=>pd(b.in)-pd(a.in));
+  $('#bookEmpty').classList.toggle('hidden',rows.length>0);
+  $('#bookRows').innerHTML=rows.map(b=>`<tr class="border-b" style="border-color:var(--line)">
+    <td class="p-3 font-medium">${esc(b.client)}</td><td class="p-3">${esc(unitOf(b.unit).name)}</td>
+    <td class="p-3">${fmtD(b.in)}</td><td class="p-3">${fmtD(b.out)}</td>
+    <td class="p-3">${money(total(b))}<div class="text-xs" style="color:var(--mute)">${nights(b)} ليالٍ</div></td>
+    <td class="p-3"><button class="pill ${PAY[b.pay][1]}" data-pay="${b.id}" title="اضغط لتغيير الحالة">${PAY[b.pay][0]}</button></td>
+    <td class="p-3"><button class="text-xs underline" style="color:var(--warn)" data-rm="${b.id}">حذف</button></td></tr>`).join('');
+  $$('[data-pay]').forEach(x=>x.onclick=()=>{
+    const b=S.bookings.find(y=>y.id==x.dataset.pay),o=['unpaid','partial','paid'];
+    const np=o[(o.indexOf(b.pay)+1)%3];act(()=>{b.pay=np},()=>sb.from('bookings').update({pay:np}).eq('id',b.id));
+  });
+  $$('[data-rm]').forEach(x=>x.onclick=()=>{
+    if(confirm('حذف هذا الحجز؟'))act(()=>{S.bookings=S.bookings.filter(y=>y.id!=x.dataset.rm)},()=>sb.from('bookings').delete().eq('id',x.dataset.rm));
+  });
+}
+
+/* ---------- forms ---------- */
+$('#bf').onchange=renderBooks;
+$('#addPropBtn').onclick=()=>$('#propForm').classList.toggle('hidden');
+$('#addBookBtn').onclick=()=>$('#bookForm').classList.toggle('hidden');
+$('#propForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const nu={name:f.get('name').trim(),type:f.get('type'),price:+f.get('price')};
+  act(()=>S.units.push({id:'u'+Date.now(),...nu}),()=>sb.from('units').insert(nu));
+  e.target.reset();e.target.classList.add('hidden');
+});
+$('#bookForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target),err=$('#berr');
+  const b={id:Date.now(),client:f.get('client').trim(),unit:f.get('unit'),in:f.get('in'),out:f.get('out'),pay:f.get('pay')};
+  let msg='';
+  if(!S.units.length)msg='أضف وحدة أولاً قبل إنشاء حجز.';
+  else if(pd(b.out)<=pd(b.in))msg='تاريخ الخروج يجب أن يكون بعد تاريخ الدخول.';
+  else if(S.bookings.some(x=>x.unit===b.unit&&pd(b.in)<pd(x.out)&&pd(x.in)<pd(b.out)))msg='الوحدة محجوزة في هذه الفترة. اختر تواريخ أو وحدة أخرى.';
+  err.textContent=msg;err.classList.toggle('hidden',!msg);
+  if(msg)return;
+  act(()=>S.bookings.push(b),()=>sb.from('bookings').insert({client:b.client,unit_id:b.unit,check_in:b.in,check_out:b.out,pay:b.pay}));
+  e.target.reset();e.target.classList.add('hidden');
+});
+
+$('#resetDemo').onclick=()=>{S=seed();save();render()};
+if(CLOUD)sb.auth.getSession().then(({data})=>data.session?enter():showApp(false));else showApp(authed());
+</script>
+</body>
+</html>

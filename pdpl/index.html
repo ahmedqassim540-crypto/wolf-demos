@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDPL Compliance Workspace — Demo</title><meta name="description" content="Bilingual (Arabic/English) workspace to organise Saudi PDPL compliance evidence across the 8 areas of SDAIA's compliance verification form.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{--brand:#0f766e;--brand2:#115e59;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--na:#94a3b8;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand2)}
+.btn.danger{color:var(--bad);border-color:#fecaca}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=datetime-local],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--brand) 35%,transparent);border-color:var(--brand)}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--brand2),var(--brand) 55%,#14b8a6)}
+.lcard{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:420px;padding:30px}
+.lhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.lcard h1{font-size:20px;margin:0}
+.lcard p.sub{color:var(--mut);margin:4px 0 18px;font-size:14px}
+.demo-note{background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+.lfoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:13px;color:var(--mut)}
+/* layout */
+#app{display:flex;min-height:100vh}
+aside{width:250px;background:#0b1324;color:#cbd5e1;flex:none;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 16px;border-bottom:1px solid #1e293b}
+.brand b{color:#fff;display:block;font-size:15px;line-height:1.3}
+.brand small{color:#94a3b8;font-size:12px}
+nav{padding:10px;flex:1;overflow:auto}
+nav button{width:100%;text-align:start;background:none;border:0;color:#cbd5e1;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center;font-weight:500}
+nav button:hover{background:#1e293b;color:#fff}
+nav button.on{background:var(--brand);color:#fff}
+nav .sep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:14px 12px 6px}
+.side-foot{padding:12px;border-top:1px solid #1e293b;display:flex;gap:6px;flex-wrap:wrap}
+.side-foot .btn{background:#1e293b;border-color:#334155;color:#e2e8f0;font-size:13px;padding:6px 10px}
+main{flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top h2{margin:0;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top select{width:auto;max-width:240px}
+#menuBtn{display:none}
+.wrap{padding:22px;max-width:1150px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:800}
+.kpi .l{color:var(--mut);font-size:13px}
+.ringbox{display:flex;align-items:center;gap:20px}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.axrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 46px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.axrow:last-child{border-bottom:0}
+.axrow .n{font-weight:600}
+.pill{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.p-h{background:#fee2e2;color:#991b1b}.p-m{background:#fef3c7;color:#92400e}.p-l{background:#e0f2fe;color:#075985}
+.s0{background:#f1f5f9;color:#475569}.s1{background:#fef3c7;color:#92400e}.s2{background:#dcfce7;color:#166534}.s3{background:#e2e8f0;color:#475569}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ctrl{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.ctrl.st2{border-inline-start:4px solid var(--ok)}.ctrl.st1{border-inline-start:4px solid var(--warn)}.ctrl.st0{border-inline-start:4px solid var(--bad)}.ctrl.st3{border-inline-start:4px solid var(--na);opacity:.85}
+.ctrl .h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ctrl .t{font-weight:700}
+.ctrl .ev{color:var(--mut);font-size:13px;margin-top:4px}
+.ctrl .tp{font-size:12px;margin-top:4px;color:var(--brand2)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.seg button.on.v0{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.seg button.on.v1{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.seg button.on.v2{background:#dcfce7;border-color:#86efac;color:#166534}
+.seg button.on.v3{background:#e2e8f0;border-color:#cbd5e1;color:#334155}
+.cfields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:10px}
+.cfields .full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:700;background:#f8fafc}
+.tscroll{overflow-x:auto}
+.late{color:var(--bad);font-weight:700}.soon{color:var(--warn);font-weight:700}.good{color:var(--ok);font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:26px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:50;overflow:auto}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:620px;padding:20px}
+.mbox h3{margin:0 0 6px}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+[dir=rtl] .toast{transform:translateX(50%)}
+.banner{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.demo-bar{background:#0f766e;color:#fff;text-align:center;font-size:13px;padding:6px}
+.muted{color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.clist .ci{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff}
+.clist .ci.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 20%,transparent)}
+.foot-note{font-size:12px;color:var(--mut);margin-top:20px}
+#print{display:none}
+@media (max-width:900px){
+ aside{position:fixed;inset-block:0;inset-inline-start:0;z-index:40;transform:translateX(-105%);transition:transform .2s}
+ [dir=rtl] aside{transform:translateX(105%)}
+ aside.open{transform:none!important}
+ #menuBtn{display:inline-flex}
+ .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g2{grid-template-columns:1fr}
+ .cfields{grid-template-columns:1fr}
+ .wrap{padding:14px}
+ .top{padding:10px 14px}
+ .top select{max-width:140px}
+}
+@media (max-width:520px){.g3,.g4{grid-template-columns:1fr 1fr}.ringbox{flex-direction:column;align-items:flex-start}}
+/* print report */
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:11pt}
+ #login,#app,.modal,.toast,.demo-bar{display:none!important}
+ #print{display:block}
+ .pr-cover{border-bottom:3px solid var(--brand);padding-bottom:12px;margin-bottom:14px}
+ .pr-h{display:flex;align-items:center;gap:12px}
+ .pr-sec{page-break-inside:auto;margin-top:16px}
+ .pr-sec h2{font-size:14pt;color:var(--brand2);border-bottom:1px solid var(--line);padding-bottom:4px}
+ table{font-size:9.5pt}
+ tr{page-break-inside:avoid}
+ th{background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pill,.bar>i,.logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pr-break{page-break-before:always}
+}
+</style></head><body>
+<noscript><p style="padding:20px">Please enable JavaScript. / يرجى تفعيل جافاسكربت.</p></noscript>
+<div id="login" class="hidden"></div><div id="app" class="hidden"></div><div id="print"></div>
+<script>const CFG={DEMO:true,VERSION:"1.0.0",STORE_KEY:"pdplws_demo_v1"};
+/* PDPL Compliance Workspace — content data (bilingual).
+   Based on the Saudi Personal Data Protection Law (PDPL), its Implementing
+   Regulations and the Regulation on Personal Data Transfer, organised around the
+   eight areas covered by SDAIA's PDPL Compliance Verification Form.
+   This is an organising tool, not legal advice. */
+
+const TEMPLATES = {
+  T01: { file: "01_Privacy_Notice.docx", ar: "إشعار الخصوصية (سياسة الخصوصية الخارجية)", en: "Privacy Notice (external privacy policy)" },
+  T02: { file: "02_Internal_Data_Protection_Policy.docx", ar: "السياسة الداخلية لحماية البيانات الشخصية", en: "Internal Data Protection Policy" },
+  T03: { file: "03_PDPL_Registers.xlsx", ar: "سجلات الامتثال (Excel): سجل أنشطة المعالجة، الاحتفاظ، الطلبات، الحوادث، المعالِجين، النقل، الموافقات، التدريب", en: "Compliance registers (Excel): ROPA, retention, requests, incidents, processors, transfers, consents, training" },
+  T04: { file: "04_Consent_Form.docx", ar: "نموذج الموافقة وسحبها", en: "Consent and withdrawal form" },
+  T05: { file: "05_Data_Processing_Agreement.docx", ar: "اتفاقية معالجة البيانات مع المعالِج", en: "Data Processing Agreement (processor)" },
+  T06: { file: "06_Retention_and_Destruction_Policy.docx", ar: "سياسة الاحتفاظ والإتلاف ومحضر الإتلاف", en: "Retention & Destruction Policy and destruction record" },
+  T07: { file: "07_Data_Subject_Requests_Procedure.docx", ar: "إجراء طلبات أصحاب البيانات ونموذج الطلب", en: "Data Subject Requests procedure and request form" },
+  T08: { file: "08_Breach_Response_Plan.docx", ar: "خطة الاستجابة لحوادث تسرب البيانات", en: "Personal Data Breach Response Plan" },
+  T09: { file: "09_DPIA_Template.docx", ar: "نموذج تقييم الأثر على حماية البيانات", en: "Data Protection Impact Assessment (DPIA) template" },
+  T10: { file: "10_Cross_Border_Transfer_Assessment.docx", ar: "تقييم نقل البيانات خارج المملكة", en: "Cross-border transfer assessment" },
+  T11: { file: "11_DPO_Appointment_Letter.docx", ar: "خطاب تعيين مسؤول حماية البيانات", en: "DPO appointment letter" }
+};
+
+const AXES = [
+ { id: "gov", icon: "🏛️", ar: "الحوكمة والمساءلة", en: "Governance & accountability",
+   dar: "من المسؤول، وما السياسات والسجلات التي تثبت أن الجهة تدير البيانات الشخصية بشكل منظم.",
+   den: "Who is responsible, and which policies and records prove the organisation manages personal data in an organised way.",
+   c: [
+    { id: "g1", p: "h", t: ["T02"], ar: ["سياسة داخلية مكتوبة لحماية البيانات الشخصية ومعتمدة من الإدارة العليا", "نسخة موقعة من السياسة + محضر أو قرار الاعتماد"], en: ["A written internal data protection policy approved by top management", "Signed policy + approval minute or decision"] },
+    { id: "g2", p: "h", t: ["T02"], ar: ["توزيع مسؤوليات حماية البيانات على الإدارات والأشخاص بشكل واضح", "مصفوفة المسؤوليات أو الأوصاف الوظيفية"], en: ["Data protection responsibilities clearly assigned to departments and people", "Responsibility matrix or job descriptions"] },
+    { id: "g3", p: "h", t: ["T03"], ar: ["سجل أنشطة معالجة البيانات الشخصية محدّث ويغطي كل الأنشطة", "سجل أنشطة المعالجة بتاريخ آخر تحديث"], en: ["An up-to-date record of processing activities (ROPA) covering all activities", "ROPA with last-updated date"] },
+    { id: "g4", p: "m", t: [], ar: ["التسجيل في البوابة الوطنية لحوكمة البيانات (منصة سدايا) في الحالات التي يلزم فيها التسجيل", "لقطة أو رسالة تأكيد التسجيل، أو مذكرة توضح عدم الإلزام"], en: ["Registration on SDAIA's National Data Governance Platform where registration is required", "Registration confirmation, or a memo explaining why it is not required"] },
+    { id: "g5", p: "m", t: ["T03"], ar: ["تدريب الموظفين على حماية البيانات وتوثيق الحضور", "سجل التدريب وقوائم الحضور ومحتوى التدريب"], en: ["Staff trained on data protection, with attendance recorded", "Training log, attendance lists, training content"] },
+    { id: "g6", p: "m", t: ["T09"], ar: ["إجراء معتمد لتقييم الأثر على حماية البيانات وتطبيقه على المعالجات عالية المخاطر", "تقييمات أثر مكتملة وموقعة"], en: ["A defined DPIA process applied to high-risk processing", "Completed and signed DPIAs"] },
+    { id: "g7", p: "l", t: [], ar: ["مراجعة داخلية دورية للامتثال (سنويًا على الأقل)", "تقرير آخر مراجعة وخطة المعالجة"], en: ["Periodic internal compliance review (at least yearly)", "Latest review report and remediation plan"] }
+   ] },
+ { id: "law", icon: "⚖️", ar: "الأسس النظامية والإشعار والموافقة", en: "Legal bases, notice & consent",
+   dar: "على أي أساس نظامي تجمع الجهة البيانات، وهل تُبلغ أصحابها، وكيف تدير موافقتهم.",
+   den: "On what legal basis data is collected, whether people are informed, and how consent is managed.",
+   c: [
+    { id: "l1", p: "h", t: ["T03"], ar: ["تحديد وتوثيق الأساس النظامي لكل نشاط معالجة", "عمود الأساس النظامي في سجل أنشطة المعالجة"], en: ["Legal basis identified and documented for each processing activity", "Legal-basis column in the ROPA"] },
+    { id: "l2", p: "h", t: ["T01"], ar: ["إشعار خصوصية منشور ويُقدَّم لصاحب البيانات قبل جمع بياناته أو عند جمعها", "رابط الإشعار أو صورته في الموقع والتطبيق والنماذج"], en: ["A privacy notice published and given to data subjects before or at collection", "Link or screenshot of the notice on website, app and forms"] },
+    { id: "l3", p: "h", t: ["T04", "T03"], ar: ["أخذ الموافقة في الحالات التي تتطلبها، بشكل واضح ومحدد، وتوثيقها", "نماذج الموافقة + سجل الموافقات"], en: ["Consent obtained where required, clear and specific, and recorded", "Consent forms + consent log"] },
+    { id: "l4", p: "h", t: ["T04"], ar: ["إتاحة سحب الموافقة بسهولة في أي وقت", "وصف طريقة السحب وأمثلة عليها"], en: ["Consent can be withdrawn easily at any time", "Description and examples of the withdrawal method"] },
+    { id: "l5", p: "m", t: ["T04"], ar: ["الرسائل التسويقية المباشرة لا تُرسل إلا بموافقة، مع خيار واضح لإيقافها في كل رسالة", "نماذج رسائل تسويقية وآلية إلغاء الاشتراك"], en: ["Direct marketing sent only with consent, with a clear opt-out in every message", "Sample marketing messages and unsubscribe mechanism"] },
+    { id: "l6", p: "m", t: ["T03"], ar: ["جمع الحد الأدنى من البيانات اللازم للغرض فقط", "مراجعة النماذج وحقول جمع البيانات"], en: ["Only the minimum data necessary for the purpose is collected", "Review of forms and data-collection fields"] },
+    { id: "l7", p: "m", t: ["T03", "T09"], ar: ["تحديد البيانات الحساسة (مثل الصحية والجينية والحيوية والائتمانية) وتطبيق ضمانات إضافية عليها", "قائمة البيانات الحساسة والضوابط المطبقة عليها"], en: ["Sensitive data (e.g. health, genetic, biometric, credit) identified with extra safeguards", "List of sensitive data and the controls applied"] }
+   ] },
+ { id: "tp", icon: "🤝", ar: "الأطراف الثالثة والمعالِجون", en: "Third parties & processors",
+   dar: "من يعالج البيانات نيابة عن الجهة أو يستلمها منها، وهل توجد عقود ورقابة.",
+   den: "Who processes or receives data on the organisation's behalf, and whether contracts and oversight exist.",
+   c: [
+    { id: "p1", p: "h", t: ["T03"], ar: ["قائمة بكل المعالِجين والموردين الذين يصلون إلى البيانات الشخصية", "ورقة المعالِجين في سجلات الامتثال"], en: ["A list of all processors and vendors with access to personal data", "Processors sheet in the registers"] },
+    { id: "p2", p: "h", t: ["T05"], ar: ["اختيار المعالِجين بعد التحقق من قدرتهم على الالتزام بالنظام", "استبيان أو تقييم المورد"], en: ["Processors selected after checking their ability to comply", "Vendor questionnaire or assessment"] },
+    { id: "p3", p: "h", t: ["T05"], ar: ["اتفاقية مكتوبة مع كل معالِج تغطي التزامات حماية البيانات", "اتفاقيات معالجة البيانات الموقعة"], en: ["A written agreement with every processor covering data protection obligations", "Signed data processing agreements"] },
+    { id: "p4", p: "m", t: [], ar: ["متابعة التزام المعالِجين بشكل دوري", "سجلات المراجعة أو التقارير المستلمة من المعالِجين"], en: ["Processor compliance monitored periodically", "Review records or reports received from processors"] },
+    { id: "p5", p: "m", t: ["T03"], ar: ["توثيق أي مشاركة أو إفصاح عن البيانات لجهات أخرى مع أساسه النظامي", "سجل الإفصاحات"], en: ["Any sharing or disclosure to other parties documented with its legal basis", "Disclosure log"] },
+    { id: "p6", p: "l", t: ["T05"], ar: ["عدم استعانة المعالِج بمعالِج فرعي إلا بموافقة الجهة", "البند المعني في الاتفاقية"], en: ["Sub-processors used only with the organisation's approval", "The relevant clause in the agreement"] }
+   ] },
+ { id: "ret", icon: "🗄️", ar: "الاحتفاظ والإتلاف", en: "Retention & destruction",
+   dar: "كم مدة الاحتفاظ بكل نوع من البيانات، وكيف يتم إتلافها بأمان بعد انتهاء الغرض.",
+   den: "How long each type of data is kept, and how it is securely destroyed once the purpose ends.",
+   c: [
+    { id: "r1", p: "h", t: ["T03", "T06"], ar: ["جدول احتفاظ يحدد مدة الاحتفاظ بكل فئة من البيانات", "ورقة جدول الاحتفاظ + السياسة"], en: ["A retention schedule setting the period for each data category", "Retention schedule sheet + policy"] },
+    { id: "r2", p: "h", t: ["T06"], ar: ["إتلاف البيانات بشكل آمن عند انتهاء الغرض، ما لم يوجب نظام آخر الاحتفاظ بها", "إجراء الإتلاف المعتمد"], en: ["Data securely destroyed when the purpose ends, unless another law requires keeping it", "Approved destruction procedure"] },
+    { id: "r3", p: "m", t: ["T06"], ar: ["الاحتفاظ بمحاضر الإتلاف", "محاضر إتلاف موقعة"], en: ["Destruction records kept", "Signed destruction records"] },
+    { id: "r4", p: "m", t: [], ar: ["تطبيق مدد الاحتفاظ على النسخ الاحتياطية والأرشيف أيضًا", "سياسة النسخ الاحتياطي"], en: ["Retention periods also applied to backups and archives", "Backup policy"] },
+    { id: "r5", p: "l", t: [], ar: ["إخفاء هوية البيانات عند الاحتفاظ بها لأغراض إحصائية", "وصف طريقة إخفاء الهوية"], en: ["Data anonymised when kept for statistical purposes", "Description of the anonymisation method"] }
+   ] },
+ { id: "dsr", icon: "🙋", ar: "حقوق أصحاب البيانات", en: "Data subject rights",
+   dar: "هل يستطيع الشخص أن يطلب الاطلاع على بياناته أو نسخة منها أو تصحيحها أو إتلافها، وهل تُجاب طلباته في وقتها.",
+   den: "Whether people can ask to access, copy, correct or destroy their data, and whether requests are answered on time.",
+   c: [
+    { id: "d1", p: "h", t: ["T07"], ar: ["قنوات واضحة لاستقبال طلبات أصحاب البيانات", "الإشعار أو نموذج الطلب في الموقع"], en: ["Clear channels for receiving data subject requests", "Notice or request form on the website"] },
+    { id: "d2", p: "h", t: ["T07"], ar: ["إجراء مكتوب للرد على الطلبات خلال 30 يومًا (قابلة للتمديد 30 يومًا أخرى في الحالات المسموح بها)", "الإجراء المعتمد"], en: ["A written procedure to respond within 30 days (extendable by another 30 days where permitted)", "Approved procedure"] },
+    { id: "d3", p: "h", t: ["T07"], ar: ["التحقق من هوية مقدم الطلب قبل تنفيذه", "خطوات التحقق في الإجراء"], en: ["Requester identity verified before acting", "Verification steps in the procedure"] },
+    { id: "d4", p: "h", t: ["T03"], ar: ["تسجيل كل الطلبات مع تواريخها ونتيجتها", "سجل الطلبات"], en: ["All requests logged with dates and outcome", "Requests register"] },
+    { id: "d5", p: "m", t: [], ar: ["القدرة على تقديم نسخة من البيانات بصيغة واضحة ومقروءة", "نموذج رد سابق (بعد إخفاء البيانات)"], en: ["Ability to provide a copy of the data in a clear, readable format", "Sample past response (redacted)"] },
+    { id: "d6", p: "m", t: ["T07"], ar: ["القدرة على تصحيح البيانات أو إكمالها أو تحديثها أو إتلافها عند الطلب", "الإجراء وأمثلة منفذة"], en: ["Ability to correct, complete, update or destroy data on request", "Procedure and completed examples"] },
+    { id: "d7", p: "l", t: ["T03"], ar: ["تدريب الموظفين الذين يتعاملون مع الطلبات", "سجل التدريب"], en: ["Staff who handle requests are trained", "Training log"] }
+   ] },
+ { id: "xb", icon: "🌍", ar: "نقل البيانات خارج المملكة", en: "Cross-border transfers",
+   dar: "هل تخرج البيانات من المملكة (مثل الخوادم السحابية والأنظمة الخارجية)، وعلى أي أساس.",
+   den: "Whether data leaves the Kingdom (e.g. cloud hosting and foreign SaaS), and on what basis.",
+   c: [
+    { id: "x1", p: "h", t: ["T03"], ar: ["حصر كل عمليات نقل البيانات خارج المملكة، بما فيها الاستضافة السحابية والأنظمة الخارجية", "ورقة النقل في سجلات الامتثال"], en: ["Inventory of all transfers outside the Kingdom, including cloud hosting and foreign systems", "Transfers sheet in the registers"] },
+    { id: "x2", p: "h", t: ["T10"], ar: ["أساس نظامي لكل عملية نقل (مستوى حماية كافٍ، أو ضمانات مناسبة مثل البنود التعاقدية المعيارية أو القواعد الملزمة، أو حالة استثناء مسموحة)", "تقييم النقل والعقود المعنية"], en: ["A lawful basis for each transfer (adequate protection, appropriate safeguards such as standard contractual clauses or binding rules, or a permitted exception)", "Transfer assessment and relevant contracts"] },
+    { id: "x3", p: "h", t: ["T10"], ar: ["تقييم مخاطر النقل في الحالات التي يتطلبها النظام", "تقييم مخاطر موقع"], en: ["Transfer risk assessment where required", "Signed risk assessment"] },
+    { id: "x4", p: "m", t: ["T10"], ar: ["نقل الحد الأدنى من البيانات اللازم فقط", "توضيح البيانات المنقولة في التقييم"], en: ["Only the minimum necessary data is transferred", "Data fields listed in the assessment"] },
+    { id: "x5", p: "l", t: [], ar: ["مراجعة النقل عند تغيير المورد أو الدولة المستقبلة", "سجل المراجعات"], en: ["Transfers reviewed when the vendor or destination changes", "Review log"] }
+   ] },
+ { id: "inc", icon: "🛡️", ar: "أمن البيانات والاستجابة للحوادث", en: "Security & incident response",
+   dar: "كيف تحمي الجهة البيانات، وماذا تفعل عند حدوث تسرب أو وصول غير مشروع.",
+   den: "How data is protected, and what happens when a leak or unauthorised access occurs.",
+   c: [
+    { id: "i1", p: "h", t: ["T08"], ar: ["خطة مكتوبة للاستجابة لحوادث البيانات مع أدوار واضحة", "الخطة المعتمدة وفريق الاستجابة"], en: ["A written incident response plan with clear roles", "Approved plan and response team"] },
+    { id: "i2", p: "h", t: ["T08"], ar: ["آلية لإبلاغ سدايا خلال 72 ساعة من العلم بالحادثة في الحالات التي يلزم فيها الإبلاغ", "خطوات الإبلاغ في الخطة"], en: ["A process to notify SDAIA within 72 hours of becoming aware, where notification is required", "Notification steps in the plan"] },
+    { id: "i3", p: "h", t: ["T08"], ar: ["آلية لإبلاغ أصحاب البيانات المتأثرين دون تأخير غير مبرر عند الحاجة", "نموذج رسالة الإبلاغ"], en: ["A process to notify affected data subjects without undue delay where needed", "Notification message template"] },
+    { id: "i4", p: "h", t: ["T03"], ar: ["سجل لكل الحوادث، حتى التي لم يُبلَّغ عنها", "سجل الحوادث"], en: ["A register of all incidents, including unreported ones", "Incident register"] },
+    { id: "i5", p: "h", t: ["T02"], ar: ["ضوابط أمنية مطبقة: صلاحيات الوصول، التشفير، النسخ الاحتياطي، سجلات الدخول", "سياسة أمن المعلومات ولقطات الإعدادات"], en: ["Security controls in place: access rights, encryption, backups, access logs", "Information security policy and configuration screenshots"] },
+    { id: "i6", p: "m", t: ["T08"], ar: ["اختبار الخطة بتمرين محاكاة سنويًا على الأقل", "تقرير التمرين"], en: ["Plan tested with a tabletop exercise at least yearly", "Exercise report"] },
+    { id: "i7", p: "m", t: ["T02"], ar: ["الموظفون يعرفون كيف يبلّغون داخليًا عن أي حادثة مشتبه بها", "التعميم الداخلي أو محتوى التدريب"], en: ["Staff know how to report suspected incidents internally", "Internal circular or training content"] }
+   ] },
+ { id: "dpo", icon: "👤", ar: "مسؤول حماية البيانات", en: "Data protection officer",
+   dar: "هل يلزم تعيين مسؤول حماية بيانات، ومن هو، وهل لديه استقلالية وصلاحيات.",
+   den: "Whether a DPO is required, who it is, and whether they have independence and authority.",
+   c: [
+    { id: "o1", p: "h", t: ["T11"], ar: ["تقييم موثق لمدى إلزامية تعيين مسؤول حماية بيانات للجهة", "مذكرة التقييم"], en: ["A documented assessment of whether appointing a DPO is mandatory", "Assessment memo"] },
+    { id: "o2", p: "h", t: ["T11"], ar: ["تعيين مسؤول حماية البيانات بخطاب مكتوب (إن كان إلزاميًا أو اختياريًا)", "خطاب التعيين الموقع"], en: ["DPO appointed by written letter (whether mandatory or voluntary)", "Signed appointment letter"] },
+    { id: "o3", p: "m", t: ["T01"], ar: ["بيانات التواصل مع المسؤول متاحة لسدايا ولأصحاب البيانات", "إشعار الخصوصية وتأكيد التحديث في المنصة"], en: ["DPO contact details available to SDAIA and data subjects", "Privacy notice and platform update confirmation"] },
+    { id: "o4", p: "m", t: ["T11"], ar: ["المسؤول مستقل ولديه الموارد ويرفع تقاريره للإدارة العليا مباشرة", "خطاب التعيين والهيكل التنظيمي"], en: ["The DPO is independent, resourced, and reports directly to top management", "Appointment letter and org chart"] },
+    { id: "o5", p: "l", t: [], ar: ["تقارير دورية من المسؤول للإدارة", "آخر تقرير مرفوع"], en: ["Periodic DPO reports to management", "Latest submitted report"] }
+   ] }
+];
+
+/* Register definitions. type: text | textarea | date | datetime | number | select */
+const REGISTERS = {
+  dsr: { icon: "🙋", ar: "سجل طلبات أصحاب البيانات", en: "Data subject requests",
+    fields: [
+      { k: "received", type: "date", req: true, ar: "تاريخ الاستلام", en: "Date received" },
+      { k: "ref", type: "text", req: true, ar: "المرجع / مقدم الطلب", en: "Reference / requester" },
+      { k: "kind", type: "select", ar: "نوع الطلب", en: "Request type", opts: [["access","الاطلاع على البيانات","Access"],["copy","نسخة من البيانات","Copy of data"],["correct","تصحيح أو تحديث","Correction / update"],["destroy","إتلاف","Destruction"],["withdraw","سحب الموافقة","Consent withdrawal"],["other","أخرى","Other"]] },
+      { k: "channel", type: "select", ar: "القناة", en: "Channel", opts: [["email","البريد الإلكتروني","Email"],["web","الموقع","Website"],["phone","الهاتف","Phone"],["branch","الفرع","In person"],["other","أخرى","Other"]] },
+      { k: "verified", type: "select", ar: "تم التحقق من الهوية", en: "Identity verified", opts: [["no","لا","No"],["yes","نعم","Yes"]] },
+      { k: "extended", type: "select", ar: "تمديد 30 يومًا", en: "30-day extension", opts: [["no","لا","No"],["yes","نعم (مع إبلاغ مقدم الطلب)","Yes (requester informed)"]] },
+      { k: "status", type: "select", ar: "الحالة", en: "Status", opts: [["open","مفتوح","Open"],["done","تم التنفيذ","Completed"],["rejected","مرفوض مع التسبيب","Refused with reasons"]] },
+      { k: "closed", type: "date", ar: "تاريخ الإغلاق", en: "Date closed" },
+      { k: "notes", type: "textarea", ar: "ملاحظات", en: "Notes" }
+    ] },
+  breach: { icon: "🚨", ar: "سجل حوادث البيانات", en: "Data incident register",
+    fields: [
+      { k: "found", type: "datetime", req: true, ar: "وقت العلم بالحادثة", en: "Time of awareness" },
+      { k: "title", type: "text", req: true, ar: "وصف مختصر", en: "Short description" },
+      { k: "data", type: "text", ar: "فئات البيانات المتأثرة", en: "Data categories affected" },
+      { k: "count", type: "number", ar: "عدد الأشخاص المتأثرين (تقريبي)", en: "People affected (approx.)" },
+      { k: "harm", type: "select", ar: "هل يُحتمل ضرر لأصحاب البيانات؟", en: "Harm to data subjects likely?", opts: [["tbd","قيد التقييم","Under assessment"],["yes","نعم","Yes"],["no","لا","No"]] },
+      { k: "sdaia", type: "datetime", ar: "وقت إبلاغ سدايا", en: "Time SDAIA notified" },
+      { k: "subjects", type: "select", ar: "إبلاغ أصحاب البيانات", en: "Data subjects notified", opts: [["na","غير مطلوب","Not required"],["pending","مطلوب ولم يتم","Required, pending"],["done","تم","Done"]] },
+      { k: "status", type: "select", ar: "الحالة", en: "Status", opts: [["open","مفتوحة","Open"],["contained","تمت السيطرة","Contained"],["closed","مغلقة","Closed"]] },
+      { k: "notes", type: "textarea", ar: "الإجراءات المتخذة", en: "Actions taken" }
+    ] },
+  ropa: { icon: "📋", ar: "سجل أنشطة المعالجة", en: "Record of processing activities",
+    fields: [
+      { k: "activity", type: "text", req: true, ar: "النشاط", en: "Activity" },
+      { k: "purpose", type: "text", req: true, ar: "الغرض", en: "Purpose" },
+      { k: "subjects", type: "text", ar: "فئات أصحاب البيانات", en: "Data subject categories" },
+      { k: "data", type: "text", ar: "فئات البيانات", en: "Data categories" },
+      { k: "basis", type: "select", ar: "الأساس النظامي", en: "Legal basis", opts: [["consent","الموافقة","Consent"],["contract","تنفيذ عقد","Contract"],["legal","التزام نظامي","Legal obligation"],["vital","مصلحة حيوية لصاحب البيانات","Vital interest"],["public","مصلحة عامة / جهة عامة","Public interest / public entity"],["legit","مصلحة مشروعة","Legitimate interest"],["tbd","لم يُحدد بعد","Not yet determined"]] },
+      { k: "sensitive", type: "select", ar: "يتضمن بيانات حساسة", en: "Includes sensitive data", opts: [["no","لا","No"],["yes","نعم","Yes"]] },
+      { k: "recipients", type: "text", ar: "الجهات المستلمة / المعالِجون", en: "Recipients / processors" },
+      { k: "abroad", type: "select", ar: "نقل خارج المملكة", en: "Transfer outside KSA", opts: [["no","لا","No"],["yes","نعم","Yes"]] },
+      { k: "retention", type: "text", ar: "مدة الاحتفاظ", en: "Retention period" },
+      { k: "owner", type: "text", ar: "الإدارة المسؤولة", en: "Owning department" }
+    ] }
+};
+
+/* PDPL Compliance Workspace — application logic. Vanilla JS, no dependencies. */
+"use strict";
+
+const I18N = {
+ ar: {
+  product: "مساحة امتثال PDPL", tagline: "نظّم أدلة امتثالك لنظام حماية البيانات الشخصية السعودي",
+  login: "تسجيل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", enter: "دخول",
+  demoNote: "نسخة تجريبية: اكتب أي بريد وكلمة مرور واضغط دخول. البيانات وهمية وتُحفظ في متصفحك فقط.",
+  pin: "رمز القفل", pinHint: "اختياري: 4 إلى 8 أرقام لقفل مساحة العمل على هذا الجهاز",
+  pinConfirm: "تأكيد الرمز", create: "إنشاء مساحة العمل", setupTitle: "إعداد مساحة العمل",
+  setupSub: "كل البيانات تُحفظ في هذا المتصفح فقط ولا تُرسل لأي خادم.",
+  wsName: "اسم الجهة أو المكتب (يظهر في التقارير)", open: "فتح مساحة العمل", wrongPin: "الرمز غير صحيح",
+  pinMismatch: "الرمزان غير متطابقين", pinFormat: "الرمز يجب أن يكون من 4 إلى 8 أرقام",
+  forgot: "نسيت الرمز؟", forgotQ: "لا يمكن استرجاع الرمز. هل تريد مسح كل البيانات من هذا المتصفح والبدء من جديد؟ صدّر نسخة احتياطية أولًا إن أمكن.",
+  dashboard: "لوحة المتابعة", assessment: "تقييم المحاور الثمانية", plan: "خطة المعالجة", registers: "السجلات",
+  report: "تقرير الأدلة", clients: "الجهات / العملاء", profile: "بيانات الجهة", settings: "الإعدادات", help: "دليل الاستخدام",
+  logout: "خروج", lang: "English", main: "الرئيسية", work: "العمل", admin: "الإدارة",
+  overall: "نسبة الامتثال", implemented: "ضوابط مطبقة", highGaps: "نواقص عالية الأولوية", openDsr: "طلبات مفتوحة", openInc: "حوادث مفتوحة",
+  byAxis: "الامتثال حسب المحور", topGaps: "أهم النواقص", alerts: "تنبيهات", noAlerts: "لا توجد تنبيهات عاجلة.",
+  noGaps: "لا توجد نواقص عالية الأولوية. ممتاز!", of: "من",
+  s0: "غير مطبق", s1: "مطبق جزئيًا", s2: "مطبق", s3: "لا ينطبق", sU: "لم يُقيَّم",
+  pH: "عالية", pM: "متوسطة", pL: "منخفضة", priority: "الأولوية",
+  evidence: "الدليل المقترح", templ: "القالب الجاهز", note: "ملاحظات / وصف الدليل الموجود", ref: "مرجع الملف أو الرابط", owner: "المسؤول", due: "تاريخ الاستحقاق",
+  all: "الكل", control: "الضابط", axis: "المحور", status: "الحالة", actions: "إجراءات",
+  add: "إضافة", edit: "تعديل", del: "حذف", save: "حفظ", cancel: "إلغاء", close: "إغلاق", confirmDel: "هل أنت متأكد من الحذف؟",
+  required: "هذا الحقل مطلوب", saved: "تم الحفظ", deleted: "تم الحذف",
+  dueIn: "المتبقي", days: "يوم", hours: "ساعة", overdue: "متأخر", onTime: "في الوقت", lateBy: "تأخر",
+  deadline: "الموعد النهائي", deadline72: "مهلة 72 ساعة", notifiedLate: "أُبلغ متأخرًا", notifiedOk: "أُبلغ في الوقت",
+  printReport: "طباعة / حفظ PDF", reportSub: "تقرير جاهز لتوثيق حالة الامتثال وأدلته. اضغط الزر ثم اختر «حفظ كـ PDF» من نافذة الطباعة.",
+  incGaps: "تضمين خطة المعالجة", incReg: "تضمين ملخص السجلات", incNotes: "تضمين الملاحظات والمراجع",
+  preparedFor: "أُعد لـ", preparedBy: "أعده", date: "التاريخ", execSummary: "الملخص التنفيذي",
+  disclaimer: "هذا التقرير أداة تنظيمية لتوثيق حالة الامتثال الداخلية، ولا يُعد استشارة قانونية ولا شهادة امتثال. تُراجع المتطلبات مع النصوص الرسمية الصادرة عن الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا) ومستشار نظامي عند الحاجة.",
+  addClient: "إضافة جهة", active: "نشطة", switchTo: "فتح", clientName: "اسم الجهة", cr: "رقم السجل التجاري", sector: "القطاع", size: "عدد الموظفين",
+  city: "المدينة", contact: "الشخص المسؤول", cemail: "بريد التواصل", dpoName: "مسؤول حماية البيانات", dpoEmail: "بريد مسؤول حماية البيانات",
+  regPlat: "التسجيل في منصة سدايا", yes: "نعم", no: "لا", tbd: "قيد التحقق", notReq: "غير مطلوب",
+  noClient: "ابدأ بإضافة الجهة التي تريد تقييمها.", lastUpd: "آخر تحديث",
+  brand: "اسم العلامة في التقارير", brandHint: "رخصة المستشار: ضع اسم مكتبك وشعارك ليظهرا بدل اسم المنتج.", logoL: "الشعار (PNG/JPG حتى 400KB)",
+  color: "اللون الرئيسي", removeLogo: "إزالة الشعار", changePin: "تغيير رمز القفل", newPin: "الرمز الجديد (اتركه فارغًا لإلغاء القفل)",
+  backup: "النسخ الاحتياطي", exportJ: "تصدير نسخة احتياطية", importJ: "استيراد نسخة احتياطية", resetAll: "مسح كل البيانات",
+  importOk: "تم الاستيراد", importBad: "الملف غير صالح", resetQ: "سيتم حذف كل الجهات والسجلات من هذا المتصفح نهائيًا. هل تريد المتابعة؟",
+  storageWarn: "متصفحك لا يسمح بالحفظ الدائم. البيانات ستضيع عند إغلاق الصفحة، فصدّر نسخة احتياطية قبل الخروج.",
+  backupTip: "البيانات محفوظة في هذا المتصفح فقط. صدّر نسخة احتياطية بانتظام.",
+  version: "الإصدار", demoBar: "نسخة تجريبية — البيانات وهمية", resetDemo: "إعادة البيانات التجريبية",
+  axDone: "ضوابط مطبقة", filter: "تصفية", openOnly: "المفتوحة فقط", count: "العدد",
+  planSub: "كل الضوابط غير المكتملة مرتبة حسب الأولوية. حدّد مسؤولًا وتاريخ استحقاق لكل بند من شاشة التقييم.",
+  helpTitle: "كيف تستخدم مساحة الامتثال",
+  logoBig: "الشعار كبير جدًا (الحد 400KB)", logoType: "الملف يجب أن يكون صورة",
+  notAssessed: "لم يُقيَّم", records: "سجل", printing: "جاري تجهيز التقرير...",
+  dsrDue: "موعد الرد", reqs: "الطلبات", incs: "الحوادث", acts: "الأنشطة", sensitiveAct: "أنشطة فيها بيانات حساسة", abroadAct: "أنشطة فيها نقل للخارج",
+  lateDsr: "طلبات تجاوزت موعد الرد", assessedLbl: "تم تقييم", incCount: "حادثة مفتوحة — راجع مهلة الإبلاغ"
+ },
+ en: {
+  product: "PDPL Compliance Workspace", tagline: "Organise your evidence for Saudi Personal Data Protection Law compliance",
+  login: "Sign in", email: "Email", password: "Password", enter: "Sign in",
+  demoNote: "Demo version: type any email and password and press Sign in. Data is sample data stored only in your browser.",
+  pin: "Lock PIN", pinHint: "Optional: 4–8 digits to lock the workspace on this device",
+  pinConfirm: "Confirm PIN", create: "Create workspace", setupTitle: "Set up your workspace",
+  setupSub: "All data is stored only in this browser and is never sent to a server.",
+  wsName: "Organisation or firm name (shown on reports)", open: "Open workspace", wrongPin: "Incorrect PIN",
+  pinMismatch: "PINs do not match", pinFormat: "PIN must be 4–8 digits",
+  forgot: "Forgot PIN?", forgotQ: "The PIN cannot be recovered. Erase all data in this browser and start again? Export a backup first if you can.",
+  dashboard: "Dashboard", assessment: "8-area assessment", plan: "Remediation plan", registers: "Registers",
+  report: "Evidence report", clients: "Organisations / clients", profile: "Organisation profile", settings: "Settings", help: "User guide",
+  logout: "Sign out", lang: "العربية", main: "Main", work: "Work", admin: "Admin",
+  overall: "Compliance score", implemented: "Controls implemented", highGaps: "High-priority gaps", openDsr: "Open requests", openInc: "Open incidents",
+  byAxis: "Compliance by area", topGaps: "Top gaps", alerts: "Alerts", noAlerts: "No urgent alerts.",
+  noGaps: "No high-priority gaps. Excellent!", of: "of",
+  s0: "Not implemented", s1: "Partially", s2: "Implemented", s3: "Not applicable", sU: "Not assessed",
+  pH: "High", pM: "Medium", pL: "Low", priority: "Priority",
+  evidence: "Suggested evidence", templ: "Ready template", note: "Notes / description of existing evidence", ref: "File reference or link", owner: "Owner", due: "Due date",
+  all: "All", control: "Control", axis: "Area", status: "Status", actions: "Actions",
+  add: "Add", edit: "Edit", del: "Delete", save: "Save", cancel: "Cancel", close: "Close", confirmDel: "Are you sure you want to delete this?",
+  required: "This field is required", saved: "Saved", deleted: "Deleted",
+  dueIn: "left", days: "days", hours: "hours", overdue: "Overdue", onTime: "On time", lateBy: "Late by",
+  deadline: "Deadline", deadline72: "72-hour window", notifiedLate: "Notified late", notifiedOk: "Notified on time",
+  printReport: "Print / save PDF", reportSub: "A ready report documenting compliance status and evidence. Press the button, then choose “Save as PDF” in the print dialog.",
+  incGaps: "Include remediation plan", incReg: "Include registers summary", incNotes: "Include notes and references",
+  preparedFor: "Prepared for", preparedBy: "Prepared by", date: "Date", execSummary: "Executive summary",
+  disclaimer: "This report is an organising tool documenting internal compliance status. It is not legal advice and not a certificate of compliance. Requirements should be checked against the official texts issued by the Saudi Data & AI Authority (SDAIA) and a legal adviser where needed.",
+  addClient: "Add organisation", active: "Active", switchTo: "Open", clientName: "Organisation name", cr: "Commercial registration no.", sector: "Sector", size: "Employees",
+  city: "City", contact: "Contact person", cemail: "Contact email", dpoName: "Data protection officer", dpoEmail: "DPO email",
+  regPlat: "Registered on SDAIA platform", yes: "Yes", no: "No", tbd: "Being checked", notReq: "Not required",
+  noClient: "Start by adding the organisation you want to assess.", lastUpd: "Last updated",
+  brand: "Brand name on reports", brandHint: "Consultant licence: add your firm name and logo to replace the product name.", logoL: "Logo (PNG/JPG up to 400KB)",
+  color: "Main colour", removeLogo: "Remove logo", changePin: "Change lock PIN", newPin: "New PIN (leave empty to remove the lock)",
+  backup: "Backup", exportJ: "Export backup", importJ: "Import backup", resetAll: "Erase all data",
+  importOk: "Import complete", importBad: "Invalid file", resetQ: "All organisations and registers will be permanently deleted from this browser. Continue?",
+  storageWarn: "Your browser does not allow permanent storage. Data will be lost when the page closes — export a backup before leaving.",
+  backupTip: "Data is stored only in this browser. Export a backup regularly.",
+  version: "Version", demoBar: "Demo version — sample data", resetDemo: "Reset demo data",
+  axDone: "controls implemented", filter: "Filter", openOnly: "Open only", count: "Count",
+  planSub: "All incomplete controls sorted by priority. Set an owner and due date for each item from the assessment screen.",
+  helpTitle: "How to use the workspace",
+  logoBig: "Logo is too large (max 400KB)", logoType: "The file must be an image",
+  notAssessed: "Not assessed", records: "records", printing: "Preparing report...",
+  dsrDue: "Response due", reqs: "Requests", incs: "Incidents", acts: "Activities", sensitiveAct: "Activities with sensitive data", abroadAct: "Activities with transfers abroad",
+  lateDsr: "Requests past their response date", assessedLbl: "Assessed", incCount: "open incident — check the notification window"
+ }
+};
+
+const HELP = {
+ ar: [
+  ["١. أضف الجهة", "من «الجهات / العملاء» أضف الشركة التي تقيّمها وأكمل بياناتها. رخصة المستشار تسمح بإدارة أكثر من جهة."],
+  ["٢. قيّم المحاور الثمانية", "لكل ضابط اختر الحالة: مطبق، جزئي، غير مطبق، أو لا ينطبق. اكتب وصف الدليل الموجود ومرجع الملف، وحدّد المسؤول وتاريخ الاستحقاق."],
+  ["٣. استخدم القوالب الجاهزة", "كل ضابط يذكر القالب المناسب من حزمة المستندات المرفقة (Word وExcel). عدّل القالب ببيانات الجهة واحفظه كدليل."],
+  ["٤. تابع السجلات", "سجّل طلبات أصحاب البيانات (البرنامج يحسب موعد الرد 30 يومًا تلقائيًا)، والحوادث (مع عدّاد مهلة الـ 72 ساعة)، وأنشطة المعالجة."],
+  ["٥. نفّذ خطة المعالجة", "شاشة خطة المعالجة تعرض كل النواقص مرتبة حسب الأولوية مع المتأخر منها."],
+  ["٦. اطبع تقرير الأدلة", "من «تقرير الأدلة» اطبع التقرير أو احفظه PDF لتوثيق حالة الامتثال وتجهيز الرد على طلبات سدايا."],
+  ["الخصوصية", "البرنامج يعمل بالكامل داخل متصفحك. لا يوجد خادم ولا تُرسل أي بيانات. صدّر نسخة احتياطية بانتظام من الإعدادات."],
+  ["تنبيه", "البرنامج أداة تنظيمية وليس استشارة قانونية. المحتوى مبني على نظام حماية البيانات الشخصية ولائحته التنفيذية ولائحة نقل البيانات خارج المملكة، وينبغي مراجعة أي تحديثات تصدرها سدايا."]
+ ],
+ en: [
+  ["1. Add the organisation", "From “Organisations / clients”, add the company you are assessing and complete its profile. The consultant licence allows several organisations."],
+  ["2. Assess the eight areas", "For each control choose a status: implemented, partial, not implemented or not applicable. Describe the existing evidence and file reference, and set an owner and due date."],
+  ["3. Use the ready templates", "Each control names the matching template in the included document pack (Word and Excel). Fill it with the organisation's details and keep it as evidence."],
+  ["4. Keep the registers", "Log data subject requests (the 30-day response date is calculated automatically), incidents (with a 72-hour countdown) and processing activities."],
+  ["5. Work the remediation plan", "The remediation plan lists every gap by priority and highlights overdue items."],
+  ["6. Print the evidence report", "From “Evidence report”, print or save a PDF documenting compliance status, ready to support responses to SDAIA."],
+  ["Privacy", "The tool runs entirely in your browser. There is no server and no data is sent anywhere. Export a backup regularly from Settings."],
+  ["Notice", "This is an organising tool, not legal advice. Content is based on the PDPL, its Implementing Regulations and the Personal Data Transfer Regulation; check any updates issued by SDAIA."]
+ ]
+};
+
+/* ---------- state & storage ---------- */
+let S = null, MEM_ONLY = false, VIEW = "dash", AX_TAB = 0, PLAN_F = "all", REG_OPEN = {};
+const LS = {
+ get() { try { const r = localStorage.getItem(CFG.STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { MEM_ONLY = true; return null; } },
+ set(v) { try { localStorage.setItem(CFG.STORE_KEY, JSON.stringify(v)); return true; } catch (e) { MEM_ONLY = true; return false; } },
+ clear() { try { localStorage.removeItem(CFG.STORE_KEY); } catch (e) {} },
+ session(v) { try { if (v === undefined) return sessionStorage.getItem(CFG.STORE_KEY + "_s") === "1"; if (v) sessionStorage.setItem(CFG.STORE_KEY + "_s", "1"); else sessionStorage.removeItem(CFG.STORE_KEY + "_s"); } catch (e) { return false; } }
+};
+function blank() { return { v: 1, settings: { lang: "ar", brand: "", logo: "", color: "#0f766e", pinHash: "", setup: false }, clients: [], active: null }; }
+function save() { if (!LS.set(S)) renderStorageWarn(); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function client() { return S.clients.find(c => c.id === S.active) || null; }
+function newClient(p) {
+ return { id: uid(), created: new Date().toISOString(), updated: new Date().toISOString(),
+  profile: Object.assign({ name: "", cr: "", sector: "", size: "", city: "", contact: "", email: "", dpo: "", dpoEmail: "", regPlatform: "tbd" }, p || {}),
+  ans: {}, reg: { dsr: [], breach: [], ropa: [] } };
+}
+function touch(c) { c.updated = new Date().toISOString(); if (S) S._pristine = false; }
+function validState(o) {
+ return o && typeof o === "object" && o.settings && typeof o.settings === "object" && Array.isArray(o.clients) &&
+  o.clients.every(c => c && typeof c.id === "string" && c.profile && typeof c.ans === "object" && c.reg && ["dsr", "breach", "ropa"].every(k => Array.isArray(c.reg[k])));
+}
+
+/* ---------- helpers ---------- */
+const L = () => S.settings.lang === "en" ? "en" : "ar";
+const T = k => (I18N[L()][k] !== undefined ? I18N[L()][k] : k);
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+const $ = s => document.querySelector(s);
+function allControls() { const out = []; AXES.forEach((a, ai) => a.c.forEach(c => out.push({ a, ai, c }))); return out; }
+function st(cl, id) { const a = cl.ans[id]; return a && a.s !== undefined && a.s !== null ? a.s : -1; }
+function axisScore(cl, ax) {
+ let app = 0, done = 0, part = 0, assessed = 0;
+ ax.c.forEach(c => { const s = st(cl, c.id); if (s === 3) { assessed++; return; } app++; if (s >= 0) assessed++; if (s === 2) done++; if (s === 1) part++; });
+ return { app, done, part, assessed, total: ax.c.length, pct: app ? Math.round((done + part * 0.5) / app * 100) : 100 };
+}
+function overall(cl) {
+ let app = 0, done = 0, part = 0, assessed = 0, total = 0;
+ AXES.forEach(ax => { const r = axisScore(cl, ax); app += r.app; done += r.done; part += r.part; assessed += r.assessed; total += r.total; });
+ return { app, done, part, assessed, total, pct: app ? Math.round((done + part * 0.5) / app * 100) : 100 };
+}
+function todayStr() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function addDays(ds, n) { if (!/^\d{4}-\d{2}-\d{2}$/.test(ds || "")) return ""; const d = new Date(ds + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function dayDiff(a, b) { return Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 86400000); }
+function fmtDate(ds) { if (!ds) return "—"; return ds.replace("T", " "); }
+function dsrDue(r) { return addDays(r.received, r.extended === "yes" ? 60 : 30); }
+function left(n, u) { return L() === "ar" ? T("dueIn") + ": " + n + " " + T(u) : n + " " + T(u) + " " + T("dueIn"); }
+function lateTxt(n, u) { return T("overdue") + ": " + n + " " + T(u); }
+function dsrState(r) {
+ const due = dsrDue(r); if (!due) return { cls: "", txt: "—" };
+ if (r.status && r.status !== "open") { const c = r.closed || ""; if (c && c > due) return { cls: "late", txt: T("lateBy") + ": " + dayDiff(due, c) + " " + T("days") }; return { cls: "good", txt: T("onTime") }; }
+ const dl = dayDiff(todayStr(), due);
+ if (dl < 0) return { cls: "late", txt: lateTxt(-dl, "days") };
+ return { cls: dl <= 5 ? "soon" : "good", txt: left(dl, "days") };
+}
+function parseLocal(dt) { if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dt || "")) return null; const d = new Date(dt); return isNaN(d) ? null : d; }
+function breachState(r) {
+ const f = parseLocal(r.found); if (!f) return { cls: "", txt: "—" };
+ const dl = new Date(f.getTime() + 72 * 3600000), n = parseLocal(r.sdaia);
+ if (n) return n <= dl ? { cls: "good", txt: T("notifiedOk") } : { cls: "late", txt: T("notifiedLate") };
+ if (r.harm === "no" || r.status === "closed") return { cls: "", txt: "—" };
+ const h = Math.floor((dl - new Date()) / 3600000);
+ if (h < 0) return { cls: "late", txt: lateTxt(-h, "hours") };
+ return { cls: h <= 24 ? "soon" : "good", txt: left(h, "hours") };
+}
+function optLabel(f, v) { const o = (f.opts || []).find(x => x[0] === v); return o ? (L() === "en" ? o[2] : o[1]) : (v || "—"); }
+function darken(hex, p) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#115e59"; const n = parseInt(m[1], 16); const f = x => Math.max(0, Math.round(x * (1 - p))); return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function validColor(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#0f766e"; }
+function safeLogo(l) { return typeof l === "string" && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(l) ? l : ""; }
+function brandName() { return (S.settings.brand || "").trim() || T("product"); }
+function logoHTML(cls) { const l = safeLogo(S.settings.logo); return `<div class="logo ${cls || ""}">${l ? `<img src="${l}" alt="">` : esc(brandName().trim().charAt(0) || "P")}</div>`; }
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+async function hashPin(p) {
+ const data = new TextEncoder().encode("pdplws:" + p);
+ try { if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", data); return "s2:" + Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join(""); } } catch (e) {}
+ let h = 2166136261; for (const x of data) { h ^= x; h = Math.imul(h, 16777619) >>> 0; } return "f1:" + h.toString(16);
+}
+function applyTheme() {
+ const c = validColor(S.settings.color);
+ document.documentElement.style.setProperty("--brand", c);
+ document.documentElement.style.setProperty("--brand2", darken(c, .22));
+ document.documentElement.lang = L(); document.documentElement.dir = L() === "ar" ? "rtl" : "ltr";
+ document.title = brandName() + " — " + T("product");
+}
+function ring(p, size) {
+ const s = size || 120, r = s / 2 - 10, C = 2 * Math.PI * r, off = C * (1 - p / 100);
+ const col = p >= 80 ? "var(--ok)" : p >= 50 ? "var(--warn)" : "var(--bad)";
+ return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${p}%"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="12"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${s / 2} ${s / 2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${s / 4.6}" font-weight="800" fill="#0f172a">${p}%</text></svg>`;
+}
+const statusPill = s => s < 0 ? `<span class="pill s0">${T("sU")}</span>` : `<span class="pill s${s}">${T("s" + s)}</span>`;
+const prioPill = p => `<span class="pill p-${p}">${T("p" + p.toUpperCase())}</span>`;
+
+/* ---------- login / setup ---------- */
+function renderLogin() {
+ $("#app").classList.add("hidden"); const el = $("#login"); el.classList.remove("hidden");
+ const needSetup = !CFG.DEMO && !S.settings.setup;
+ const hasPin = !!S.settings.pinHash;
+ let body = "";
+ if (CFG.DEMO) {
+  body = `<div class="demo-note">${T("demoNote")}</div>
+   <form id="fLogin" novalidate><label class="f" for="lEmail">${T("email")}</label><input id="lEmail" type="email" autocomplete="username" value="demo@example.com">
+   <label class="f" for="lPass">${T("password")}</label><input id="lPass" type="password" autocomplete="current-password" value="demo1234">
+   <div class="err" id="lErr"></div><button class="btn pri" style="width:100%;justify-content:center;margin-top:6px" type="submit">${T("enter")}</button></form>`;
+ } else if (needSetup) {
+  body = `<p class="sub">${T("setupSub")}</p><form id="fSetup" novalidate>
+   <label class="f" for="sName">${T("wsName")}</label><input id="sName" type="text" maxlength="80">
+   <label class="f" for="sPin">${T("pin")}</label><input id="sPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="${T("pinHint")}">
+   <label class="f" for="sPin2">${T("pinConfirm")}</label><input id="sPin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password">
+   <div class="err" id="lErr"></div><button class="btn pri" style="width:100%;justify-content:center;margin-top:6px" type="submit">${T("create")}</button></form>`;
+ } else if (hasPin) {
+  body = `<form id="fPin" novalidate><label class="f" for="pPin">${T("pin")}</label><input id="pPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" autofocus>
+   <div class="err" id="lErr"></div><button class="btn pri" style="width:100%;justify-content:center;margin-top:6px" type="submit">${T("open")}</button>
+   <div style="margin-top:10px;text-align:center"><button class="btn sm" type="button" data-act="forgot">${T("forgot")}</button></div></form>`;
+ } else {
+  body = `<button class="btn pri" style="width:100%;justify-content:center" data-act="enter">${T("open")}</button>`;
+ }
+ el.innerHTML = `<div class="lcard"><div class="lhead">${logoHTML()}<div><h1>${esc(brandName())}</h1><div class="muted" style="font-size:13px">${needSetup ? T("setupTitle") : T("login")}</div></div></div>
+  <p class="sub">${T("tagline")}</p>${body}
+  <div class="lfoot"><span>${T("version")} ${CFG.VERSION}</span><button class="btn sm" data-act="lang">${T("lang")}</button></div></div>`;
+ const f1 = $("#fLogin"); if (f1) f1.onsubmit = e => { e.preventDefault(); const em = $("#lEmail").value.trim(), pw = $("#lPass").value; if (!em || !pw) { $("#lErr").textContent = T("required"); return; } enterApp(); };
+ const f2 = $("#fSetup"); if (f2) f2.onsubmit = async e => {
+  e.preventDefault(); const p1 = $("#sPin").value.trim(), p2 = $("#sPin2").value.trim();
+  if (p1 || p2) { if (!/^\d{4,8}$/.test(p1)) { $("#lErr").textContent = T("pinFormat"); return; } if (p1 !== p2) { $("#lErr").textContent = T("pinMismatch"); return; } S.settings.pinHash = await hashPin(p1); }
+  S.settings.brand = $("#sName").value.trim().slice(0, 80); S.settings.setup = true; save(); enterApp();
+ };
+ const f3 = $("#fPin"); if (f3) f3.onsubmit = async e => { e.preventDefault(); const h = await hashPin($("#pPin").value.trim()); if (h === S.settings.pinHash) enterApp(); else { $("#lErr").textContent = T("wrongPin"); $("#pPin").value = ""; } };
+}
+function enterApp() {
+ LS.session(true);
+ if (CFG.DEMO && !S.clients.length) seedDemo();
+ $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+ if (!client()) VIEW = "clients";
+ render();
+}
+function logout() { LS.session(false); VIEW = "dash"; renderLogin(); }
+
+/* ---------- shell ---------- */
+const NAV = [
+ ["sep", "main"], ["dash", "📊", "dashboard"], ["assess", "✅", "assessment"], ["plan", "🗂️", "plan"],
+ ["sep", "registers"], ["reg:dsr", "🙋", null], ["reg:breach", "🚨", null], ["reg:ropa", "📋", null],
+ ["sep", "work"], ["report", "🖨️", "report"], ["profile", "🏢", "profile"],
+ ["sep", "admin"], ["clients", "👥", "clients"], ["settings", "⚙️", "settings"], ["help", "❓", "help"]
+];
+function render() {
+ applyTheme();
+ const cl = client();
+ const navH = NAV.map(n => {
+  if (n[0] === "sep") return `<div class="sep">${T(n[1])}</div>`;
+  const label = n[2] ? T(n[2]) : REGISTERS[n[0].split(":")[1]][L()];
+  return `<button class="${VIEW === n[0] ? "on" : ""}" data-nav="${n[0]}"><span>${n[1]}</span><span>${esc(label)}</span></button>`;
+ }).join("");
+ const opts = S.clients.map(c => `<option value="${esc(c.id)}" ${c.id === S.active ? "selected" : ""}>${esc(c.profile.name || "—")}</option>`).join("");
+ $("#app").innerHTML = `<aside id="side"><div class="brand">${logoHTML()}<div><b>${esc(brandName())}</b><small>${S.settings.brand ? esc(T("product")) : (L()==="ar" ? "نظام حماية البيانات الشخصية" : "Saudi PDPL")}</small></div></div>
+  <nav>${navH}</nav><div class="side-foot"><button class="btn" data-act="lang">🌐 ${T("lang")}</button><button class="btn" data-act="logout">⎋ ${T("logout")}</button></div></aside>
+  <main>${CFG.DEMO ? `<div class="demo-bar">${T("demoBar")} · <a href="#" data-act="resetDemo" style="color:#fff;text-decoration:underline">${T("resetDemo")}</a></div>` : ""}
+  <div class="top"><button class="btn sm" id="menuBtn" data-act="menu" aria-label="menu">☰</button><h2 id="vt"></h2>${S.clients.length ? `<select id="clSel" aria-label="${T("clients")}">${opts}</select>` : ""}</div>
+  <div class="wrap" id="view"></div></main>`;
+ const sel = $("#clSel"); if (sel) sel.onchange = () => { S.active = sel.value; save(); render(); };
+ if (!cl && !["clients", "settings", "help"].includes(VIEW)) VIEW = "clients";
+ const V = { dash: vDash, assess: vAssess, plan: vPlan, report: vReport, profile: vProfile, clients: vClients, settings: vSettings, help: vHelp };
+ let title = "";
+ if (VIEW.startsWith("reg:")) { const k = VIEW.split(":")[1]; title = REGISTERS[k][L()]; $("#view").innerHTML = vReg(k); }
+ else { const n = NAV.find(x => x[0] === VIEW); title = n ? T(n[2]) : ""; $("#view").innerHTML = (V[VIEW] || vDash)(); }
+ $("#vt").textContent = title;
+ renderStorageWarn();
+ bindView();
+}
+function renderStorageWarn() {
+ const v = $("#view"); if (!v || !MEM_ONLY || v.querySelector(".banner.sw")) return;
+ v.insertAdjacentHTML("afterbegin", `<div class="banner sw">⚠️ ${T("storageWarn")}</div>`);
+}
+
+/* ---------- views ---------- */
+function vDash() {
+ const cl = client(), o = overall(cl);
+ const highGaps = allControls().filter(x => x.c.p === "h" && ![2, 3].includes(st(cl, x.c.id)));
+ const openD = cl.reg.dsr.filter(r => (r.status || "open") === "open"), openI = cl.reg.breach.filter(r => (r.status || "open") !== "closed");
+ const lateD = openD.filter(r => dsrState(r).cls === "late");
+ const alerts = [];
+ if (lateD.length) alerts.push(`<div class="late">⏰ ${T("lateDsr")}: ${lateD.length}</div>`);
+ openI.forEach(r => { const s = breachState(r); alerts.push(`<div class="${s.cls}">🚨 <bdi>${esc(r.title)}</bdi> — ${esc(s.txt)}</div>`); });
+ const axRows = AXES.map((ax, i) => { const r = axisScore(cl, ax); return `<div class="axrow" data-ax="${i}"><div><span>${ax.icon}</span> <span class="n">${esc(ax[L()])}</span><div class="muted" style="font-size:12px">${r.done} ${T("of")} ${r.app} ${T("axDone")}</div></div><div class="bar"><i style="width:${r.pct}%"></i></div><b>${r.pct}%</b></div>`; }).join("");
+ const gaps = highGaps.slice(0, 6).map(x => `<tr><td>${esc(x.c[L()][0])}<div class="muted" style="font-size:12px">${x.a.icon} ${esc(x.a[L()])}</div></td><td>${statusPill(st(cl, x.c.id))}</td></tr>`).join("");
+ return `<div class="card"><div class="ringbox">${ring(o.pct)}<div><h3 style="margin:0">${esc(cl.profile.name)}</h3><div class="muted">${T("assessedLbl")}: ${o.assessed} ${T("of")} ${o.total}</div><div class="muted" style="font-size:12px">${T("lastUpd")}: ${esc(cl.updated.slice(0, 10))}</div><div class="row" style="margin-top:10px"><button class="btn pri sm" data-nav="assess">✅ ${T("assessment")}</button><button class="btn sm" data-nav="report">🖨️ ${T("report")}</button></div></div></div></div>
+ <div class="grid g4" style="margin-bottom:16px"><div class="kpi"><div class="v">${o.done}/${o.app}</div><div class="l">${T("implemented")}</div></div><div class="kpi"><div class="v" style="color:var(--bad)">${highGaps.length}</div><div class="l">${T("highGaps")}</div></div><div class="kpi"><div class="v">${openD.length}</div><div class="l">${T("openDsr")}</div></div><div class="kpi"><div class="v">${openI.length}</div><div class="l">${T("openInc")}</div></div></div>
+ <div class="grid g2"><div class="card"><h3>${T("byAxis")}</h3>${axRows}</div><div><div class="card"><h3>${T("alerts")}</h3>${alerts.length ? alerts.join("") : `<div class="muted">${T("noAlerts")}</div>`}</div>
+ <div class="card"><h3>${T("topGaps")}</h3>${gaps ? `<table><tbody>${gaps}</tbody></table>` : `<div class="muted">${T("noGaps")}</div>`}${highGaps.length > 6 ? `<div style="margin-top:8px"><button class="btn sm" data-nav="plan">${T("plan")} (${highGaps.length})</button></div>` : ""}</div></div></div>
+ <div class="foot-note">💾 ${T("backupTip")}</div>`;
+}
+function vAssess() {
+ const cl = client(); if (AX_TAB < 0 || AX_TAB >= AXES.length) AX_TAB = 0; const ax = AXES[AX_TAB], r = axisScore(cl, ax);
+ const tabs = AXES.map((a, i) => { const s = axisScore(cl, a); return `<button class="${i === AX_TAB ? "on" : ""}" data-tab="${i}">${a.icon} ${esc(a[L()])} · ${s.pct}%</button>`; }).join("");
+ const items = ax.c.map(c => {
+  const a = cl.ans[c.id] || {}, s = st(cl, c.id), tx = c[L()];
+  const tpl = c.t.length ? `<div class="tp">📄 ${T("templ")}: ${c.t.map(k => esc(TEMPLATES[k][L()]) + ` <bdi dir="ltr" class="muted">${esc(TEMPLATES[k].file)}</bdi>`).join(" · ")}</div>` : "";
+  const seg = [2, 1, 0, 3].map(v => `<button class="v${v} ${s === v ? "on" : ""}" data-st="${c.id}" data-v="${v}" aria-pressed="${s === v}">${T("s" + v)}</button>`).join("");
+  return `<div class="ctrl st${s < 0 ? 0 : s}" id="c-${c.id}"><div class="h"><div><div class="t">${esc(tx[0])}</div><div class="ev">🔎 ${T("evidence")}: ${esc(tx[1])}</div>${tpl}</div><div>${prioPill(c.p)}</div></div>
+   <div class="seg">${seg}</div>
+   <div class="cfields"><div class="full"><label class="f" for="n-${c.id}">${T("note")}</label><textarea id="n-${c.id}" data-fld="note" data-c="${c.id}" maxlength="2000">${esc(a.note)}</textarea></div>
+   <div><label class="f" for="r-${c.id}">${T("ref")}</label><input id="r-${c.id}" type="text" data-fld="ref" data-c="${c.id}" maxlength="300" value="${esc(a.ref)}"></div>
+   <div><label class="f" for="o-${c.id}">${T("owner")}</label><input id="o-${c.id}" type="text" data-fld="owner" data-c="${c.id}" maxlength="100" value="${esc(a.owner)}"></div>
+   <div><label class="f" for="d-${c.id}">${T("due")}</label><input id="d-${c.id}" type="date" data-fld="due" data-c="${c.id}" value="${esc(a.due)}"></div></div></div>`;
+ }).join("");
+ return `<div class="tabs">${tabs}</div><div class="card"><div class="row"><span style="font-size:26px">${ax.icon}</span><div style="flex:1;min-width:200px"><h3 style="margin:0">${esc(ax[L()])}</h3><div class="muted" style="font-size:13px">${esc(L() === "en" ? ax.den : ax.dar)}</div></div><div style="width:140px"><div class="bar"><i style="width:${r.pct}%"></i></div><div class="muted" style="font-size:12px;margin-top:4px">${r.done} ${T("of")} ${r.app} ${T("axDone")} · ${r.pct}%</div></div></div></div>
+ ${items}<div class="row"><button class="btn" data-tab="${(AX_TAB + AXES.length - 1) % AXES.length}">${L() === "ar" ? "→" : "←"} ${esc(AXES[(AX_TAB + AXES.length - 1) % AXES.length][L()])}</button><span class="spacer"></span><button class="btn pri" data-tab="${(AX_TAB + 1) % AXES.length}">${esc(AXES[(AX_TAB + 1) % AXES.length][L()])} ${L() === "ar" ? "←" : "→"}</button></div>`;
+}
+function planItems(cl) {
+ const order = { h: 0, m: 1, l: 2 };
+ return allControls().filter(x => ![2, 3].includes(st(cl, x.c.id))).sort((a, b) => order[a.c.p] - order[b.c.p] || a.ai - b.ai);
+}
+function vPlan() {
+ const cl = client(), t = todayStr();
+ let items = planItems(cl); if (PLAN_F !== "all") items = items.filter(x => x.c.p === PLAN_F);
+ const f = ["all", "h", "m", "l"].map(k => `<button class="${PLAN_F === k ? "on" : ""}" data-pf="${k}">${k === "all" ? T("all") : T("p" + k.toUpperCase())}</button>`).join("");
+ const rows = items.map(x => { const a = cl.ans[x.c.id] || {}; const late = a.due && a.due < t; return `<tr><td>${prioPill(x.c.p)}</td><td><a href="#" data-goc="${x.ai}:${x.c.id}">${esc(x.c[L()][0])}</a><div class="muted" style="font-size:12px">${x.a.icon} ${esc(x.a[L()])}</div></td><td>${statusPill(st(cl, x.c.id))}</td><td>${esc(a.owner || "—")}</td><td class="${late ? "late" : ""}">${esc(a.due || "—")}${late ? " ⏰" : ""}</td></tr>`; }).join("");
+ return `<div class="card"><p class="muted" style="margin-top:0">${T("planSub")}</p><div class="tabs">${f}</div><div class="tscroll"><table><thead><tr><th>${T("priority")}</th><th>${T("control")}</th><th>${T("status")}</th><th>${T("owner")}</th><th>${T("due")}</th></tr></thead><tbody>${rows || `<tr><td colspan="5" class="empty">${T("noGaps")}</td></tr>`}</tbody></table></div></div>`;
+}
+function regCell(k, f, r) {
+ const v = r[f.k];
+ if (f.type === "select") return esc(optLabel(f, v));
+ if (f.type === "datetime" || f.type === "date") return esc(fmtDate(v));
+ return esc(v || "—");
+}
+function vReg(k) {
+ const cl = client(), R = REGISTERS[k], list = cl.reg[k];
+ const showF = { dsr: ["received", "ref", "kind", "status"], breach: ["found", "title", "harm", "status"], ropa: ["activity", "purpose", "basis", "abroad", "retention"] }[k];
+ const fs = showF.map(x => R.fields.find(f => f.k === x));
+ const extraH = k === "dsr" ? `<th>${T("dsrDue")}</th><th>${T("deadline")}</th>` : k === "breach" ? `<th>${T("deadline72")}</th>` : "";
+ const rows = list.map((r, i) => {
+  let extra = ""; if (k === "dsr") { const s = dsrState(r); extra = `<td>${esc(dsrDue(r) || "—")}</td><td class="${s.cls}">${esc(s.txt)}</td>`; } if (k === "breach") { const s = breachState(r); extra = `<td class="${s.cls}">${esc(s.txt)}</td>`; }
+  return `<tr>${fs.map(f => `<td>${regCell(k, f, r)}</td>`).join("")}${extra}<td style="white-space:nowrap"><button class="btn sm" data-redit="${k}:${i}">${T("edit")}</button> <button class="btn sm danger" data-rdel="${k}:${i}" aria-label="${T("del")}">✕</button></td></tr>`;
+ }).join("");
+ let summary = "";
+ if (k === "ropa") summary = `<div class="muted" style="font-size:13px;margin-bottom:8px">${T("sensitiveAct")}: <b>${list.filter(r => r.sensitive === "yes").length}</b> · ${T("abroadAct")}: <b>${list.filter(r => r.abroad === "yes").length}</b></div>`;
+ return `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">${R.icon} ${esc(R[L()])} <span class="muted" style="font-weight:400">(${list.length})</span></h3><span class="spacer"></span><button class="btn pri" data-radd="${k}">+ ${T("add")}</button></div>${summary}
+ <div class="tscroll"><table><thead><tr>${fs.map(f => `<th>${esc(f[L()])}</th>`).join("")}${extraH}<th>${T("actions")}</th></tr></thead><tbody>${rows || `<tr><td colspan="${fs.length + 3}" class="empty">—</td></tr>`}</tbody></table></div></div>`;
+}
+function vReport() {
+ const cl = client(), o = overall(cl);
+ return `<div class="card"><div class="ringbox">${ring(o.pct, 100)}<div><h3 style="margin:0">${T("report")}: ${esc(cl.profile.name)}</h3><p class="muted" style="margin:6px 0 0">${T("reportSub")}</p></div></div>
+  <div style="margin-top:14px"><label class="row"><input type="checkbox" id="ropG" checked style="width:auto"> ${T("incGaps")}</label><label class="row"><input type="checkbox" id="ropR" checked style="width:auto"> ${T("incReg")}</label><label class="row"><input type="checkbox" id="ropN" checked style="width:auto"> ${T("incNotes")}</label></div>
+  <div style="margin-top:14px"><button class="btn pri" data-act="print">🖨️ ${T("printReport")}</button></div></div>
+  <div class="card muted" style="font-size:13px">⚖️ ${T("disclaimer")}</div>`;
+}
+function vProfile() {
+ const p = client().profile;
+ const fld = (k, lab, type, ml) => `<div><label class="f" for="pf-${k}">${T(lab)}</label><input id="pf-${k}" type="${type || "text"}" data-pf2="${k}" maxlength="${ml || 120}" value="${esc(p[k])}"></div>`;
+ return `<div class="card"><div class="grid g2">${fld("name", "clientName")}${fld("cr", "cr", "text", 40)}${fld("sector", "sector")}${fld("size", "size", "text", 40)}${fld("city", "city")}${fld("contact", "contact")}${fld("email", "cemail", "email")}${fld("dpo", "dpoName")}${fld("dpoEmail", "dpoEmail", "email")}
+  <div><label class="f" for="pf-regPlatform">${T("regPlat")}</label><select id="pf-regPlatform" data-pf2="regPlatform">${[["yes", "yes"], ["no", "no"], ["tbd", "tbd"], ["notreq", "notReq"]].map(o => `<option value="${o[0]}" ${p.regPlatform === o[0] ? "selected" : ""}>${T(o[1])}</option>`).join("")}</select></div></div>
+  <div style="margin-top:14px"><button class="btn pri" data-act="saveProfile">${T("save")}</button></div></div>`;
+}
+function vClients() {
+ const items = S.clients.map(c => { const o = overall(c); return `<div class="ci ${c.id === S.active ? "on" : ""}">${ring(o.pct, 56)}<div style="flex:1;min-width:0"><b>${esc(c.profile.name || "—")}</b>${c.id === S.active ? ` <span class="pill s2">${T("active")}</span>` : ""}<div class="muted" style="font-size:12px">${esc(c.profile.sector || "")} · ${T("lastUpd")}: ${esc(c.updated.slice(0, 10))}</div></div>
+  <div class="row">${c.id !== S.active ? `<button class="btn sm pri" data-csw="${esc(c.id)}">${T("switchTo")}</button>` : ""}<button class="btn sm danger" data-cdel="${esc(c.id)}">${T("del")}</button></div></div>`; }).join("");
+ return `<div class="card"><div class="row" style="margin-bottom:12px"><h3 style="margin:0">${T("clients")} (${S.clients.length})</h3><span class="spacer"></span><button class="btn pri" data-act="addClient">+ ${T("addClient")}</button></div>
+ ${S.clients.length ? `<div class="clist">${items}</div>` : `<div class="empty">${T("noClient")}</div>`}</div>`;
+}
+function vSettings() {
+ const s = S.settings, l = safeLogo(s.logo);
+ return `<div class="card"><h3>🎨 ${T("brand")}</h3><p class="muted" style="margin-top:0;font-size:13px">${T("brandHint")}</p>
+  <label class="f" for="stBrand">${T("brand")}</label><input id="stBrand" type="text" maxlength="80" value="${esc(s.brand)}">
+  <div class="grid g2"><div><label class="f" for="stLogo">${T("logoL")}</label><input id="stLogo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">${l ? `<div class="row" style="margin-top:8px"><img src="${l}" alt="" style="height:40px;border:1px solid var(--line);border-radius:8px"><button class="btn sm" data-act="rmLogo">${T("removeLogo")}</button></div>` : ""}</div>
+  <div><label class="f" for="stColor">${T("color")}</label><input id="stColor" type="color" value="${esc(validColor(s.color))}" style="height:42px;width:90px;padding:3px"></div></div>
+  <div style="margin-top:14px"><button class="btn pri" data-act="saveBrand">${T("save")}</button></div></div>
+ ${CFG.DEMO ? "" : `<div class="card"><h3>🔒 ${T("changePin")}</h3><label class="f" for="stPin">${T("newPin")}</label><input id="stPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" style="max-width:240px"><div class="err" id="pinErr"></div><button class="btn" data-act="savePin">${T("save")}</button></div>`}
+ <div class="card"><h3>💾 ${T("backup")}</h3><p class="muted" style="margin-top:0;font-size:13px">${T("backupTip")}</p><div class="row"><button class="btn pri" data-act="export">⬇️ ${T("exportJ")}</button><label class="btn">⬆️ ${T("importJ")}<input type="file" id="impF" accept="application/json,.json" class="hidden"></label><span class="spacer"></span><button class="btn danger" data-act="resetAll">${T("resetAll")}</button></div></div>
+ <div class="muted" style="font-size:12px">${esc(T("product"))} · ${T("version")} ${CFG.VERSION}</div>`;
+}
+function vHelp() {
+ return `<div class="card"><h3>${T("helpTitle")}</h3>${HELP[L()].map(h => `<div style="margin-bottom:12px"><b>${esc(h[0])}</b><div class="muted">${esc(h[1])}</div></div>`).join("")}</div>
+ <div class="card"><h3>📄 ${T("templ")}</h3><table><tbody>${Object.values(TEMPLATES).map(t => `<tr><td>${esc(t[L()])}</td><td class="muted" style="font-size:12px"><bdi dir="ltr">${esc(t.file)}</bdi></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- modal & register forms ---------- */
+function modal(html) { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m) m.remove(); }); return m; }
+function fieldInput(f, v) {
+ const id = "rf-" + f.k, val = v == null ? "" : v;
+ const lab = `<label class="f" for="${id}">${esc(f[L()])}${f.req ? " *" : ""}</label>`;
+ if (f.type === "select") return lab + `<select id="${id}" data-k="${f.k}"><option value="">—</option>${f.opts.map(o => `<option value="${esc(o[0])}" ${val === o[0] ? "selected" : ""}>${esc(L() === "en" ? o[2] : o[1])}</option>`).join("")}</select>`;
+ if (f.type === "textarea") return lab + `<textarea id="${id}" data-k="${f.k}" maxlength="2000">${esc(val)}</textarea>`;
+ const tp = { date: "date", datetime: "datetime-local", number: "number" }[f.type] || "text";
+ return lab + `<input id="${id}" type="${tp}" data-k="${f.k}" ${tp === "number" ? 'min="0" step="1"' : 'maxlength="300"'} value="${esc(val)}">`;
+}
+function regForm(k, idx) {
+ const R = REGISTERS[k], cl = client(), cur = idx != null ? cl.reg[k][idx] : {};
+ const m = modal(`<h3>${R.icon} ${esc(R[L()])}</h3><form id="rForm" novalidate>${R.fields.map(f => fieldInput(f, cur[f.k])).join("")}<div class="err" id="rErr"></div><div class="mact"><button type="button" class="btn" data-x>${T("cancel")}</button><button class="btn pri" type="submit">${T("save")}</button></div></form>`);
+ m.querySelector("[data-x]").onclick = () => m.remove();
+ m.querySelector("#rForm").onsubmit = e => {
+  e.preventDefault(); const rec = {};
+  for (const f of R.fields) { const el = m.querySelector(`[data-k="${f.k}"]`); let v = (el.value || "").trim(); if (f.type === "number" && v !== "") { const n = parseInt(v, 10); v = isNaN(n) || n < 0 ? "" : String(n); } if (f.req && !v) { m.querySelector("#rErr").textContent = T("required") + ": " + f[L()]; el.focus(); return; } rec[f.k] = v; }
+  if (!rec.status && R.fields.some(f => f.k === "status")) rec.status = "open";
+  if (idx != null) cl.reg[k][idx] = rec; else cl.reg[k].push(rec);
+  if (k === "dsr") cl.reg.dsr.sort((a, b) => (b.received || "").localeCompare(a.received || ""));
+  if (k === "breach") cl.reg.breach.sort((a, b) => (b.found || "").localeCompare(a.found || ""));
+  touch(cl); save(); m.remove(); render(); toast(T("saved"));
+ };
+}
+function clientForm() {
+ const m = modal(`<h3>${T("addClient")}</h3><form id="cForm" novalidate><label class="f" for="nc">${T("clientName")} *</label><input id="nc" type="text" maxlength="120"><label class="f" for="ns">${T("sector")}</label><input id="ns" type="text" maxlength="120"><div class="err" id="cErr"></div><div class="mact"><button type="button" class="btn" data-x>${T("cancel")}</button><button class="btn pri" type="submit">${T("save")}</button></div></form>`);
+ m.querySelector("[data-x]").onclick = () => m.remove(); setTimeout(() => m.querySelector("#nc").focus(), 30);
+ m.querySelector("#cForm").onsubmit = e => { e.preventDefault(); const n = m.querySelector("#nc").value.trim(); if (!n) { m.querySelector("#cErr").textContent = T("required"); return; } const c = newClient({ name: n, sector: m.querySelector("#ns").value.trim() }); S.clients.push(c); S.active = c.id; save(); m.remove(); VIEW = "profile"; render(); toast(T("saved")); };
+}
+
+/* ---------- report ---------- */
+function buildReport() {
+ const cl = client(), p = cl.profile, o = overall(cl), lang = L(), gI = $("#ropG").checked, rI = $("#ropR").checked, nI = $("#ropN").checked;
+ const d = todayStr();
+ const axT = AXES.map(ax => { const r = axisScore(cl, ax); return `<tr><td>${ax.icon} ${esc(ax[lang])}</td><td>${r.done}/${r.app}</td><td style="width:35%"><div class="bar"><i style="width:${r.pct}%"></i></div></td><td><b>${r.pct}%</b></td></tr>`; }).join("");
+ const detail = AXES.map((ax, i) => `<div class="pr-sec ${i === 0 ? "pr-break" : ""}"><h2>${ax.icon} ${esc(ax[lang])} — ${axisScore(cl, ax).pct}%</h2><table><thead><tr><th style="width:42%">${T("control")}</th><th>${T("status")}</th><th>${T("priority")}</th>${nI ? `<th>${T("note")}</th>` : ""}</tr></thead><tbody>${ax.c.map(c => { const a = cl.ans[c.id] || {}; return `<tr><td>${esc(c[lang][0])}</td><td>${statusPill(st(cl, c.id))}</td><td>${prioPill(c.p)}</td>${nI ? `<td>${esc(a.note || "")}${a.ref ? `<div class="muted" style="font-size:9pt">📎 ${esc(a.ref)}</div>` : ""}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>`).join("");
+ const plan = gI ? `<div class="pr-sec pr-break"><h2>🗂️ ${T("plan")}</h2><table><thead><tr><th>${T("priority")}</th><th>${T("control")}</th><th>${T("status")}</th><th>${T("owner")}</th><th>${T("due")}</th></tr></thead><tbody>${planItems(cl).map(x => { const a = cl.ans[x.c.id] || {}; return `<tr><td>${prioPill(x.c.p)}</td><td>${esc(x.c[lang][0])}</td><td>${statusPill(st(cl, x.c.id))}</td><td>${esc(a.owner || "—")}</td><td>${esc(a.due || "—")}</td></tr>`; }).join("") || `<tr><td colspan="5">${T("noGaps")}</td></tr>`}</tbody></table></div>` : "";
+ let regs = "";
+ if (rI) {
+  const dsr = cl.reg.dsr, br = cl.reg.breach, ro = cl.reg.ropa;
+  const dLate = dsr.filter(r => dsrState(r).cls === "late").length;
+  regs = `<div class="pr-sec"><h2>📚 ${T("registers")}</h2><table><tbody>
+   <tr><td>🙋 ${esc(REGISTERS.dsr[lang])}</td><td>${dsr.length} ${T("records")} · ${T("openDsr")}: ${dsr.filter(r => (r.status || "open") === "open").length} · ${T("overdue")}: ${dLate}</td></tr>
+   <tr><td>🚨 ${esc(REGISTERS.breach[lang])}</td><td>${br.length} ${T("records")} · ${T("openInc")}: ${br.filter(r => (r.status || "open") !== "closed").length}</td></tr>
+   <tr><td>📋 ${esc(REGISTERS.ropa[lang])}</td><td>${ro.length} ${T("records")} · ${T("sensitiveAct")}: ${ro.filter(r => r.sensitive === "yes").length} · ${T("abroadAct")}: ${ro.filter(r => r.abroad === "yes").length}</td></tr></tbody></table></div>`;
+ }
+ const reg = { yes: T("yes"), no: T("no"), tbd: T("tbd"), notreq: T("notReq") }[p.regPlatform] || "—";
+ $("#print").innerHTML = `<div class="pr-cover"><div class="pr-h">${logoHTML()}<div><div style="font-size:18pt;font-weight:800">${T("report")}</div><div class="muted">${esc(brandName())} · ${esc(T("product"))}</div></div></div></div>
+  <table><tbody><tr><th>${T("preparedFor")}</th><td>${esc(p.name)}</td><th>${T("date")}</th><td>${d}</td></tr><tr><th>${T("cr")}</th><td>${esc(p.cr || "—")}</td><th>${T("sector")}</th><td>${esc(p.sector || "—")}</td></tr><tr><th>${T("dpoName")}</th><td>${esc(p.dpo || "—")}</td><th>${T("regPlat")}</th><td>${esc(reg)}</td></tr><tr><th>${T("preparedBy")}</th><td colspan="3">${esc(brandName())}</td></tr></tbody></table>
+  <div class="pr-sec"><h2>${T("execSummary")}</h2><div style="display:flex;gap:20px;align-items:center">${ring(o.pct, 110)}<div>${T("overall")}: <b>${o.pct}%</b><br>${T("implemented")}: <b>${o.done}/${o.app}</b><br>${T("highGaps")}: <b>${allControls().filter(x => x.c.p === "h" && ![2, 3].includes(st(cl, x.c.id))).length}</b><br>${T("sU")}: <b>${o.total - o.assessed}</b></div></div>
+  <table style="margin-top:10px"><thead><tr><th>${T("axis")}</th><th>${T("implemented")}</th><th></th><th>%</th></tr></thead><tbody>${axT}</tbody></table></div>
+  ${regs}${detail}${plan}<div class="pr-sec muted" style="font-size:9pt;border-top:1px solid var(--line);padding-top:8px">⚖️ ${T("disclaimer")}</div>`;
+}
+
+/* ---------- events ---------- */
+function bindView() {
+ const v = $("#view");
+ v.querySelectorAll("[data-fld]").forEach(el => el.addEventListener("change", () => {
+  const cl = client(), id = el.dataset.c; cl.ans[id] = cl.ans[id] || {}; cl.ans[id][el.dataset.fld] = el.value.slice(0, el.dataset.fld === "note" ? 2000 : 300); touch(cl); save();
+ }));
+ const lf = $("#stLogo"); if (lf) lf.onchange = () => {
+  const f = lf.files[0]; if (!f) return; if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { toast(T("logoType")); lf.value = ""; return; } if (f.size > 400 * 1024) { toast(T("logoBig")); lf.value = ""; return; }
+  const rd = new FileReader(); rd.onload = () => { if (safeLogo(rd.result)) { S.settings.logo = rd.result; save(); render(); toast(T("saved")); } else toast(T("logoType")); }; rd.readAsDataURL(f);
+ };
+ const imp = $("#impF"); if (imp) imp.onchange = () => {
+  const f = imp.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { const o = JSON.parse(rd.result); if (!validState(o)) throw 0; o.settings = Object.assign(blank().settings, o.settings, { setup: true }); o.settings.logo = safeLogo(o.settings.logo); o.settings.color = validColor(o.settings.color); if (CFG.DEMO) o.settings.pinHash = ""; if (!o.clients.find(c => c.id === o.active)) o.active = o.clients[0] ? o.clients[0].id : null; S = o; save(); VIEW = "dash"; render(); toast(T("importOk")); } catch (e) { toast(T("importBad")); } imp.value = ""; };
+  rd.readAsText(f);
+ };
+}
+document.addEventListener("click", async e => {
+ const t = e.target.closest("[data-act],[data-nav],[data-tab],[data-st],[data-pf],[data-radd],[data-redit],[data-rdel],[data-csw],[data-cdel],[data-ax],[data-goc]");
+ if (!t) { if (window.innerWidth <= 900 && !e.target.closest("aside")) { const s = $("#side"); if (s) s.classList.remove("open"); } return; }
+ const d = t.dataset;
+ if (d.nav) { e.preventDefault(); VIEW = d.nav; const s = $("#side"); if (s) s.classList.remove("open"); render(); window.scrollTo(0, 0); return; }
+ if (d.ax) { AX_TAB = +d.ax; VIEW = "assess"; render(); window.scrollTo(0, 0); return; }
+ if (d.tab) { AX_TAB = +d.tab; render(); window.scrollTo(0, 0); return; }
+ if (d.goc) { e.preventDefault(); const [ai, cid] = d.goc.split(":"); AX_TAB = +ai; VIEW = "assess"; render(); const el = document.getElementById("c-" + cid); if (el) el.scrollIntoView({ block: "center" }); return; }
+ if (d.st) { const cl = client(); cl.ans[d.st] = cl.ans[d.st] || {}; const v = +d.v; cl.ans[d.st].s = cl.ans[d.st].s === v ? null : v; touch(cl); save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+ if (d.pf) { PLAN_F = d.pf; render(); return; }
+ if (d.radd) { regForm(d.radd, null); return; }
+ if (d.redit) { const [k, i] = d.redit.split(":"); regForm(k, +i); return; }
+ if (d.rdel) { const [k, i] = d.rdel.split(":"); if (confirm(T("confirmDel"))) { const cl = client(); cl.reg[k].splice(+i, 1); touch(cl); save(); render(); toast(T("deleted")); } return; }
+ if (d.csw) { S.active = d.csw; save(); VIEW = "dash"; render(); return; }
+ if (d.cdel) { if (confirm(T("confirmDel"))) { S.clients = S.clients.filter(c => c.id !== d.cdel); if (S.active === d.cdel) S.active = S.clients[0] ? S.clients[0].id : null; save(); render(); toast(T("deleted")); } return; }
+ switch (d.act) {
+  case "lang": S.settings.lang = L() === "ar" ? "en" : "ar"; if (CFG.DEMO && S._pristine && S.clients.length) { const lg = S.settings.lang; S = blank(); S.settings.lang = lg; seedDemo(); } save(); if ($("#app").classList.contains("hidden")) { applyTheme(); renderLogin(); } else render(); break;
+  case "logout": logout(); break;
+  case "enter": enterApp(); break;
+  case "menu": $("#side").classList.toggle("open"); break;
+  case "forgot": if (confirm(T("forgotQ"))) { LS.clear(); S = blank(); save(); renderLogin(); } break;
+  case "addClient": clientForm(); break;
+  case "saveProfile": { const cl = client(); document.querySelectorAll("[data-pf2]").forEach(el => cl.profile[el.dataset.pf2] = el.value.trim().slice(0, 120)); if (!cl.profile.name) { toast(T("required") + ": " + T("clientName")); return; } touch(cl); save(); render(); toast(T("saved")); break; }
+  case "saveBrand": S.settings.brand = $("#stBrand").value.trim().slice(0, 80); S.settings.color = validColor($("#stColor").value); save(); render(); toast(T("saved")); break;
+  case "rmLogo": S.settings.logo = ""; save(); render(); break;
+  case "savePin": { const p = $("#stPin").value.trim(); if (p && !/^\d{4,8}$/.test(p)) { $("#pinErr").textContent = T("pinFormat"); return; } S.settings.pinHash = p ? await hashPin(p) : ""; save(); $("#stPin").value = ""; $("#pinErr").textContent = ""; toast(T("saved")); break; }
+  case "export": { const b = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "pdpl-workspace-backup-" + todayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); break; }
+  case "resetAll": if (confirm(T("resetQ"))) { const lang = S.settings.lang; LS.clear(); S = blank(); S.settings.lang = lang; save(); LS.session(false); renderLogin(); } break;
+  case "resetDemo": e.preventDefault(); { const lang = S.settings.lang; S = blank(); S.settings.lang = lang; seedDemo(); save(); VIEW = "dash"; render(); } break;
+  case "print": buildReport(); setTimeout(() => window.print(), 60); break;
+ }
+});
+
+/* ---------- demo data ---------- */
+function seedDemo() {
+ const t = todayStr(), now = new Date();
+ const ago = h => { const d = new Date(now.getTime() - h * 3600000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+ const ar = L() === "ar";
+ const c = newClient({ name: ar ? "شركة رواسي للتجارة (بيانات وهمية)" : "Rawasi Trading Co. (sample data)", cr: "1010000000", sector: ar ? "التجزئة والتجارة الإلكترونية" : "Retail & e-commerce", size: "85", city: ar ? "الرياض" : "Riyadh", contact: ar ? "سارة العتيبي" : "Sara Alotaibi", email: "privacy@rawasi.example", dpo: ar ? "خالد المطيري" : "Khalid Almutairi", dpoEmail: "dpo@rawasi.example", regPlatform: "yes" });
+ const S2 = ["g1", "g2", "g3", "g4", "l1", "l2", "l3", "p1", "p3", "r1", "d1", "d2", "d3", "d4", "x1", "i1", "i4", "i5", "o1", "o2", "o3"], S1 = ["g5", "l4", "l6", "p2", "r2", "d5", "x2", "i2", "i3", "o4"], S0 = ["g6", "l5", "l7", "p4", "p5", "r3", "r4", "x3", "i6", "i7", "d6"], S3 = ["r5", "x5"];
+ S2.forEach(id => c.ans[id] = { s: 2, note: ar ? "معتمد ومحفوظ في مجلد الامتثال" : "Approved and filed in the compliance folder", ref: "Compliance/" + id.toUpperCase() + ".pdf", owner: ar ? "إدارة الامتثال" : "Compliance" });
+ S1.forEach((id, i) => c.ans[id] = { s: 1, note: ar ? "مسودة قيد المراجعة" : "Draft under review", owner: ar ? "الشؤون القانونية" : "Legal", due: addDays(t, 7 + i * 4) });
+ S0.forEach((id, i) => c.ans[id] = { s: 0, owner: i % 2 ? (ar ? "تقنية المعلومات" : "IT") : (ar ? "الموارد البشرية" : "HR"), due: addDays(t, i < 2 ? -3 : 14 + i * 3) });
+ S3.forEach(id => c.ans[id] = { s: 3, note: ar ? "لا توجد معالجة إحصائية أو نقل متغير" : "No statistical processing / changing transfers" });
+ c.reg.dsr = [
+  { received: addDays(t, -2), ref: ar ? "عميل — م. القحطاني" : "Customer — M. Alqahtani", kind: "copy", channel: "email", verified: "yes", extended: "no", status: "open", closed: "", notes: "" },
+  { received: addDays(t, -34), ref: ar ? "موظف سابق — ن. الشهري" : "Former employee — N. Alshehri", kind: "destroy", channel: "web", verified: "yes", extended: "no", status: "open", closed: "", notes: ar ? "بانتظار رد تقنية المعلومات" : "Waiting for IT" },
+  { received: addDays(t, -50), ref: ar ? "عميلة — ر. الدوسري" : "Customer — R. Aldosari", kind: "correct", channel: "phone", verified: "yes", extended: "no", status: "done", closed: addDays(t, -41), notes: "" }
+ ];
+ c.reg.breach = [
+  { found: ago(20), title: ar ? "إرسال كشف عملاء بالخطأ إلى مورد" : "Customer list emailed to a vendor by mistake", data: ar ? "أسماء وأرقام جوال" : "Names, mobile numbers", count: "140", harm: "tbd", sdaia: "", subjects: "pending", status: "open", notes: ar ? "طُلب من المورد حذف الرسالة" : "Vendor asked to delete the email" },
+  { found: ago(24 * 40), title: ar ? "فقدان جهاز محمول مشفر" : "Lost encrypted laptop", data: ar ? "بيانات موظفين" : "Employee data", count: "12", harm: "no", sdaia: "", subjects: "na", status: "closed", notes: ar ? "الجهاز مشفر بالكامل" : "Device fully encrypted" }
+ ];
+ c.reg.ropa = [
+  { activity: ar ? "إدارة طلبات المتجر الإلكتروني" : "Online store orders", purpose: ar ? "تنفيذ الطلبات والتوصيل" : "Order fulfilment and delivery", subjects: ar ? "العملاء" : "Customers", data: ar ? "الاسم، الجوال، العنوان" : "Name, mobile, address", basis: "contract", sensitive: "no", recipients: ar ? "شركة الشحن" : "Courier", abroad: "no", retention: ar ? "5 سنوات" : "5 years", owner: ar ? "المبيعات" : "Sales" },
+  { activity: ar ? "النشرة التسويقية" : "Marketing newsletter", purpose: ar ? "إرسال العروض" : "Sending offers", subjects: ar ? "المشتركون" : "Subscribers", data: ar ? "البريد الإلكتروني" : "Email", basis: "consent", sensitive: "no", recipients: ar ? "منصة البريد (خارجية)" : "Email platform (foreign)", abroad: "yes", retention: ar ? "حتى إلغاء الاشتراك" : "Until unsubscribe", owner: ar ? "التسويق" : "Marketing" },
+  { activity: ar ? "ملفات الموظفين" : "Employee files", purpose: ar ? "إدارة الموارد البشرية" : "HR management", subjects: ar ? "الموظفون" : "Employees", data: ar ? "الهوية، الراتب، التقارير الطبية" : "ID, salary, medical reports", basis: "legal", sensitive: "yes", recipients: ar ? "التأمين الطبي" : "Medical insurer", abroad: "no", retention: ar ? "مدة الخدمة + المدة النظامية" : "Employment + statutory period", owner: ar ? "الموارد البشرية" : "HR" }
+ ];
+ S.clients.push(c); S.active = c.id; S.settings.setup = true;
+ const c2 = newClient({ name: ar ? "عيادات نخبة الصحة (بيانات وهمية)" : "Nukhba Health Clinics (sample data)", sector: ar ? "الرعاية الصحية" : "Healthcare", city: ar ? "جدة" : "Jeddah", regPlatform: "tbd" });
+ ["g1", "l1", "l2", "i5"].forEach(id => c2.ans[id] = { s: 2 }); ["g3", "d2"].forEach(id => c2.ans[id] = { s: 1 });
+ S.clients.push(c2); S._pristine = true; save();
+}
+
+/* ---------- boot ---------- */
+(function boot() {
+ const st0 = LS.get();
+ S = validState(st0) ? st0 : blank();
+ S.settings = Object.assign(blank().settings, S.settings || {});
+ if (!LS.set(S)) MEM_ONLY = true;
+ applyTheme();
+ if (LS.session() && (CFG.DEMO || S.settings.setup)) enterApp();
+ else renderLogin();
+})();
+</script></body></html>
