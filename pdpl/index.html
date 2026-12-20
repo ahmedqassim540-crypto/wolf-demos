@@ -335,7 +335,7 @@ const I18N = {
   importOk: "تم الاستيراد", importBad: "الملف غير صالح", resetQ: "سيتم حذف كل الجهات والسجلات من هذا المتصفح نهائيًا. هل تريد المتابعة؟",
   storageWarn: "متصفحك لا يسمح بالحفظ الدائم. البيانات ستضيع عند إغلاق الصفحة، فصدّر نسخة احتياطية قبل الخروج.",
   backupTip: "البيانات محفوظة في هذا المتصفح فقط. صدّر نسخة احتياطية بانتظام.",
-  version: "الإصدار", demoBar: "نسخة تجريبية — البيانات وهمية", resetDemo: "إعادة البيانات التجريبية",
+  version: "الإصدار", demoBar: "نسخة تجريبية — البيانات وهمية", buyFull: "اشترِ النسخة الكاملة · 149$", resetDemo: "إعادة البيانات التجريبية",
   axDone: "ضوابط مطبقة", filter: "تصفية", openOnly: "المفتوحة فقط", count: "العدد",
   planSub: "كل الضوابط غير المكتملة مرتبة حسب الأولوية. حدّد مسؤولًا وتاريخ استحقاق لكل بند من شاشة التقييم.",
   helpTitle: "كيف تستخدم مساحة الامتثال",
@@ -382,7 +382,7 @@ const I18N = {
   importOk: "Import complete", importBad: "Invalid file", resetQ: "All organisations and registers will be permanently deleted from this browser. Continue?",
   storageWarn: "Your browser does not allow permanent storage. Data will be lost when the page closes — export a backup before leaving.",
   backupTip: "Data is stored only in this browser. Export a backup regularly.",
-  version: "Version", demoBar: "Demo version — sample data", resetDemo: "Reset demo data",
+  version: "Version", demoBar: "Demo version — sample data", buyFull: "Buy full version · $149", resetDemo: "Reset demo data",
   axDone: "controls implemented", filter: "Filter", openOnly: "Open only", count: "Count",
   planSub: "All incomplete controls sorted by priority. Set an owner and due date for each item from the assessment screen.",
   helpTitle: "How to use the workspace",
@@ -514,7 +514,7 @@ function renderLogin() {
  const hasPin = !!S.settings.pinHash;
  let body = "";
  if (CFG.DEMO) {
-  body = `<div class="demo-note">${T("demoNote")}</div>
+  body = `<div class="demo-note">${T("demoNote")} <a href="https://www.getly.store/product/pdpl-compliance-workspace-saudi-data-protection-toolkit-arabic-english?sref=wolf-solutions-mxv4wb9h" target="_blank" rel="noopener" style="display:inline-block;margin-inline-start:8px;background:#fbbf24;color:#1f2937;font-weight:700;padding:2px 10px;border-radius:999px;text-decoration:none">${T("buyFull")}</a></div>
    <form id="fLogin" novalidate><label class="f" for="lEmail">${T("email")}</label><input id="lEmail" type="email" autocomplete="username" value="demo@example.com">
    <label class="f" for="lPass">${T("password")}</label><input id="lPass" type="password" autocomplete="current-password" value="demo1234">
    <div class="err" id="lErr"></div><button class="btn pri" style="width:100%;justify-content:center;margin-top:6px" type="submit">${T("enter")}</button></form>`;
@@ -569,7 +569,7 @@ function render() {
  const opts = S.clients.map(c => `<option value="${esc(c.id)}" ${c.id === S.active ? "selected" : ""}>${esc(c.profile.name || "—")}</option>`).join("");
  $("#app").innerHTML = `<aside id="side"><div class="brand">${logoHTML()}<div><b>${esc(brandName())}</b><small>${S.settings.brand ? esc(T("product")) : (L()==="ar" ? "نظام حماية البيانات الشخصية" : "Saudi PDPL")}</small></div></div>
   <nav>${navH}</nav><div class="side-foot"><button class="btn" data-act="lang">🌐 ${T("lang")}</button><button class="btn" data-act="logout">⎋ ${T("logout")}</button></div></aside>
-  <main>${CFG.DEMO ? `<div class="demo-bar">${T("demoBar")} · <a href="#" data-act="resetDemo" style="color:#fff;text-decoration:underline">${T("resetDemo")}</a></div>` : ""}
+  <main>${CFG.DEMO ? `<div class="demo-bar">${T("demoBar")} · <a href="#" data-act="resetDemo" style="color:#fff;text-decoration:underline">${T("resetDemo")}</a><a href="https://www.getly.store/product/pdpl-compliance-workspace-saudi-data-protection-toolkit-arabic-english?sref=wolf-solutions-mxv4wb9h" target="_blank" rel="noopener" style="display:inline-block;margin-inline-start:8px;background:#fbbf24;color:#1f2937;font-weight:700;padding:2px 10px;border-radius:999px;text-decoration:none">${T("buyFull")}</a></div>` : ""}
   <div class="top"><button class="btn sm" id="menuBtn" data-act="menu" aria-label="menu">☰</button><h2 id="vt"></h2>${S.clients.length ? `<select id="clSel" aria-label="${T("clients")}">${opts}</select>` : ""}</div>
   <div class="wrap" id="view"></div></main>`;
  const sel = $("#clSel"); if (sel) sel.onchange = () => { S.active = sel.value; save(); render(); };
