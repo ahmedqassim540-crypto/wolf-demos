@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:18:41.750Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:31:26.477Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1160,7 +1160,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
 
   var DATASETS = {
     vehicles: {
-      columns: [['plate', 'text'], ['name', 'text'], ['vin', 'text'], ['make', 'text'], ['model', 'text'], ['year', 'int'], ['type', 'enum'], ['status', 'enum'], ['department', 'text'], ['assignedTo', 'text'], ['odometer', 'number'], ['inServiceDate', 'date']],
+      columns: [['plate', 'text'], ['name', 'text'], ['vin', 'text'], ['make', 'text'], ['model', 'text'], ['year', 'year'], ['type', 'enum'], ['status', 'enum'], ['department', 'text'], ['assignedTo', 'text'], ['odometer', 'number'], ['inServiceDate', 'date']],
       rows: function (db, f) {
         return (db.vehicles || []).filter(function (v) { return vehOk(db, v.id, f); }).map(function (v) {
           return { id: v.id, plate: v.plate, name: v.name, vin: v.vin, make: v.make, model: v.model, year: v.year, type: v.type, status: v.status, department: v.department, assignedTo: v.assignedTo, odometer: F.currentOdometer(db, v.id), inServiceDate: v.inServiceDate };
@@ -1529,7 +1529,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     add_defect: 'Report defect', defects_created: '{n} defect(s) created from failed items.',
     // fuel
     quantity: 'Quantity', total_cost: 'Total cost', unit_price: 'Unit price', full_tank: 'Full tank', station: 'Station / vendor', add_fuel: 'Log fuel', economy: 'Fuel economy',
-    per100: '{v} per 100 {u}', economy_note: 'Calculated between consecutive full-tank fills only.',
+    per100: '{v} per 100 {u}', economy_note: 'Calculated between consecutive full-tank fills only.', help_fuel_note: 'Fuel consumption is calculated only between two consecutive full-tank fills.',
     // parts
     sku: 'SKU / part no.', unit: 'Unit', min_stock: 'Minimum stock', location: 'Location', on_hand: 'On hand', avg_cost: 'Average cost', stock_value: 'Stock value',
     receive: 'Receive', adjust: 'Adjust', movements: 'Movements', unit_cost: 'Unit cost', add_part: 'Add part', below_min: 'Below minimum', direction: 'Direction', dir_in: 'Increase', dir_out: 'Decrease',
@@ -1658,7 +1658,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     severity: 'الخطورة', sev_minor: 'بسيط', sev_major: 'كبير', sev_critical: 'حرج', reported: 'تاريخ البلاغ', df_open: 'مفتوح', df_in_repair: 'قيد الإصلاح', df_fixed: 'تم الإصلاح', df_deferred: 'مؤجل',
     add_defect: 'الإبلاغ عن عطل', defects_created: 'تم إنشاء {n} عطل من البنود غير السليمة.',
     quantity: 'الكمية', total_cost: 'التكلفة الإجمالية', unit_price: 'سعر الوحدة', full_tank: 'تعبئة كاملة', station: 'المحطة / المورّد', add_fuel: 'تسجيل وقود', economy: 'استهلاك الوقود',
-    per100: '{v} لكل 100 {u}', economy_note: 'يُحسب بين تعبئتين كاملتين متتاليتين فقط.',
+    per100: '{v} لكل 100 {u}', economy_note: 'يُحسب بين تعبئتين كاملتين متتاليتين فقط.', help_fuel_note: 'استهلاك الوقود يُحسب بين تعبئتين كاملتين متتاليتين فقط.',
     sku: 'رقم القطعة', unit: 'الوحدة', min_stock: 'الحد الأدنى للمخزون', location: 'الموقع', on_hand: 'الرصيد', avg_cost: 'متوسط التكلفة', stock_value: 'قيمة المخزون',
     receive: 'استلام', adjust: 'تسوية', movements: 'الحركات', unit_cost: 'تكلفة الوحدة', add_part: 'إضافة قطعة', below_min: 'تحت الحد الأدنى', direction: 'الاتجاه', dir_in: 'زيادة', dir_out: 'نقص',
     mv_receive: 'استلام', mv_issue: 'صرف', mv_adjust: 'تسوية', mv_return: 'إرجاع', insufficient_stock: 'المخزون غير كافٍ (الرصيد: {n}).',
@@ -3080,6 +3080,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     if (type === 'date') return UI.date(v);
     if (type === 'bool') return T(v ? 'yes' : 'no');
     if (type === 'enum' || k === 'category') { var key = (ENUM_PREFIX[k] || '') + v; var tr = T(key); return tr === key ? String(v) : tr; }
+    if (type === 'year') return String(v); // a model year is a label, never shown with a thousands separator
     if (type === 'number' || type === 'int') return UI.num(v, type === 'int' ? 0 : 2);
     if (k === 'dataWarnings') return String(v).split(' | ').filter(Boolean).map(function (w) { return T('w_' + w); }).join('; ');
     return String(v);
@@ -3089,7 +3090,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     if (v === null || v === undefined) return '';
     if (type === 'money') return +C.toMajorString(v, row.currency || UI.base());
     if (type === 'enum' || type === 'bool' || k === 'dataWarnings' || k === 'category') return cellText(k, type, row);
-    if (type === 'number' || type === 'int') return typeof v === 'number' ? v : (C.parseNum(v) === null ? String(v) : C.parseNum(v));
+    if (type === 'number' || type === 'int' || type === 'year') return typeof v === 'number' ? v : (C.parseNum(v) === null ? String(v) : C.parseNum(v));
     return String(v);
   }
   var reportState = null;
@@ -3336,7 +3337,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     title: 'help_title',
     render: function () {
       return '<section class="card"><h3>WOLF Fleet Pro</h3><p>' + esc(T('version')) + ': <b>' + esc(WFP.BUILD.version) + '</b>' + (WFP.BUILD.demo ? ' (demo)' : '') + '</p><p>' + esc(T('offline_note')) + '</p><p>' + esc(T('data_location')) + '</p><p>' + esc(T('license_summary')) + '</p><p class="muted small">' + esc(T('auth_note')) + '</p></section>' +
-        '<section class="card"><h3>' + esc(T('getting_started')) + '</h3><ol class="steps"><li>' + esc(T('gs_1')) + '</li><li>' + esc(T('gs_2')) + '</li><li>' + esc(T('gs_3')) + '</li></ol><p class="muted small">' + esc(T('economy_note')) + ' ' + esc(T('tx_note')) + '</p></section>';
+        '<section class="card"><h3>' + esc(T('getting_started')) + '</h3><ol class="steps"><li>' + esc(T('gs_1')) + '</li><li>' + esc(T('gs_2')) + '</li><li>' + esc(T('gs_3')) + '</li></ol><p class="muted small">' + esc(T('help_fuel_note')) + ' ' + esc(T('tx_note')) + '</p></section>';
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
