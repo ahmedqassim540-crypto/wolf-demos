@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:14:11.801Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:21:01.417Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -3279,7 +3279,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     title: 'data_title', perm: 'export',
     render: function () {
       var s = D().settings;
-      var html = '<section class="card"><h3>' + esc(T('backup_now')) + '</h3><p>' + esc(T('backup_note')) + '</p><p class="muted">' + esc(T('last_backup', { d: s.lastBackupAt ? UI.date(s.lastBackupAt.slice(0, 10)) : T('never') })) + ' · ' + esc(T('storage_used', { s: UI.bytes(S().sizeBytes()) })) + '</p>' +
+      var html = '<section class="card"><h3>' + esc(T('backup_now')) + '</h3><p>' + esc(T('backup_note')) + '</p><p class="muted">' + (WFP.BUILD.demo ? '' : esc(T('last_backup', { d: s.lastBackupAt ? UI.date(s.lastBackupAt.slice(0, 10)) : T('never') })) + ' · ') + esc(T('storage_used', { s: UI.bytes(S().sizeBytes()) })) + '</p>' +
         
         '<p class="note">' + esc(T('demo_limited')) + '</p>' +
         '</section>';
