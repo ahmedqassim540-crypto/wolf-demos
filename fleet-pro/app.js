@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:31:26.477Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:47:06.409Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1937,7 +1937,12 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     return l === 'ar' ? (s.digits === 'arab' ? 'ar' : 'ar-u-nu-latn') : 'en';
   };
   UI.base = function () { return (UI.ctx.settings.baseCurrency || 'USD'); };
-  UI.money = function (minor, cur) { return C.formatMoney(minor, cur || UI.base(), UI.locale()); };
+  // In the Arabic (right-to-left) interface an amount such as "-2,785.58 US$" must keep its own
+  // left-to-right order, otherwise the minus sign and currency code are shuffled. Unicode isolates
+  // (LRI ... PDI) keep each amount and measurement in one piece without changing its text.
+  function iso(s) { return WFP.i18n.getLang() === 'ar' ? '\u2066' + String(s).replace(/[\u200E\u200F]/g, '') + '\u2069' : s; }
+  UI.iso = iso;
+  UI.money = function (minor, cur) { return minor === null || minor === undefined ? '—' : iso(C.formatMoney(minor, cur || UI.base(), UI.locale())); };
   UI.num = function (n, dp) {
     if (n === null || n === undefined || n === '' || !isFinite(n)) return '—';
     try { return new Intl.NumberFormat(UI.locale(), { maximumFractionDigits: dp === undefined ? 2 : dp }).format(n); } catch (e) { return String(n); }
@@ -1945,7 +1950,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   UI.date = function (s) { return s ? C.formatDate(s, UI.locale()) : '—'; };
   UI.du = function () { return UI.ctx.settings.distanceUnit === 'mi' ? 'mi' : 'km'; };
   UI.vu = function () { return UI.ctx.settings.volumeUnit === 'gal' ? 'gal' : 'L'; };
-  UI.dist = function (n) { return n === null || n === undefined ? '—' : UI.num(n, 0) + ' ' + UI.du(); };
+  UI.dist = function (n) { return n === null || n === undefined ? '—' : iso(UI.num(n, 0) + ' ' + UI.du()); };
 
   /** Human text for remaining distance / days (negative = overdue). */
   UI.distLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('over_by', { v: UI.dist(-n) }) : UI.dist(n); };
@@ -2264,9 +2269,9 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
         kpi(T('kpi_low_stock'), UI.num(low.length, 0), '#/parts', low.length ? 'warn' : '') + '</div>';
       // needs attention list
       var items = [];
-      overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — ' + esc(x.schedule.task) + ' <span class="muted">' + esc(UI.dueText(x.status)) + '</span></li>'); });
+      overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — <bdi>' + esc(x.schedule.task) + '</bdi> <span class="muted"><bdi>' + esc(UI.dueText(x.status)) + '</bdi></span></li>'); });
       ren.slice(0, 6).forEach(function (x) { items.push('<li>' + UI.statusBadge('rs_', x.s.status) + ' ' + plateLink(x.r.vehicleId) + ' — ' + esc(T('rt_' + x.r.type)) + ' <span class="muted">' + esc(UI.date(x.r.expiryDate)) + '</span></li>'); });
-      db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — ' + esc(d.description) + '</li>'); });
+      db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — <bdi>' + esc(d.description) + '</bdi></li>'); });
       html += '<div class="cols"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>';
       var flagged = a12.vehicles.filter(function (r) { return r.flags.length; }).slice(0, 8);
       html += '<section class="card"><h2>' + esc(T('flagged_vehicles')) + '</h2>' + (flagged.length ? '<ul class="list">' + flagged.map(function (r) {
@@ -2407,7 +2412,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       var db = D(), v = S().get('vehicles', p[0]);
       if (!v) return '<div class="empty">' + esc(T('no_records')) + '</div>';
       var td = today(), odo = F.currentOdometer(db, v.id);
-      var html = '<div class="toolbar"><div><h2 class="h-veh">' + esc(v.plate) + ' ' + UI.statusBadge('vs_', v.status) + '</h2><p class="muted">' + esc([v.name, v.make, v.model, v.year, T('vt_' + v.type), v.department, v.assignedTo].filter(Boolean).join(' · ')) + (v.vin ? ' · VIN ' + esc(v.vin) : '') + '</p></div><div class="btns">' +
+      var html = '<div class="toolbar"><div><h2 class="h-veh">' + esc(v.plate) + ' ' + UI.statusBadge('vs_', v.status) + '</h2><p class="muted">' + [v.name, v.make, v.model, v.year, T('vt_' + v.type), v.department, v.assignedTo].filter(Boolean).concat(v.vin ? ['VIN ' + v.vin] : []).map(function (x) { return '<bdi>' + esc(x) + '</bdi>'; }).join(' · ') + '</p></div><div class="btns">' +
         (can('edit') ? '<button class="btn" data-act="editVehicle" data-id="' + esc(v.id) + '">' + esc(T('edit')) + '</button><button class="btn" data-act="addOdo" data-id="' + esc(v.id) + '">' + esc(T('odometer_reading')) + '</button>' : '') +
         (can('edit_maintenance') ? '<button class="btn" data-act="newWO" data-vehicle="' + esc(v.id) + '">' + esc(T('add_wo')) + '</button><button class="btn" data-act="addFuel" data-vehicle="' + esc(v.id) + '">' + esc(T('add_fuel')) + '</button>' : '') +
         '<a class="btn" href="#/scenarios/' + esc(v.id) + '">' + esc(T('nav_scenarios')) + '</a></div></div>';
