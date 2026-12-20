@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:30:35.218Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T21:51:32.122Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -3418,8 +3418,30 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
       (app.user ? '<span class="who">' + esc(T('signed_in_as', { u: app.user.username, r: T('role_' + app.user.role) })) + '</span><button class="btn sm" data-act="logout">' + esc(T('sign_out')) + '</button>' : '') + '</div></header>' +
       '<div class="layout"><nav id="side" class="side" aria-label="' + esc(T('menu')) + '">' + nav + '</nav><main id="main" tabindex="-1"><h1 id="page-title"></h1><div id="view"></div></main></div><div id="toasts" class="toasts" aria-live="polite"></div>';
     var mb = document.getElementById('menu-btn');
-    mb.addEventListener('click', function () { var side = document.getElementById('side'); var open = side.classList.toggle('open'); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    var oldBd = document.getElementById('nav-backdrop'); if (oldBd) oldBd.remove();
+    var bd = document.createElement('div'); bd.className = 'nav-backdrop'; bd.id = 'nav-backdrop'; bd.hidden = true;
+    document.body.appendChild(bd);
+    mb.addEventListener('click', function () { setNav(!document.getElementById('side').classList.contains('open')); });
+    bd.addEventListener('click', function () { setNav(false); });
+    document.getElementById('side').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) setNav(false); });
   }
+  // Mobile menu: the panel opens below the header (so the menu button stays reachable),
+  // and closes with the button, a tap outside, Escape, or choosing a link.
+  function setNav(open) {
+    var side = document.getElementById('side'), mb = document.getElementById('menu-btn'), bd = document.getElementById('nav-backdrop');
+    if (!side || !mb) return;
+    if (open) {
+      var top = Math.max(0, Math.round(document.querySelector('.top').getBoundingClientRect().bottom));
+      side.style.top = top + 'px'; side.style.height = 'calc(100vh - ' + top + 'px)';
+      if (bd) bd.style.top = top + 'px';
+    }
+    side.classList.toggle('open', !!open);
+    mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (bd) bd.hidden = !open;
+    if (!open) { side.style.top = ''; side.style.height = ''; }
+  }
+  app.closeNav = function () { setNav(false); };
+  root.document && root.document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var side = document.getElementById('side'); if (side && side.classList.contains('open')) setNav(false); } });
   function showConflict() { var c = document.getElementById('conflict'); if (c) c.hidden = false; }
 
   function parseHash() {
@@ -3446,7 +3468,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
       viewEl.innerHTML = '<div class="note bad">' + esc(T('error')) + ': ' + esc(e.message) + ' <button class="btn sm" data-act="reload">' + esc(T('retry')) + '</button></div>';
       if (root.console) console.error(e);
     }
-    var side = document.getElementById('side'); if (side && side.classList.contains('open')) { side.classList.remove('open'); document.getElementById('menu-btn').setAttribute('aria-expanded', 'false'); }
+    var side = document.getElementById('side'); if (side && side.classList.contains('open')) setNav(false);
   };
 
   // ---------- first-run setup ----------
