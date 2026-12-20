@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T21:58:51.855Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T22:11:28.796Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -3543,7 +3543,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr[data-act]')) { e.preventDefault(); onClick(e); } });
     document.addEventListener('submit', onSubmitFilter, true);
     document.addEventListener('change', onChangeFilter, true);
-    root.addEventListener('hashchange', function () { if (document.getElementById('modal')) UI.closeModal(); if (app.store && app.store.db && document.getElementById('view')) { app.render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: false }); } });
+    root.addEventListener('hashchange', function () { if (document.getElementById('modal')) UI.closeModal(); if (app.store && app.store.db && document.getElementById('view')) { app.render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); if (root.scrollTo) root.scrollTo(0, 0); } });
     var start = function () {
       app.boot();
       

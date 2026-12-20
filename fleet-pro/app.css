@@ -56,7 +56,7 @@ fieldset{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0
 .sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.sc-cols .fld{margin-bottom:8px}
 .modal-wrap{position:fixed;inset:0;background:rgba(15,27,45,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
 .modal{background:#fff;border-radius:14px;width:min(640px,100%);box-shadow:0 30px 80px rgba(0,0,0,.35)}.modal.wide{width:min(1000px,100%)}
-.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0}.modal-body{padding:16px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2;border-radius:14px 14px 0 0}.modal-head h2{margin:0}.modal-body{padding:16px}
 .toasts{position:fixed;inset-block-end:16px;inset-inline-end:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
 .toast{background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .4s;max-width:360px}.toast.t-bad{background:var(--bad)}.toast.t-warn{background:#8a5300}.toast.out{opacity:0}
 .demo-banner{background:var(--accent);color:#1f1300;padding:8px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem}
