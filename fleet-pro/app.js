@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:27:02.074Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:28:32.000Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
