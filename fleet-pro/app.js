@@ -1,5 +1,5 @@
-/*! WOLF Fleet Pro 1.0.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T21:51:32.122Z"};
+/*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T21:58:51.855Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -456,7 +456,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     }
     return e;
   }
-  function normKey(s) { return String(s || '').toUpperCase().replace(/[\s\-]/g, ''); }
+  function normKey(s) { return String(s || '').toUpperCase().replace(/[\s-]/g, ''); }
   function findById(list, id) { list = list || []; for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
   WFP.fleet = {
@@ -849,7 +849,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
           return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(safeCell(v)) + '</t></is></c>';
         }).join('') + '</row>';
       }).join('') + '</sheetData></worksheet>';
-    var name = xmlEsc(String(sheetName || 'Report').replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 31));
+    var name = xmlEsc(String(sheetName || 'Report').replace(/[[\]*?/\\:]/g, ' ').slice(0, 31));
     return zipStore([
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
@@ -989,7 +989,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
       { key: 'location', type: 'text', aliases: ['location', 'bin', 'الموقع'] }
     ]
   };
-  function norm(s) { return String(s || '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function autoMap(kind, header) {
     var schema = IMPORT_SCHEMAS[kind], map = {};
     schema.forEach(function (f) {
@@ -1004,7 +1004,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     s = C.normalizeDigits(String(s || '').trim());
     if (!s) return null;
     if (C.isISODate(s)) return s;
-    var m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s);
+    var m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
     if (m) {
       var d = fmt === 'MDY' ? [m[3], m[1], m[2]] : [m[3], m[2], m[1]];
       var iso = d[0] + '-' + ('0' + d[1]).slice(-2) + '-' + ('0' + d[2]).slice(-2);
@@ -1381,7 +1381,6 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
       var tank = mk[2] === 'truck' ? 140 : 75, per100 = (mk[2] === 'truck' ? 22 : mk[2] === 'car' ? 9.5 : 12.5) * (heavy ? 1.35 : 1);
       var fuelPrice = 92 + Math.floor(R() * 10); // per litre, minor units
       var lastFuelOdo = odo;
-      var wo = [];
       while (d <= today) {
         var step = 5 + Math.floor(R() * 4);
         var nd = C.addDays(d, step); if (nd > today) break;
@@ -1756,7 +1755,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
   'use strict';
   var WFP = root.WFP;
   var C = WFP.core;
-  var DB_NAME = 'wolf-fleet-pro', STORE = 'state', KEY = 'main';
+  var DB_NAME = 'wolf-fleet-pro', STORE = 'state';
 
   function Store(opts) {
     opts = opts || {};
@@ -2171,7 +2170,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
 (function (root) {
   'use strict';
   var WFP = root.WFP;
-  var C = WFP.core, F = WFP.fleet, FIN = WFP.finance, UI = WFP.UI, IO = WFP.io;
+  var C = WFP.core, F = WFP.fleet, FIN = WFP.finance, UI = WFP.UI;
   var T = function (k, p) { return WFP.i18n.t(k, p); };
   var esc = C.esc;
   var V = WFP.VIEWS = WFP.VIEWS || {};
@@ -3342,7 +3341,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
   var T = function (k, p) { return WFP.i18n.t(k, p); };
   var esc = C.esc;
   var V = WFP.VIEWS, A = WFP.ACTIONS;
-  WFP.BUILD = WFP.BUILD || { version: '1.0.0', demo: false, demoVehicleCap: 30, buyUrl: '' };
+  WFP.BUILD = WFP.BUILD || { version: '1.0.1', demo: false, demoVehicleCap: 30, buyUrl: '' };
 
   var NAV = [
     ['nav_group_ops', [['dashboard', 'nav_dashboard', 'view'], ['vehicles', 'nav_vehicles', 'view'], ['maintenance', 'nav_maintenance', 'view'], ['workorders', 'nav_workorders', 'view'], ['inspections', 'nav_inspections', 'view'], ['defects', 'nav_defects', 'view'], ['fuel', 'nav_fuel', 'view'], ['parts', 'nav_parts', 'view'], ['renewals', 'nav_renewals', 'view']]],
@@ -3544,7 +3543,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr[data-act]')) { e.preventDefault(); onClick(e); } });
     document.addEventListener('submit', onSubmitFilter, true);
     document.addEventListener('change', onChangeFilter, true);
-    root.addEventListener('hashchange', function () { if (app.store && app.store.db && document.getElementById('view')) { app.render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: false }); } });
+    root.addEventListener('hashchange', function () { if (document.getElementById('modal')) UI.closeModal(); if (app.store && app.store.db && document.getElementById('view')) { app.render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: false }); } });
     var start = function () {
       app.boot();
       
