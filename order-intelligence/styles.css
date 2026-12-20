@@ -109,4 +109,10 @@ details summary { cursor: pointer; font-weight: 600; }
 }
 @media (max-width: 420px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 
+/* tables scroll sideways inside their card instead of breaking codes and badges */
+.tablewrap td, .tablewrap th { white-space: nowrap; }
+.tablewrap td.wrap { white-space: normal; }
+.pill, .badge { white-space: nowrap; }
+@media (max-width: 760px) { .top nav { scrollbar-width: none; } .top nav::-webkit-scrollbar { display: none; } }
+
 .demo-foot{text-align:center;padding:18px;color:#66758c;font-size:.85rem}.demo-foot a{color:#2f6fed}
