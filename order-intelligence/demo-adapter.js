@@ -232,6 +232,19 @@
         payload: { status: 'pending', currency: v(d.header.currency), customer_note: `PO ${v(d.header.po_number)}`, line_items: rows.map(x => ({ sku: x.sku, quantity: x.quantity, subtotal: x.net, total: x.net })) } };
       return { blob: new Blob([JSON.stringify({ generator: 'WOLF Order Intelligence demo', status: o.status, proposed_sales_order: rows, summary: r.summary, findings: r.findings }, null, 1)], { type: 'application/json' }), name: base + '.json' };
     }),
+    reviewQueue: wrap(() => {
+      const out = [];
+      for (const o of S.orders.filter(x => x.status === 'in_review')) {
+        const d = o.data, po = v(d.header.po_number);
+        const add = (where, k, f) => { if (f && typeof f === 'object' && ['uncertain', 'ambiguous', 'suggested'].includes(f.status) && !f.confirmed)
+          out.push({ order_id: o.id, po_number: po, where, field: k, value: f.value ?? f.value_suggested ?? null, status: f.status, conf: f.conf ?? null }); };
+        for (const [k, f] of Object.entries(d.header)) add('header', k, f);
+        for (const l of d.lines) { for (const k of ['sku', 'description', 'quantity', 'unit', 'unit_price', 'discount_pct', 'line_total']) add(l.key, k, l[k]);
+          if (l.match && l.match.status === 'needs_confirmation') out.push({ order_id: o.id, po_number: po, where: l.key, field: 'match', value: v(l.sku), status: 'suggested', conf: null }); }
+        for (const [k, f] of Object.entries(d.totals)) add('totals', k, f);
+      }
+      return out.sort((a, b) => (a.conf ?? 2) - (b.conf ?? 2));
+    }),
     master: wrap(() => S.master),
     saveCustomer: wrap(b => { if (!/^[A-Za-z0-9_-]{1,32}$/.test(b.code || '')) throw err(400, 'Customer code: letters, digits, - or _ only');
       S.master.customers[b.code] = { name: (b.name || b.code).slice(0, 200), currency: (b.currency || '').toUpperCase().slice(0, 3) || null, tax_rate: b.tax_rate || null, date_format: ['DMY', 'MDY'].includes(b.date_format) ? b.date_format : null, aliases: (b.aliases || []).slice(0, 20) }; save(); return { ok: true }; }),

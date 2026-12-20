@@ -38,6 +38,10 @@
     reset_demo: 'Reset demo', empty_orders: 'No orders yet. Import a file or load the samples.', loading: 'Loading…',
     saved: 'Saved', error: 'Error', notes: 'Notes from document', suggestions: 'Suggestions', changes: 'Changes vs earlier version',
     no_payment: 'No live payment yet', all: 'All',
+    review: 'Review queue', review_text: 'Values that still need a person, lowest reading confidence first.', verified: 'cross-checked', field: 'Field', value: 'Value', confidence: 'Confidence', empty_queue: 'Nothing waits for review.',
+    cat_ocr_confidence: 'Reading confidence', cat_data_missing: 'Missing data', cat_source_discrepancy: 'Document discrepancy', cat_financial_risk: 'Financial risk', page_view: 'Page image',
+    no_fx_conversion: 'Amounts are not converted between currencies.', unreadable_manual: 'Unreadable pages entered manually', aliases_fx: 'SKU aliases / FX (declared assumptions)', per_usd: n => `${n} per USD`, cannot_reach: 'Cannot reach the local service',
+    d_agreed_currency: 'Agreed currency', d_agreed_price: 'Agreed price', d_amendment_of: 'Amends order', d_calculated: 'Calculated', d_catalog_unit: 'Catalog unit', d_contract_currency: 'Contract currency', d_discount_pct: 'Discount %', d_duplicate_of: 'Duplicate of order', d_field: 'Field', d_floor_pct: 'Minimum margin %', d_margin_pct: 'Margin %', d_net_unit_price: 'Net unit price', d_po_currency: 'PO currency', d_po_price: 'PO price', d_po_rate: 'PO tax %', d_po_unit: 'PO unit', d_printed: 'Printed on document', d_profile_rate: 'Customer tax %', d_suggestions: 'Suggestions',
   };
   const ar = {
     app: 'WOLF Order Intelligence', tagline: 'أوامر شراء واردة ← أوامر بيع مراجَعة',
@@ -77,6 +81,10 @@
     reset_demo: 'إعادة ضبط الديمو', empty_orders: 'لا توجد طلبات بعد. استورد ملفاً أو حمّل العينات.', loading: 'جارٍ التحميل…',
     saved: 'تم الحفظ', error: 'خطأ', notes: 'ملاحظات من المستند', suggestions: 'اقتراحات', changes: 'التغييرات عن النسخة السابقة',
     no_payment: 'لا يوجد دفع مباشر بعد', all: 'الكل',
+    review: 'قائمة المراجعة', review_text: 'قيم ما زالت تحتاج شخصاً، الأقل ثقة في القراءة أولاً.', verified: 'متحقَّق منه', field: 'الحقل', value: 'القيمة', confidence: 'الثقة', empty_queue: 'لا يوجد شيء ينتظر المراجعة.',
+    cat_ocr_confidence: 'ثقة القراءة', cat_data_missing: 'بيانات ناقصة', cat_source_discrepancy: 'فرق داخل المستند', cat_financial_risk: 'خطر مالي', page_view: 'صورة الصفحة',
+    no_fx_conversion: 'المبالغ لا تُحوَّل بين العملات.', unreadable_manual: 'الصفحات غير المقروءة أُدخلت يدوياً', aliases_fx: 'رموز العملاء وأسعار الصرف (افتراضات معلنة)', per_usd: n => `${n} لكل دولار أمريكي`, cannot_reach: 'تعذّر الوصول للخدمة المحلية',
+    d_agreed_currency: 'العملة المتفق عليها', d_agreed_price: 'السعر المتفق عليه', d_amendment_of: 'تعديل للطلب', d_calculated: 'المحسوب', d_catalog_unit: 'وحدة الكتالوج', d_contract_currency: 'عملة العقد', d_discount_pct: 'الخصم %', d_duplicate_of: 'مكرر للطلب', d_field: 'الحقل', d_floor_pct: 'أدنى هامش %', d_margin_pct: 'الهامش %', d_net_unit_price: 'صافي سعر الوحدة', d_po_currency: 'عملة أمر الشراء', d_po_price: 'سعر أمر الشراء', d_po_rate: 'ضريبة أمر الشراء %', d_po_unit: 'وحدة أمر الشراء', d_printed: 'المطبوع في المستند', d_profile_rate: 'ضريبة العميل %', d_suggestions: 'اقتراحات',
   };
   const findings = {
     en: {
@@ -112,6 +120,8 @@
     set(l) { lang = l === 'ar' ? 'ar' : 'en'; try { localStorage.setItem('woi_lang', lang); } catch (e) { /* private mode */ } },
     t(k, ...a) { const v = (lang === 'ar' ? ar : en)[k] ?? en[k] ?? k; return typeof v === 'function' ? v(...a) : v; },
     f(code) { return findings[lang][code] || findings.en[code] || code; },
+    keys() { return Object.keys(en); },
+    missingAr() { return Object.keys(en).filter(k => !(k in ar)).concat(Object.keys(findings.en).filter(k => !(k in findings.ar))); },
   };
   root.I18N = I18N;
   if (typeof module !== 'undefined' && module.exports) module.exports = I18N;

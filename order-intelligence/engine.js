@@ -51,6 +51,7 @@
   const NON_OVERRIDABLE = new Set(['missing_po_number', 'missing_currency', 'unknown_product',
     'unconfirmed_match', 'duplicate_document', 'unconfirmed_field', 'unknown_customer', 'no_lines',
     'unreadable_pages', 'invalid_quantity', 'unparsed_amount']);
+  const CATEGORY = {"unconfirmed_field": "ocr_confidence", "unreadable_pages": "ocr_confidence", "unparsed_amount": "ocr_confidence", "missing_po_number": "data_missing", "missing_currency": "data_missing", "unknown_customer": "data_missing", "missing_po_date": "data_missing", "no_lines": "data_missing", "unknown_product": "data_missing", "unconfirmed_match": "data_missing", "missing_unit": "data_missing", "missing_fx": "data_missing", "missing_cost": "data_missing", "no_agreed_price": "data_missing", "missing_grand_total": "data_missing", "line_arithmetic": "source_discrepancy", "subtotal_mismatch": "source_discrepancy", "tax_arithmetic": "source_discrepancy", "grand_total_mismatch": "source_discrepancy", "negative_freight": "source_discrepancy", "invalid_quantity": "source_discrepancy", "duplicate_document": "source_discrepancy", "possible_duplicate_po": "source_discrepancy", "amended_po": "source_discrepancy", "fractional_quantity": "source_discrepancy", "quantity_outlier": "source_discrepancy", "tax_rate_differs": "source_discrepancy", "price_below_agreement": "financial_risk", "price_above_agreement": "financial_risk", "negative_margin": "financial_risk", "low_margin": "financial_risk", "currency_mismatch": "financial_risk", "price_currency_mismatch": "financial_risk", "unit_mismatch": "financial_risk"};
   const UNIT_SYNONYMS = [['EA', 'EACH', 'PC', 'PCS', 'PIECE', 'NOS', 'حبة', 'قطعة'], ['BOX', 'BX'],
     ['PK', 'PACK', 'PKT'], ['CTN', 'CARTON', 'كرتون'], ['DRM', 'DRUM'], ['RL', 'ROLL', 'RLS'], ['KG', 'KGS'],
     ['M', 'MTR', 'METER'], ['SET', 'SETS'], ['L', 'LTR', 'LITRE', 'LITER']].map(g => new Set(g));
@@ -69,7 +70,7 @@
       for (const [k, v] of Object.entries(detail || {})) det[k] = typeof v === 'bigint' ? str(v) : v;
       findings.push({ code, severity, kind, line: line ?? null, message: msg,
         amount: amount === undefined || amount === null ? null : str(amount), detail: det,
-        overridable: severity !== 'info' && !NON_OVERRIDABLE.has(code) });
+        overridable: severity !== 'info' && !NON_OVERRIDABLE.has(code), category: CATEGORY[code] || 'source_discrepancy' });
     }
     const hdr = order.header || {};
     const cur = val(hdr.currency);
@@ -214,7 +215,10 @@
         const extra = sub(abs(sub(pGrand, trueGrand)), abs(lineArith));
         if (extra > tolMoney) residual = extra;
       }
-    } else addF('missing_grand_total', 'warning', 'possible', 'Grand total not found on document');
+    } else {
+      const flat = String(order.method || '').startsWith('csv');
+      addF('missing_grand_total', flat ? 'warning' : 'critical', 'possible', 'Grand total not found on document' + (flat ? '' : ' — check that no page is missing'));
+    }
     let marginTotal = null;
     if (lines.length && costComplete && totalCost !== 0n) marginTotal = sub(sumCalc, totalCost);
     const exposure = Object.values(lineExp).reduce(add, ZERO) + residual;

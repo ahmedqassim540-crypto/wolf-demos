@@ -11,7 +11,11 @@
     for (const [k, v] of Object.entries(attrs || {})) {
       if (v === null || v === undefined || v === false) continue;
       if (k === 'class') el.className = v;
-      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), ev => {
+        let r;
+        try { r = v(ev); } catch (e) { if (!e || !e.shown) toast(T('error') + ': ' + (e && e.message), true); return; }
+        if (r && typeof r.catch === 'function') r.catch(e => { if (!e || !e.shown) toast(T('error') + ': ' + (e && e.message), true); });
+      });
       else if (k === 'text') el.textContent = v;
       else el.setAttribute(k, v === true ? '' : v);
     }
@@ -35,7 +39,7 @@
   }
   async function run(fn, okMsg) {
     try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
-    catch (e) { toast(T('error') + ': ' + e.message, true); if (e.status === 401) showLogin(); throw e; }
+    catch (e) { toast(T('error') + ': ' + e.message, true); if (e.status === 401) showLogin(); try { e.shown = true; } catch (x) { /* frozen */ } throw e; }
   }
   function download(blob, name) {
     const a = h('a', { href: URL.createObjectURL(blob), download: name || 'export' });
@@ -49,7 +53,7 @@
     document.documentElement.lang = I18N.lang; document.documentElement.dir = I18N.lang === 'ar' ? 'rtl' : 'ltr';
   }
   function shell(content) {
-    const nav = ['dashboard', 'inbox', 'orders', 'master', 'settings', 'audit'];
+    const nav = ['dashboard', 'inbox', 'orders', 'review', 'master', 'settings', 'audit'];
     const root = $('#app'); root.replaceChildren();
     if (API.mode === 'demo') root.append(h('div', { class: 'demo-banner', role: 'note' }, T('demo_banner'), ' ',
       h('button', { class: 'link', onclick: async () => { await API.reset(); state.orderId = null; go('dashboard'); } }, T('reset_demo'))));
@@ -75,6 +79,7 @@
       else if (state.view === 'master') content = await viewMaster();
       else if (state.view === 'settings') content = await viewSettings();
       else if (state.view === 'audit') content = await viewAudit();
+      else if (state.view === 'review') content = await viewReview();
       else content = await viewDashboard();
     } catch (e) {
       if (e.status === 401) return showLogin();
@@ -124,7 +129,7 @@
       h('div', { class: 'tiles' }, tiles.map(([l, n, c]) => h('div', { class: 'tile ' + c }, h('span', {}, l), h('strong', {}, String(n))))),
       h('div', { class: 'card' }, h('h2', {}, T('exposure')), h('p', { class: 'muted' }, T('exposure_note')),
         Object.keys(expo).length ? h('ul', { class: 'plain' }, Object.entries(expo).map(([c, a]) => h('li', {}, h('strong', {}, money(a.toFixed(2), c === '?' ? null : c)), c === '?' ? ' (' + T('not_in_doc') + ': ' + T('currency') + ')' : ''))) : h('p', {}, '—'),
-        h('p', { class: 'muted small' }, 'Amounts are not converted between currencies.')),
+        h('p', { class: 'muted small' }, T('no_fx_conversion'))),
       h('div', { class: 'card' }, h('h2', {}, T('blocked')), blocked.length ? ordersTable(blocked.slice(0, 8)) : h('p', { class: 'muted' }, T('no_findings'))),
       state.status ? h('p', { class: 'muted small' }, `v${state.status.version} · ${state.status.ocr ? T('ocr_on') + ': ' + state.status.ocr : T('ocr_none')}`) : null);
   }
@@ -199,14 +204,34 @@
       for (const l of p.lines) srcLines.push(h('div', { class: 'srcline', 'data-k': `${l.page}:${l.idx}`, dir: 'auto' },
         h('span', { class: 'ln' }, `${l.page}.${l.idx}`), l.text, l.conf !== null && l.conf !== undefined ? h('span', { class: 'conf' + (l.conf < 0.9 ? ' low' : '') }, ` ${Math.round(l.conf * 100)}%`) : null));
     }
+    const pageImgs = {};
     function highlight(page, line) {
       if (hl) hl.classList.remove('hl');
       hl = srcPane.querySelector(`[data-k="${page}:${line}"]`);
       if (hl) { hl.classList.add('hl'); hl.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      const pg = ((ex && ex.pages) || []).find(p => p.page === page);
+      const ln = pg && pg.lines.find(l => l.idx === line);
+      for (const pw of Object.values(pageImgs)) pw.box.style.display = 'none';
+      const wrap = pageImgs[page];
+      if (wrap && ln && ln.box) {
+        const k = 100 / (pg.width || 595);
+        Object.assign(wrap.box.style, { display: 'block', left: ln.box[0] * k + '%', width: (ln.box[2] - ln.box[0]) * k + '%' });
+        const img = wrap.img; const kh = img.naturalWidth ? 100 / (pg.width || 595) * img.naturalWidth / img.naturalHeight : k * 0.7071;
+        Object.assign(wrap.box.style, { top: ln.box[1] * kh + '%', height: Math.max((ln.box[3] - ln.box[1]) * kh, 0.8) + '%' });
+        wrap.el.scrollIntoView({ block: 'nearest' });
+      }
     }
     const kind = ex && ex.kind;
+    const pageViews = (API.pageUrl && ['pdf', 'image'].includes(kind) ? (ex.pages || []) : []).map(p => {
+      const img = h('img', { src: API.pageUrl(order.document_id, p.page), alt: `${T('page')} ${p.page}`, loading: 'lazy' });
+      const box = h('div', { class: 'hlbox', 'aria-hidden': 'true' });
+      const el = h('div', { class: 'pageimg' }, img, box);
+      pageImgs[p.page] = { el, img, box };
+      return el;
+    });
     const srcPane = h('div', { class: 'srcpane' },
-      API.sourceUrl && ['pdf', 'image'].includes(kind) && API.mode !== 'demo' ? h('details', {}, h('summary', {}, T('source') + ' (original)'),
+      pageViews.length ? h('details', { open: true }, h('summary', {}, T('page_view')), pageViews) : null,
+      API.sourceUrl && kind === 'pdf' && API.mode !== 'demo' ? h('details', {}, h('summary', {}, T('source') + ' (original)'),
         h('iframe', { src: API.sourceUrl(order.document_id), title: T('source'), class: 'srcframe' })) : null,
       h('div', { class: 'srctext' }, srcLines.length ? srcLines : h('p', { class: 'muted' }, '—')));
 
@@ -222,6 +247,8 @@
       } }, T('confirm')) : null;
       const cands = f && f.candidates ? h('div', { class: 'small muted' }, f.candidates.join(' / ')) : null;
       return h('div', { class: 'fld' + (needs ? ' needs' : '') }, input, h('div', { class: 'meta' }, badge(status === 'confirmed' || (f && f.confirmed) ? 'confirmed' : status),
+        f && f.verified ? h('span', { class: 'badge b-confirmed', title: f.verified }, T('verified') + ': ' + f.verified) : null,
+        f && f.conf !== null && f.conf !== undefined && f.conf < 1 ? h('span', { class: 'small muted' }, Math.round(f.conf * 100) + '%') : null,
         f && f.page ? h('button', { class: 'link small', type: 'button', onclick: () => highlight(f.page, f.line) }, `${T('page')} ${f.page}`) : null, conf, cands));
     }
 
@@ -277,8 +304,9 @@
         const done = ovKey.has(`${f.code}|${f.line ?? ''}`);
         return h('li', { class: f.severity + (done ? ' overridden' : '') },
           h('div', {}, h('strong', {}, I18N.f(f.code)), f.line ? ` · ${f.line}` : '', ' ', h('span', { class: 'pill p-' + (f.kind === 'confirmed' ? 'bad' : 'warn') }, T('kind_' + f.kind)),
+            f.category ? h('span', { class: 'pill' }, T('cat_' + f.category)) : null,
             f.amount ? h('span', { class: 'amt' }, ' ' + money(f.amount, cur)) : null),
-          h('div', { class: 'small muted' }, f.message), Object.keys(f.detail || {}).length ? h('div', { class: 'small mono', dir: 'ltr' }, Object.entries(f.detail).map(([k, x]) => `${k}=${Array.isArray(x) ? x.join(',') : (typeof x === 'object' ? JSON.stringify(x) : x)}`).join('  ')) : null,
+          h('div', { class: 'small muted' }, f.message), Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
           done ? h('div', { class: 'small' }, '✓ ' + T('override') + ': ' + report.overrides.find(o => o.code === f.code && (o.line ?? null) === (f.line ?? null)).reason) :
             (canApprove && f.overridable && f.severity === 'critical' ? h('button', { class: 'small', onclick: async () => {
               const reason = prompt(T('override_reason')); if (!reason) return;
@@ -299,7 +327,7 @@
         const sku = prompt('SKU'); if (!sku) return;
         await run(() => API.edit(order.id, order.version, { add_line: { sku, quantity: prompt(T('quantity')) || '', unit: prompt(T('unit')) || '', unit_price: prompt(T('unit_price')) || '' } }), T('saved')); render();
       } }, T('add_line')) : null,
-      editable && d.unreadable_pages && d.unreadable_pages.length ? h('button', { onclick: async () => { await run(() => API.edit(order.id, order.version, { unreadable_resolved: true, note: 'unreadable pages entered manually' }), T('saved')); render(); } }, 'Unreadable pages entered manually') : null,
+      editable && d.unreadable_pages && d.unreadable_pages.length ? h('button', { onclick: async () => { await run(() => API.edit(order.id, order.version, { unreadable_resolved: true, note: 'unreadable pages entered manually' }), T('saved')); render(); } }, T('unreadable_manual')) : null,
       editable && API.mode !== 'demo' ? h('button', { onclick: async () => { await run(() => API.reprocess(order.id), T('saved')); render(); } }, T('reprocess')) : null,
       canApprove ? h('button', { class: 'approve', disabled: report.blocking.length > 0, title: report.blocking.length ? T('blocking_n', report.blocking.length) : T('ready'),
         onclick: async () => { await run(() => API.approve(order.id), T('approved')); render(); } }, T('approve')) : null,
@@ -346,9 +374,9 @@
       h('div', { class: 'card' }, h('h2', {}, T('prices')), tbl(['customer', 'code', 'price', 'currency'],
         Object.entries(m.prices).map(([k, p]) => [...k.split('|'), p.price, p.currency])),
         form(['customer_code', 'sku', 'price', 'currency'], API.savePrice)),
-      h('div', { class: 'card' }, h('h2', {}, 'SKU aliases / FX (declared assumptions)'),
+      h('div', { class: 'card' }, h('h2', {}, T('aliases_fx')),
         tbl(['customer', 'sku', 'match'], Object.entries(m.aliases).flatMap(([c, a]) => Object.entries(a).map(([al, s]) => [c, al, s]))),
-        tbl(['currency', 'price'], Object.entries(m.fx).map(([c, r]) => [c, `${r} per USD`]))));
+        tbl(['currency', 'price'], Object.entries(m.fx).map(([c, r]) => [c, T('per_usd', r)]))));
   }
 
   // ------------------------------------------------------------- settings
@@ -378,6 +406,17 @@
         h('div', { class: 'row wrap' }, nu, np, nr, h('button', { onclick: async () => { await run(() => API.addUser({ username: nu.value, password: np.value, role: nr.value }), T('saved')); render(); } }, T('add_user')))) : null);
   }
 
+  async function viewReview() {
+    const q = await API.reviewQueue();
+    return h('section', {}, h('h1', {}, T('review')), h('p', { class: 'muted' }, T('review_text')),
+      q.length ? h('div', { class: 'card' }, h('div', { class: 'tablewrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, [T('order'), T('po_number'), T('field'), T('value'), T('status'), T('confidence'), ''].map(x => h('th', { scope: 'col' }, x)))),
+        h('tbody', {}, q.map(x => h('tr', {}, h('td', {}, '#' + x.order_id), h('td', {}, x.po_number || '—'),
+          h('td', {}, `${x.where} · ${T(x.field)}`), h('td', { dir: 'auto' }, x.value ?? '—'), h('td', {}, badge(x.status)),
+          h('td', {}, x.conf !== null && x.conf !== undefined ? Math.round(x.conf * 100) + '%' : '—'),
+          h('td', {}, h('button', { class: 'small', onclick: () => go('order', x.order_id) }, T('open'))))))))) : h('p', {}, T('empty_queue')));
+  }
+
   async function viewAudit() {
     const a = await API.audit();
     return h('section', {}, h('h1', {}, T('audit')),
@@ -395,7 +434,7 @@
       state.status = await API.status();
       if (state.status.needs_setup) return showSetup();
       try { const me = await API.me(); state.user = me.user; render(); } catch (e) { showLogin(); }
-    } catch (e) { shell(h('div', { class: 'card bad' }, 'Cannot reach the local service: ' + e.message)); }
+    } catch (e) { shell(h('div', { class: 'card bad' }, T('cannot_reach') + ': ' + e.message)); }
   }
   globalThis.WOI_APP = { boot, render, go };
   document.addEventListener('DOMContentLoaded', boot);
