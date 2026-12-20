@@ -22,7 +22,7 @@
     choose_product: 'Choose product', no_findings: 'No findings', kind_confirmed: 'Confirmed', kind_possible: 'Possible risk',
     st_found: 'Read', st_missing: 'Missing', st_ambiguous: 'Ambiguous', st_uncertain: 'Low confidence', st_suggested: 'Suggested',
     st_edited: 'Edited', st_confirmed: 'Confirmed', page: 'page', line_no: 'line', not_in_doc: 'Not in document',
-    blocking_n: n => `${n} critical finding(s) must be resolved before approval`, ready: 'Ready to approve',
+    blocking_n: n => (n === 1 ? '1 critical finding must be resolved before approval' : `${n} critical findings must be resolved before approval`), ready: 'Ready to approve',
     approved_by: 'Approved by', margin: 'Margin', net: 'Net', cost: 'Cost', margin_incomplete: 'Margin incomplete: some costs missing',
     exposure_note: 'Money at stake from confirmed discrepancies. Each line counts once.',
     customers: 'Customers', products: 'Products', prices: 'Agreed prices', add: 'Add', code: 'Code', name: 'Name',
@@ -42,6 +42,7 @@
     cat_ocr_confidence: 'Reading confidence', cat_data_missing: 'Missing data', cat_source_discrepancy: 'Document discrepancy', cat_financial_risk: 'Financial risk', page_view: 'Page image',
     no_fx_conversion: 'Amounts are not converted between currencies.', unreadable_manual: 'Unreadable pages entered manually', aliases_fx: 'SKU aliases / FX (declared assumptions)', per_usd: n => `${n} per USD`, cannot_reach: 'Cannot reach the local service',
     d_agreed_currency: 'Agreed currency', d_agreed_price: 'Agreed price', d_amendment_of: 'Amends order', d_calculated: 'Calculated', d_catalog_unit: 'Catalog unit', d_contract_currency: 'Contract currency', d_discount_pct: 'Discount %', d_duplicate_of: 'Duplicate of order', d_field: 'Field', d_floor_pct: 'Minimum margin %', d_margin_pct: 'Margin %', d_net_unit_price: 'Net unit price', d_po_currency: 'PO currency', d_po_price: 'PO price', d_po_rate: 'PO tax %', d_po_unit: 'PO unit', d_printed: 'Printed on document', d_profile_rate: 'Customer tax %', d_suggestions: 'Suggestions',
+    demo_inbox_note: 'Demo: CSV files are read in your browser. PDF, image and email reading needs the installed app (local OCR); the demo samples were read beforehand by the installed app.', demo_engine: 'Demo · the sample PDFs and scans were read beforehand by the installed app', st_not_on_doc: 'Not on document', back_orders: '← Orders', col_check: 'Check', exp_csv: 'Export CSV', exp_xlsx: 'Export Excel', exp_json: 'Export JSON', 'exp_woo-dryrun': 'WooCommerce test file', m_text_pdf: 'Text PDF', m_scan_pdf: 'Scanned PDF (local OCR)', m_image: 'Image (local OCR)', m_excel: 'Excel', m_csv: 'CSV', m_email: 'Email', m_manual: 'Manual entry',
   };
   const ar = {
     app: 'WOLF Order Intelligence', tagline: 'أوامر شراء واردة ← أوامر بيع مراجَعة',
@@ -85,6 +86,7 @@
     cat_ocr_confidence: 'ثقة القراءة', cat_data_missing: 'بيانات ناقصة', cat_source_discrepancy: 'فرق داخل المستند', cat_financial_risk: 'خطر مالي', page_view: 'صورة الصفحة',
     no_fx_conversion: 'المبالغ لا تُحوَّل بين العملات.', unreadable_manual: 'الصفحات غير المقروءة أُدخلت يدوياً', aliases_fx: 'رموز العملاء وأسعار الصرف (افتراضات معلنة)', per_usd: n => `${n} لكل دولار أمريكي`, cannot_reach: 'تعذّر الوصول للخدمة المحلية',
     d_agreed_currency: 'العملة المتفق عليها', d_agreed_price: 'السعر المتفق عليه', d_amendment_of: 'تعديل للطلب', d_calculated: 'المحسوب', d_catalog_unit: 'وحدة الكتالوج', d_contract_currency: 'عملة العقد', d_discount_pct: 'الخصم %', d_duplicate_of: 'مكرر للطلب', d_field: 'الحقل', d_floor_pct: 'أدنى هامش %', d_margin_pct: 'الهامش %', d_net_unit_price: 'صافي سعر الوحدة', d_po_currency: 'عملة أمر الشراء', d_po_price: 'سعر أمر الشراء', d_po_rate: 'ضريبة أمر الشراء %', d_po_unit: 'وحدة أمر الشراء', d_printed: 'المطبوع في المستند', d_profile_rate: 'ضريبة العميل %', d_suggestions: 'اقتراحات',
+    demo_inbox_note: 'ديمو: ملفات CSV تُقرأ داخل متصفحك. قراءة PDF والصور والإيميلات تحتاج البرنامج المثبّت (OCR محلي)، وعينات الديمو قرأها البرنامج المثبّت مسبقاً.', demo_engine: 'ديمو · ملفات PDF والصور التجريبية قرأها البرنامج المثبّت مسبقاً', st_not_on_doc: 'غير مذكور في المستند', back_orders: 'الطلبات →', col_check: 'تنبيه', exp_csv: 'تصدير CSV', exp_xlsx: 'تصدير Excel', exp_json: 'تصدير JSON', 'exp_woo-dryrun': 'ملف تجربة WooCommerce', m_text_pdf: 'PDF نصي', m_scan_pdf: 'PDF ممسوح (OCR محلي)', m_image: 'صورة (OCR محلي)', m_excel: 'Excel', m_csv: 'CSV', m_email: 'إيميل', m_manual: 'إدخال يدوي',
   };
   const findings = {
     en: {
