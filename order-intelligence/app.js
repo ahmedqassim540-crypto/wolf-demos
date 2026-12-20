@@ -45,6 +45,21 @@
     const a = h('a', { href: URL.createObjectURL(blob), download: name || 'export' });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
+  // Human names for how a document was read (raw engine ids stay in exports and the audit log).
+  function methodLabel(m) {
+    m = String(m || '');
+    if (!m) return '';
+    if (m.startsWith('pdf-ocr')) return T('m_scan_pdf');
+    if (m.startsWith('ocr')) return T('m_image');
+    if (m.startsWith('pdf')) return T('m_text_pdf');
+    if (m.startsWith('xlsx')) return T('m_excel');
+    if (m.startsWith('csv')) return T('m_csv');
+    if (m.startsWith('eml') || m.startsWith('email')) return T('m_email');
+    if (m.startsWith('manual')) return T('m_manual');
+    return m;
+  }
+  const OPTIONAL = ['delivery_date', 'ship_to', 'buyer_name', 'header_discount', 'freight', 'discount_pct'];
+  const positive = x => x !== null && x !== undefined && x !== '' && Number(x) > 0;
   function badge(status) { return h('span', { class: 'badge b-' + status, text: T('st_' + status) || status }); }
   function stBadge(s) { return h('span', { class: 'pill p-' + s, text: T(s) }); }
 
@@ -66,7 +81,28 @@
         state.user ? h('button', { class: 'ghost', onclick: async () => { await API.logout(); state.user = null; showLogin(); } }, T('signout')) : null)));
     root.append(h('main', { id: 'main', tabindex: '-1' }, content));
   }
-  function go(view, id) { state.view = view; if (id !== undefined) state.orderId = id; render(); }
+  // Views are mirrored in the address (#orders, #order/12) so the browser and phone Back
+  // button move between screens instead of leaving the app.
+  const VIEWS = ['dashboard', 'inbox', 'orders', 'review', 'master', 'settings', 'audit', 'order'];
+  function fromHash() {
+    const m = /^#([a-z]+)(?:\/(\d+))?$/.exec(location.hash || '');
+    if (!m || !VIEWS.includes(m[1]) || (m[1] === 'order' && !m[2])) return null;
+    return { view: m[1], id: m[2] ? Number(m[2]) : undefined };
+  }
+  function hashFor(view) { return '#' + view + (view === 'order' && state.orderId ? '/' + state.orderId : ''); }
+  function toTop() { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+  function go(view, id) {
+    state.view = view; if (id !== undefined) state.orderId = id;
+    const hsh = hashFor(view);
+    try { if (location.hash !== hsh) history.pushState({ view, id: state.orderId }, '', hsh); } catch (e) { /* file:// or sandbox */ }
+    return render().then(toTop);
+  }
+  window.addEventListener('popstate', () => {
+    if (!state.user) return;
+    const s = fromHash() || { view: 'dashboard' };
+    state.view = s.view; if (s.id !== undefined) state.orderId = s.id;
+    render().then(toTop);
+  });
 
   async function render() {
     applyLang();
@@ -83,6 +119,7 @@
       else content = await viewDashboard();
     } catch (e) {
       if (e.status === 401) return showLogin();
+      if (state.view === 'order' && e.status === 404) { state.view = 'orders'; state.orderId = null; try { history.replaceState({ view: 'orders' }, '', '#orders'); } catch (x) { /* ignore */ } return render(); }
       content = h('div', { class: 'card bad' }, T('error') + ': ' + e.message);
     }
     shell(content);
@@ -128,10 +165,10 @@
       h('h1', {}, T('dashboard')),
       h('div', { class: 'tiles' }, tiles.map(([l, n, c]) => h('div', { class: 'tile ' + c }, h('span', {}, l), h('strong', {}, String(n))))),
       h('div', { class: 'card' }, h('h2', {}, T('exposure')), h('p', { class: 'muted' }, T('exposure_note')),
-        Object.keys(expo).length ? h('ul', { class: 'plain' }, Object.entries(expo).map(([c, a]) => h('li', {}, h('strong', {}, money(a.toFixed(2), c === '?' ? null : c)), c === '?' ? ' (' + T('not_in_doc') + ': ' + T('currency') + ')' : ''))) : h('p', {}, '—'),
+        Object.values(expo).some(a => a > 0) ? h('ul', { class: 'plain' }, Object.entries(expo).filter(([, a]) => a > 0).map(([c, a]) => h('li', {}, h('strong', {}, money(a.toFixed(2), c === '?' ? null : c)), c === '?' ? ' (' + T('not_in_doc') + ': ' + T('currency') + ')' : ''))) : h('p', {}, '—'),
         h('p', { class: 'muted small' }, T('no_fx_conversion'))),
       h('div', { class: 'card' }, h('h2', {}, T('blocked')), blocked.length ? ordersTable(blocked.slice(0, 8)) : h('p', { class: 'muted' }, T('no_findings'))),
-      state.status ? h('p', { class: 'muted small' }, `v${state.status.version} · ${state.status.ocr ? T('ocr_on') + ': ' + state.status.ocr : T('ocr_none')}`) : null);
+      state.status ? h('p', { class: 'muted small' }, `v${state.status.version} · ${API.mode === 'demo' ? T('demo_engine') : (state.status.ocr ? T('ocr_on') + ': ' + state.status.ocr : T('ocr_none'))}`) : null);
   }
 
   function ordersTable(list) {
@@ -142,7 +179,7 @@
         h('td', {}, '#' + o.id), h('td', {}, o.customer_code || T('unknown')), h('td', {}, o.po_number || '—'),
         h('td', { class: 'ellip', title: o.filename }, o.filename), h('td', {}, stBadge(o.status)),
         h('td', {}, o.blocking ? h('span', { class: 'pill p-bad' }, String(o.blocking)) : '0'),
-        h('td', {}, money(o.summary.confirmed_exposure, o.summary.currency)),
+        h('td', {}, positive(o.summary.confirmed_exposure) ? money(o.summary.confirmed_exposure, o.summary.currency) : '—'),
         h('td', {}, h('button', { class: 'small', onclick: () => go('order', o.id) }, T('open'))))))));
   }
 
@@ -178,12 +215,12 @@
     return h('section', {}, h('h1', {}, T('inbox')),
       h('div', { class: 'card' }, h('h2', {}, T('upload')), input, drop, h('div', { class: 'row' },
         h('button', { onclick: async () => { await run(() => API.samples()); render(); } }, T('load_samples'))), log,
-        API.mode === 'demo' ? h('p', { class: 'muted small' }, 'Demo: CSV files are read in your browser. PDF, image and email reading needs the installed app (local OCR); the demo samples were pre-read by the installed engine.') : null),
+        API.mode === 'demo' ? h('p', { class: 'muted small' }, T('demo_inbox_note')) : null),
       h('div', { class: 'card' }, h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, ['#', T('file'), T('type'), T('method'), T('status'), T('order'), ''].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, docs.map(d => h('tr', { class: d.parent_id ? 'child' : '' },
           h('td', {}, String(d.id)), h('td', { class: 'ellip', title: d.filename }, (d.parent_id ? '↳ ' : '') + d.filename),
-          h('td', {}, d.kind || ''), h('td', {}, d.method || ''), h('td', {}, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
+          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', {}, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
           h('td', {}, d.order_id ? '#' + d.order_id : ''), h('td', {}, d.order_id ? h('button', { class: 'small', onclick: () => go('order', d.order_id) }, T('open')) : null))))))));
   }
 
@@ -246,7 +283,8 @@
         edits.confirm.push(scope === 'lines' ? `${lineKey}.${key}` : `${scope}.${key}`); conf.disabled = true; conf.textContent = T('confirmed');
       } }, T('confirm')) : null;
       const cands = f && f.candidates ? h('div', { class: 'small muted' }, f.candidates.join(' / ')) : null;
-      return h('div', { class: 'fld' + (needs ? ' needs' : '') }, input, h('div', { class: 'meta' }, badge(status === 'confirmed' || (f && f.confirmed) ? 'confirmed' : status),
+      const optMissing = status === 'missing' && OPTIONAL.includes(key) && !v(f);
+      return h('div', { class: 'fld' + (needs ? ' needs' : '') }, input, h('div', { class: 'meta' }, optMissing ? h('span', { class: 'badge' }, T('st_not_on_doc')) : badge(status === 'confirmed' || (f && f.confirmed) ? 'confirmed' : status),
         f && f.verified ? h('span', { class: 'badge b-confirmed', title: f.verified }, T('verified') + ': ' + f.verified) : null,
         f && f.conf !== null && f.conf !== undefined && f.conf < 1 ? h('span', { class: 'small muted' }, Math.round(f.conf * 100) + '%') : null,
         f && f.page ? h('button', { class: 'link small', type: 'button', onclick: () => highlight(f.page, f.line) }, `${T('page')} ${f.page}`) : null, conf, cands));
@@ -284,7 +322,7 @@
         h('td', {}, matchCell), h('td', { class: 'small' }, c.margin_pct !== null && c.margin_pct !== undefined ? c.margin_pct + '%' : '—'), h('td', {}, issues));
     });
     const linesBox = h('div', { class: 'tablewrap' }, h('table', { class: 'lines' },
-      h('thead', {}, h('tr', {}, ['#', T('sku'), T('description'), T('quantity'), T('unit'), T('unit_price'), T('discount_pct'), T('line_total'), T('match'), T('margin'), ''].map(x => h('th', { scope: 'col' }, x)))),
+      h('thead', {}, h('tr', {}, ['#', T('sku'), T('description'), T('quantity'), T('unit'), T('unit_price'), T('discount_pct'), T('line_total'), T('match'), T('margin'), T('col_check')].map(x => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, lineRows)));
     const totKeys = ['subtotal', 'tax_pct', 'tax', 'freight', 'header_discount', 'grand_total'];
     const totalsBox = h('div', { class: 'grid3' }, totKeys.map(k => h('label', {}, T(k), fieldInput('totals', k, d.totals[k]))));
@@ -306,7 +344,7 @@
           h('div', {}, h('strong', {}, I18N.f(f.code)), f.line ? ` · ${f.line}` : '', ' ', h('span', { class: 'pill p-' + (f.kind === 'confirmed' ? 'bad' : 'warn') }, T('kind_' + f.kind)),
             f.category ? h('span', { class: 'pill' }, T('cat_' + f.category)) : null,
             f.amount ? h('span', { class: 'amt' }, ' ' + money(f.amount, cur)) : null),
-          h('div', { class: 'small muted' }, f.message), Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
+          h('div', { class: 'small muted' }, f.message), Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : /price/.test(k) && x !== null && x !== '' && !isNaN(Number(x)) ? Number(x).toFixed(2) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
           done ? h('div', { class: 'small' }, '✓ ' + T('override') + ': ' + report.overrides.find(o => o.code === f.code && (o.line ?? null) === (f.line ?? null)).reason) :
             (canApprove && f.overridable && f.severity === 'critical' ? h('button', { class: 'small', onclick: async () => {
               const reason = prompt(T('override_reason')); if (!reason) return;
@@ -336,16 +374,16 @@
       ['csv', 'xlsx', 'json', 'woo-dryrun'].map(fmt => h('button', { class: 'small', onclick: async () => {
         const r = await run(() => API.exportFile(order.id, fmt));
         if (r.blob) download(r.blob, r.name); else download(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }), `order-${order.id}-woocommerce-dry-run.json`);
-      } }, T('export') + ' ' + fmt.toUpperCase())));
+      } }, T('exp_' + fmt))));
 
     const statusLine = h('div', { class: 'statusline' }, stBadge(order.status), ` v${order.version} · `, order.approved_by ? `${T('approved_by')} ${order.approved_by} · ` : '',
       report.blocking.length ? h('strong', { class: 'bad' }, T('blocking_n', report.blocking.length)) : (order.status === 'in_review' ? h('strong', { class: 'ok' }, T('ready')) : ''));
 
     return h('section', {},
-      h('div', { class: 'row between' }, h('h1', {}, `${T('order')} #${order.id} · ${v(d.header.po_number) || '—'}`), h('button', { class: 'ghost', onclick: () => go('orders') }, '←')),
+      h('div', { class: 'row between' }, h('h1', {}, `${T('order')} #${order.id} · ${v(d.header.po_number) || '—'}`), h('button', { class: 'ghost', onclick: () => go('orders') }, T('back_orders'))),
       statusLine,
       h('div', { class: 'split' },
-        h('div', { class: 'card' }, h('h2', {}, T('source')), h('p', { class: 'small muted' }, `${d.method}${(d.warnings || []).length ? ' · ' + d.warnings.join('; ') : ''}`), srcPane),
+        h('div', { class: 'card' }, h('h2', {}, T('source')), h('p', { class: 'small muted' }, `${methodLabel(d.method)}${(d.warnings || []).length ? ' · ' + d.warnings.join('; ') : ''}`), srcPane),
         h('div', {}, h('div', { class: 'card' }, h('h2', {}, T('extraction')), headerBox, h('h3', {}, T('lines')), linesBox, h('h3', {}, T('totals')), totalsBox, actions), shieldBox)),
       h('details', { class: 'card' }, h('summary', {}, T('history')), h('ul', { class: 'plain small' }, history.map(x => h('li', {}, `v${x.version} · ${dt(x.at)} · ${x.user} · ${x.note || ''}`)))));
   }
@@ -433,7 +471,11 @@
     try {
       state.status = await API.status();
       if (state.status.needs_setup) return showSetup();
-      try { const me = await API.me(); state.user = me.user; render(); } catch (e) { showLogin(); }
+      const start = fromHash();
+      if (start) { state.view = start.view; if (start.id !== undefined) state.orderId = start.id; }
+      try { const me = await API.me(); state.user = me.user; } catch (e) { return showLogin(); }
+      try { history.replaceState({ view: state.view, id: state.orderId }, '', hashFor(state.view)); } catch (e) { /* ignore */ }
+      render();
     } catch (e) { shell(h('div', { class: 'card bad' }, T('cannot_reach') + ': ' + e.message)); }
   }
   globalThis.WOI_APP = { boot, render, go };
