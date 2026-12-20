@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOLF Order Intelligence — check every customer PO before it becomes a sales order</title>
+<meta name="description" content="Local, installable purchase-order review for wholesalers and distributors. Reads PDFs, scans, Excel, CSV and saved emails; checks prices, quantities, units, totals and margins. USD 299 one-time.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="sales.css">
+<script src="sales.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="logo" aria-hidden="true">W</span><strong>WOLF Order Intelligence</strong></div>
+  <nav><a href="#features" data-i="nav_features">Features</a><a href="#req" data-i="nav_req">Requirements</a><a href="#faq" data-i="nav_faq">FAQ</a>
+  <button id="lang" type="button" lang="ar">العربية</button></nav>
+</header>
+<main>
+<section class="hero">
+  <h1 data-i="h1">Check every customer purchase order before it becomes a sales order.</h1>
+  <p class="lead" data-i="lead">WOLF Order Intelligence reads the POs your customers send — PDF, scanned image, Excel, CSV or a saved email — turns them into a proposed sales order and runs deterministic Revenue Shield checks on price, quantity, unit, totals and margin. A person reviews and approves. Nothing is fulfilled automatically.</p>
+  <div class="cta">
+    <a class="btn primary" href="../../order-intelligence/" data-i="cta_demo">Try the live demo</a>
+    <span class="btn disabled" aria-disabled="true" data-i="cta_soon">Coming soon — no live payment yet</span>
+  </div>
+  <p class="price"><strong>USD 299</strong> <span data-i="price_note">one-time licence for version 1.x · no subscription · no per-document fee</span></p>
+</section>
+
+<section id="features" class="grid">
+  <article><h2 data-i="f1h">Reads real-world PO files</h2><p data-i="f1">Text PDFs, multi-page orders, Excel and CSV exports, saved .eml emails with attachments. Scanned pages and photos are read with a bundled local OCR engine (English). Every value keeps its page and line so you can check it against the source.</p></article>
+  <article><h2 data-i="f2h">Revenue Shield</h2><p data-i="f2">Agreed price vs PO price (after discounts), units vs catalog, line and header arithmetic, tax, freight, currency, duplicates and amended POs, missing products, costs and margins — all with exact decimal maths. Confirmed discrepancies are kept apart from possible risks, and each line's money at stake is counted once.</p></article>
+  <article><h2 data-i="f3h">Human approval, full audit</h2><p data-i="f3">Roles for admin, reviewer, approver and viewer. Critical findings block approval until fixed or overridden with a written reason. Every edit, override and approval goes into a tamper-evident audit log with version history.</p></article>
+  <article><h2 data-i="f4h">Learns your customers</h2><p data-i="f4">Customer profiles, agreed price lists, cost basis and customer-specific item codes. Fuzzy product matches are only suggestions: a person confirms them, and can save the code for next time.</p></article>
+  <article><h2 data-i="f5h">Arabic and English</h2><p data-i="f5">Full Arabic right-to-left interface and mixed Arabic/English documents. Text PDFs in Arabic are read; Arabic scanned images are not read by the bundled OCR and are sent to manual entry — never guessed.</p></article>
+  <article><h2 data-i="f6h">Your data stays on your computer</h2><p data-i="f6">Installs locally and runs offline. No WOLF server, no telemetry, no AI service required. Exports to Excel, CSV and JSON, plus a WooCommerce order payload in dry-run form (nothing is sent to a store in version 1).</p></article>
+</section>
+
+<section class="honest">
+  <h2 data-i="hon_h">What it does not do</h2>
+  <ul>
+    <li data-i="hon1">It does not place, ship or invoice orders by itself — it proposes a sales order for approval.</li>
+    <li data-i="hon2">It does not promise savings. It shows the discrepancies it finds in your own data.</li>
+    <li data-i="hon3">OCR on poor scans makes mistakes; those fields are marked low-confidence and must be confirmed before approval.</li>
+    <li data-i="hon4">No ERP integration is claimed. Version 1 exports files; it has not been tested against any ERP.</li>
+  </ul>
+</section>
+
+<section id="req" class="two">
+  <div><h2 data-i="req_h">Requirements</h2><ul>
+    <li data-i="req1">Linux (tested). Windows 10/11 64-bit: install path included; the clean-machine Windows test is still pending and will be done before sales open. macOS is not tested.</li>
+    <li data-i="req2">Python 3.11 or newer (free, one-time install). All other parts are included in the package — no internet needed after installation.</li>
+    <li data-i="req3">4 GB RAM (reading a scan used about 0.9 GB in our test), 1 GB free disk, and a modern browser (Edge, Chrome, Firefox).</li>
+  </ul></div>
+  <div><h2 data-i="inc_h">What you get</h2><ul>
+    <li data-i="inc1">The installable application for one licensed organisation, with sample files and guided setup.</li>
+    <li data-i="inc2">User guide, installation guide, security notes and third-party licences.</li>
+    <li data-i="inc3">Planned at launch: updates for version 1.x for one year and 90 days of email technical support. Final terms will be published before sales open.</li>
+  </ul></div>
+</section>
+
+<section id="faq" class="faq">
+  <h2 data-i="faq_h">Questions</h2>
+  <details><summary data-i="q1">Does it need the internet or a monthly fee?</summary><p data-i="a1">No. After installation the core works offline on your computer. There is no subscription and no per-document charge.</p></details>
+  <details><summary data-i="q2">Does it use AI?</summary><p data-i="a2">The checks are fixed rules with exact decimal maths, not AI. Text is read from the file itself, and scans are read by a local OCR engine. No data is sent to any AI service.</p></details>
+  <details><summary data-i="q3">Can several people use it?</summary><p data-i="a3">Yes, with separate accounts and roles. Network access for other computers is off by default and can be switched on by an administrator; sign-in is always required.</p></details>
+  <details><summary data-i="q4">Is the demo the real product?</summary><p data-i="a4">The demo uses the same interface and the same Revenue Shield rules in your browser with synthetic data. It cannot read PDFs or scans itself — the samples were read in advance by the installed engine — and it never contacts a server.</p></details>
+  <details><summary data-i="q5">Can I resell it?</summary><p data-i="a5">No. The licence covers use inside one organisation. It does not include resale or redistribution rights.</p></details>
+  <details><summary data-i="q6">Refunds?</summary><p data-i="a6">The refund policy will be published with the listing, before any sale is possible.</p></details>
+</section>
+</main>
+<footer class="foot"><span data-i="foot">© 2026 WOLF Solutions · All sample data on this site is synthetic.</span> · <a href="../../order-intelligence/" data-i="cta_demo">Try the live demo</a></footer>
+</body>
+</html>
