@@ -115,4 +115,8 @@ details summary { cursor: pointer; font-weight: 600; }
 .pill, .badge { white-space: nowrap; }
 @media (max-width: 760px) { .top nav { scrollbar-width: none; } .top nav::-webkit-scrollbar { display: none; } }
 
+[hidden] { display: none !important; }
+.card .addline { margin: 14px 0 0; box-shadow: none; background: var(--bg, #f6f7f9); }
+.card .addline h3 { margin-top: 0; }
+
 .demo-foot{text-align:center;padding:18px;color:#66758c;font-size:.85rem}.demo-foot a{color:#2f6fed}

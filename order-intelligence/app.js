@@ -6,6 +6,15 @@
   const $ = sel => document.querySelector(sel);
   const state = { user: null, view: 'dashboard', orderId: null, status: null };
 
+  // Text between U+2066 and U+2069 (e.g. a file type or a command option inside an Arabic sentence)
+  // is shown in its own left-to-right element, which every browser lays out correctly.
+  function ltrRuns(str) {
+    if (str.indexOf('\u2066') < 0) return [document.createTextNode(str)];
+    return str.split(/\u2066([^\u2069]*)\u2069/).map((part, i) => {
+      if (i % 2 === 0) return document.createTextNode(part);
+      const b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = part; return b;
+    });
+  }
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -20,7 +29,7 @@
       else el.setAttribute(k, v === true ? '' : v);
     }
     for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false)
-      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      el.append(...(kid instanceof Node ? [kid] : ltrRuns(String(kid))));
     return el;
   }
   const v = f => (f && typeof f === 'object' ? f.value : f);
@@ -79,7 +88,7 @@
       h('nav', { 'aria-label': 'Main' }, nav.map(n => h('button', { class: 'nav' + (state.view === n ? ' on' : ''), 'aria-current': state.view === n ? 'page' : null, onclick: () => go(n) }, T(n)))),
       h('div', { class: 'who' },
         h('button', { class: 'ghost', onclick: () => { I18N.set(I18N.lang === 'ar' ? 'en' : 'ar'); applyLang(); render(); }, lang: I18N.lang === 'ar' ? 'en' : 'ar' }, T('language')),
-        state.user ? h('span', { class: 'muted' }, `${state.user.username} · ${state.user.role}`) : null,
+        state.user ? h('span', { class: 'muted' }, h('bdi', {}, state.user.username), ' · ', T('role_' + state.user.role)) : null,
         state.user ? h('button', { class: 'ghost', onclick: async () => { await API.logout(); state.user = null; showLogin(); } }, T('signout')) : null)));
     root.append(h('main', { id: 'main', tabindex: '-1' }, content));
   }
@@ -223,7 +232,7 @@
         h('thead', {}, h('tr', {}, ['#', T('file'), T('type'), T('method'), T('status'), T('order'), ''].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, docs.map(d => h('tr', { class: d.parent_id ? 'child' : '' },
           h('td', {}, String(d.id)), h('td', { class: 'ellip', title: d.filename }, (d.parent_id ? '↳ ' : '') + d.filename),
-          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', { class: d.error ? 'wrap' : '' }, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
+          h('td', {}, d.kind === 'image' ? T('kind_image') : (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', { class: d.error ? 'wrap' : '' }, T(d.status), d.error ? h('div', { class: 'small bad' }, I18N.err(d.error)) : null),
           h('td', {}, d.order_id ? '#' + d.order_id : ''), h('td', {}, d.order_id ? h('button', { class: 'small', onclick: () => go('order', d.order_id) }, T('open')) : null))))))));
   }
 
@@ -347,7 +356,7 @@
           h('div', {}, h('strong', {}, I18N.f(f.code)), f.line ? ` · ${f.line}` : '', ' ', h('span', { class: 'pill p-' + (f.kind === 'confirmed' ? 'bad' : 'warn') }, T('kind_' + f.kind)),
             f.category ? h('span', { class: 'pill' }, T('cat_' + f.category)) : null,
             f.amount ? h('span', { class: 'amt' }, ' ' + money(f.amount, cur)) : null),
-          I18N.fdesc(f.code, f.message) ? h('div', { class: 'small muted' }, I18N.fdesc(f.code, f.message)) : null, Object.keys(f.detail || {}).length ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).map(([k, x]) => h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : /price/.test(k) && x !== null && x !== '' && !isNaN(Number(x)) ? Number(x).toFixed(2) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
+          I18N.fdesc(f.code, f.message) ? h('div', { class: 'small muted' }, I18N.fdesc(f.code, f.message)) : null, Object.entries(f.detail || {}).some(([, x]) => x !== false) ? h('div', { class: 'small detail', dir: 'auto' }, Object.entries(f.detail).filter(([, x]) => x !== false).map(([k, x]) => x === true ? h('span', { class: 'kv' }, I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) : h('span', { class: 'kv' }, (I18N.t('d_' + k) === 'd_' + k ? k : I18N.t('d_' + k)) + ': ', h('bdi', { class: 'mono' }, k === 'field' ? T(x) : /price/.test(k) && x !== null && x !== '' && !isNaN(Number(x)) ? Number(x).toFixed(2) : Array.isArray(x) ? x.join(', ') : (typeof x === 'object' ? JSON.stringify(x) : String(x)))))) : null,
           done ? h('div', { class: 'small' }, '✓ ' + T('override') + ': ' + report.overrides.find(o => o.code === f.code && (o.line ?? null) === (f.line ?? null)).reason) :
             (canApprove && f.overridable && f.severity === 'critical' ? h('button', { class: 'small', onclick: async () => {
               const reason = prompt(T('override_reason')); if (!reason) return;
@@ -357,6 +366,20 @@
       report.context && report.context.changes && report.context.changes.length ? h('div', {}, h('h3', {}, T('changes')),
         h('ul', { class: 'plain small mono', dir: 'ltr' }, report.context.changes.map(c => h('li', {}, `${c.sku}: ${c.change}${c.from !== undefined ? ` ${c.from} → ${c.to}` : c.qty ? ' qty ' + c.qty : ''}`)))) : null);
 
+    // --- add-line form (inline, replaces browser prompts)
+    const alKeys = ['sku', 'description', 'quantity', 'unit', 'unit_price'];
+    const alIn = {};
+    const addForm = h('form', { class: 'card addline', hidden: true, onsubmit: async ev => {
+      ev.preventDefault();
+      const al = {}; for (const k of alKeys) al[k] = alIn[k].value.trim();
+      if (!al.sku && !al.description) { alIn.sku.focus(); toast(T('add_line_need'), true); return; }
+      await run(() => API.edit(order.id, order.version, { add_line: al }), T('saved')); render();
+    } },
+      h('h3', {}, T('add_line')),
+      h('div', { class: 'grid3' }, alKeys.map(k => h('label', {}, T(k), alIn[k] = h('input', { name: k, inputmode: /quantity|price/.test(k) ? 'decimal' : null, autocomplete: 'off' })))),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', type: 'submit' }, T('add_line')),
+        h('button', { type: 'button', onclick: () => { addForm.hidden = true; addForm.reset(); } }, T('cancel'))));
+
     // --- actions
     const actions = h('div', { class: 'actions' },
       editable ? h('button', { class: 'primary', onclick: async () => {
@@ -364,9 +387,9 @@
         if (custSel.value !== (d.customer_code || '')) e.customer_code = custSel.value;
         await run(() => API.edit(order.id, order.version, e), T('saved')); render();
       } }, T('save')) : null,
-      editable ? h('button', { onclick: async () => {
-        const sku = prompt('SKU'); if (!sku) return;
-        await run(() => API.edit(order.id, order.version, { add_line: { sku, quantity: prompt(T('quantity')) || '', unit: prompt(T('unit')) || '', unit_price: prompt(T('unit_price')) || '' } }), T('saved')); render();
+      editable ? h('button', { 'aria-expanded': 'false', onclick: ev => {
+        const open = addForm.hidden; addForm.hidden = !open; ev.currentTarget.setAttribute('aria-expanded', String(open));
+        if (open) addForm.querySelector('input').focus();
       } }, T('add_line')) : null,
       editable && d.unreadable_pages && d.unreadable_pages.length ? h('button', { onclick: async () => { await run(() => API.edit(order.id, order.version, { unreadable_resolved: true, note: 'unreadable pages entered manually' }), T('saved')); render(); } }, T('unreadable_manual')) : null,
       editable && API.mode !== 'demo' ? h('button', { onclick: async () => { await run(() => API.reprocess(order.id), T('saved')); render(); } }, T('reprocess')) : null,
@@ -379,16 +402,18 @@
         if (r.blob) download(r.blob, r.name); else download(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }), `order-${order.id}-woocommerce-dry-run.json`);
       } }, T('exp_' + fmt))));
 
-    const statusLine = h('div', { class: 'statusline' }, stBadge(order.status), ` v${order.version} · `, order.approved_by ? `${T('approved_by')} ${order.approved_by} · ` : '',
-      report.blocking.length ? h('strong', { class: 'bad' }, T('blocking_n', report.blocking.length)) : (order.status === 'in_review' ? h('strong', { class: 'ok' }, T('ready')) : ''));
+    const stParts = [`v${order.version}`];
+    if (order.approved_by) stParts.push(`${T('approved_by')} ${order.approved_by}`);
+    const stNote = report.blocking.length ? h('strong', { class: 'bad' }, T('blocking_n', report.blocking.length)) : (order.status === 'in_review' ? h('strong', { class: 'ok' }, T('ready')) : null);
+    const statusLine = h('div', { class: 'statusline' }, stBadge(order.status), ' ' + stParts.join(' · ') + (stNote ? ' · ' : ''), stNote);
 
     return h('section', {},
       h('div', { class: 'row between' }, h('h1', {}, T('order'), ' ', h('bdi', {}, '#' + order.id), ' · ', h('bdi', {}, v(d.header.po_number) || '—')), h('button', { class: 'ghost', onclick: () => go('orders') }, T('back_orders'))),
       statusLine,
       h('div', { class: 'split' },
         h('div', { class: 'card' }, h('h2', {}, T('source')), h('p', { class: 'small muted' }, `${methodLabel(d.method)}${(d.warnings || []).length ? ' · ' + d.warnings.join('; ') : ''}`), srcPane),
-        h('div', {}, h('div', { class: 'card' }, h('h2', {}, T('extraction')), headerBox, h('h3', {}, T('lines')), linesBox, h('h3', {}, T('totals')), totalsBox, actions), shieldBox)),
-      h('details', { class: 'card' }, h('summary', {}, T('history')), h('ul', { class: 'plain small' }, history.map(x => h('li', {}, `v${x.version} · ${dt(x.at)} · ${x.user} · ${x.note || ''}`)))));
+        h('div', {}, h('div', { class: 'card' }, h('h2', {}, T('extraction')), headerBox, h('h3', {}, T('lines')), linesBox, h('h3', {}, T('totals')), totalsBox, actions, editable ? addForm : null), shieldBox)),
+      h('details', { class: 'card' }, h('summary', {}, T('history')), h('ul', { class: 'plain small' }, history.map(x => h('li', {}, [`v${x.version}`, dt(x.at), x.user, x.note].filter(Boolean).join(' · '))))));
   }
 
   // ------------------------------------------------------------- master data
@@ -431,7 +456,7 @@
     const lan = h('input', { type: 'checkbox', checked: s.lan_enabled === '1', disabled: !isAdmin || API.mode === 'demo' });
     const users = isAdmin && API.mode !== 'demo' ? await API.users() : [];
     const nu = h('input', { placeholder: T('username'), 'aria-label': T('username') }), np = h('input', { type: 'password', placeholder: T('password'), 'aria-label': T('password'), autocomplete: 'new-password' });
-    const nr = h('select', { 'aria-label': T('role') }, ['viewer', 'reviewer', 'approver', 'admin'].map(r => h('option', {}, r)));
+    const nr = h('select', { 'aria-label': T('role') }, ['viewer', 'reviewer', 'approver', 'admin'].map(r => h('option', { value: r }, T('role_' + r))));
     const restoreIn = h('input', { type: 'file', accept: '.zip', 'aria-label': T('restore') });
     return h('section', {}, h('h1', {}, T('settings')),
       h('div', { class: 'card' }, h('h2', {}, T('thresholds')), h('div', { class: 'grid3' }, num('price_tolerance_pct'), num('margin_floor_pct'), num('qty_max')),
@@ -444,7 +469,7 @@
         h('button', { onclick: async () => { const r = await run(() => API.backup()); download(r.blob, r.name); } }, T('make_backup')),
         h('div', { class: 'row' }, restoreIn, h('button', { onclick: async () => { if (!restoreIn.files[0]) return; await run(() => API.restore(restoreIn.files[0]), T('saved')); render(); } }, T('restore')))) : null,
       isAdmin && API.mode !== 'demo' ? h('div', { class: 'card' }, h('h2', {}, T('users')),
-        h('ul', { class: 'plain' }, users.map(u => h('li', {}, `${u.username} · ${u.role}${u.active ? '' : ' (inactive)'}`))),
+        h('ul', { class: 'plain' }, users.map(u => h('li', {}, h('bdi', {}, u.username), ` · ${T('role_' + u.role)}${u.active ? '' : ' (' + T('inactive') + ')'}`))),
         h('div', { class: 'row wrap' }, nu, np, nr, h('button', { onclick: async () => { await run(() => API.addUser({ username: nu.value, password: np.value, role: nr.value }), T('saved')); render(); } }, T('add_user')))) : null);
   }
 
