@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:22:03.916Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:23:51.782Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1498,7 +1498,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     // maintenance
     task: 'Service task', interval_days: 'Every (days)', interval_distance: 'Every (distance)', soon_days: 'Warn days before', soon_distance: 'Warn distance before',
     last_date: 'Last done (date)', last_odometer: 'Last done (odometer)', recurring: 'Recurring', active: 'Active', due_date: 'Due date', due_odometer: 'Due at odometer',
-    days_left: 'Days left', distance_left: 'Distance left', add_schedule: 'Add schedule', due_list: 'Due list', schedules: 'Schedules',
+    days_left: 'Days left', distance_left: 'Distance left', over_by: '{v} overdue', days_over: '{n} days overdue', in_days: 'in {n} days', add_schedule: 'Add schedule', due_list: 'Due list', schedules: 'Schedules',
     ds_overdue: 'Overdue', ds_due: 'Due', ds_soon: 'Due soon', ds_ok: 'OK', ds_unknown: 'Needs data', create_wo: 'Create work order', mark_done: 'Record as done',
     schedule_needs_interval: 'Set a time interval, a distance interval, or both.',
     // work orders
@@ -1630,7 +1630,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     tab_overview: 'نظرة عامة', tab_history: 'سجل الصيانة', tab_money: 'المالية', tab_odometer: 'سجل العداد',
     task: 'مهمة الصيانة', interval_days: 'كل (يوم)', interval_distance: 'كل (مسافة)', soon_days: 'التنبيه قبل (يوم)', soon_distance: 'التنبيه قبل (مسافة)',
     last_date: 'آخر تنفيذ (تاريخ)', last_odometer: 'آخر تنفيذ (عداد)', recurring: 'متكرر', active: 'فعّال', due_date: 'تاريخ الاستحقاق', due_odometer: 'مستحق عند العداد',
-    days_left: 'الأيام المتبقية', distance_left: 'المسافة المتبقية', add_schedule: 'إضافة جدول صيانة', due_list: 'قائمة الاستحقاق', schedules: 'الجداول',
+    days_left: 'الأيام المتبقية', distance_left: 'المسافة المتبقية', over_by: 'متأخرة {v}', days_over: 'متأخرة {n} يوم', in_days: 'بعد {n} يوم', add_schedule: 'إضافة جدول صيانة', due_list: 'قائمة الاستحقاق', schedules: 'الجداول',
     ds_overdue: 'متأخرة', ds_due: 'مستحقة', ds_soon: 'قريبة', ds_ok: 'سليمة', ds_unknown: 'تحتاج بيانات', create_wo: 'إنشاء أمر عمل', mark_done: 'تسجيل كمنفّذة',
     schedule_needs_interval: 'حدّد فترة زمنية أو فترة مسافة أو كليهما.',
     wo_number: 'رقم الأمر', title: 'العنوان', priority: 'الأولوية', opened: 'تاريخ الفتح', completed: 'تاريخ الإنجاز', labour: 'العمالة', parts: 'قطع الغيار', external: 'خدمات خارجية',
@@ -1932,6 +1932,16 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
   UI.vu = function () { return UI.ctx.settings.volumeUnit === 'gal' ? 'gal' : 'L'; };
   UI.dist = function (n) { return n === null || n === undefined ? '—' : UI.num(n, 0) + ' ' + UI.du(); };
 
+  /** Human text for remaining distance / days (negative = overdue). */
+  UI.distLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('over_by', { v: UI.dist(-n) }) : UI.dist(n); };
+  UI.daysLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('days_over', { n: UI.num(-n, 0) }) : T('in_days', { n: UI.num(n, 0) }); };
+  /** Short description of why a schedule is due: the trigger that fired first. */
+  UI.dueText = function (st) {
+    var parts = [];
+    if (st.dueDate && (st.trigger !== 'distance' || st.daysLeft <= 30)) parts.push(UI.date(st.dueDate) + ' (' + UI.daysLeft(st.daysLeft) + ')');
+    if (st.distanceLeft !== null && (st.trigger === 'distance' || st.distanceLeft <= 2000)) parts.push(UI.distLeft(st.distanceLeft));
+    return parts.join(' · ');
+  };
   UI.badge = function (kind, text) { return '<span class="badge b-' + esc(kind) + '">' + esc(text) + '</span>'; };
   var TONE = { overdue: 'bad', expired: 'bad', due: 'warn', soon: 'warn', ok: 'good', unknown: 'muted', critical: 'bad', major: 'warn', minor: 'muted',
     open: 'warn', in_progress: 'info', completed: 'good', cancelled: 'muted', in_repair: 'info', fixed: 'good', deferred: 'muted',
@@ -2230,7 +2240,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
         kpi(T('kpi_low_stock'), UI.num(low.length, 0), '#/parts', low.length ? 'warn' : '') + '</div>';
       // needs attention list
       var items = [];
-      overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — ' + esc(x.schedule.task) + ' <span class="muted">' + esc(x.status.dueDate ? UI.date(x.status.dueDate) : '') + (x.status.distanceLeft !== null ? ' · ' + UI.dist(x.status.distanceLeft) : '') + '</span></li>'); });
+      overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — ' + esc(x.schedule.task) + ' <span class="muted">' + esc(UI.dueText(x.status)) + '</span></li>'); });
       ren.slice(0, 6).forEach(function (x) { items.push('<li>' + UI.statusBadge('rs_', x.s.status) + ' ' + plateLink(x.r.vehicleId) + ' — ' + esc(T('rt_' + x.r.type)) + ' <span class="muted">' + esc(UI.date(x.r.expiryDate)) + '</span></li>'); });
       db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — ' + esc(d.description) + '</li>'); });
       html += '<div class="cols"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>';
@@ -2388,7 +2398,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
         { key: 'task', label: 'task', render: function (x) { return esc(x.schedule.task); } },
         { key: 'st', label: 'status', render: function (x) { return UI.statusBadge('ds_', x.status.status); } },
         { key: 'dd', label: 'due_date', render: function (x) { return esc(UI.date(x.status.dueDate)); } },
-        { key: 'dl', label: 'distance_left', num: true, render: function (x) { return esc(x.status.distanceLeft === null ? '—' : UI.dist(x.status.distanceLeft)); } }
+        { key: 'dl', label: 'distance_left', num: true, render: function (x) { return esc(UI.distLeft(x.status.distanceLeft)); } }
       ], due.map(function (x) { x.id = x.schedule.id; return x; })) + '</section>';
       var rens = db.renewals.filter(function (r) { return r.vehicleId === v.id; });
       html += '<section class="card"><h3>' + esc(T('nav_renewals')) + '</h3>' + UI.table([
@@ -2472,8 +2482,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
         html += UI.table([
           { key: 'v', label: 'vehicle', render: function (x) { return plateLink(x.vehicle.id); } }, { key: 't', label: 'task', render: function (x) { return esc(x.schedule.task); } },
           { key: 's', label: 'status', render: function (x) { return UI.statusBadge('ds_', x.status.status); } },
-          { key: 'dd', label: 'due_date', render: function (x) { return esc(UI.date(x.status.dueDate)) + (x.status.daysLeft !== null ? '<br><small class="muted">' + esc(T('days_left')) + ': ' + esc(UI.num(x.status.daysLeft, 0)) + '</small>' : ''); } },
-          { key: 'do', label: 'due_odometer', num: true, render: function (x) { return esc(x.status.dueOdometer === null ? '—' : UI.dist(x.status.dueOdometer)) + (x.status.distanceLeft !== null ? '<br><small class="muted">' + esc(UI.dist(x.status.distanceLeft)) + '</small>' : ''); } },
+          { key: 'dd', label: 'due_date', render: function (x) { return esc(UI.date(x.status.dueDate)) + (x.status.daysLeft !== null ? '<br><small class="muted">' + esc(UI.daysLeft(x.status.daysLeft)) + '</small>' : ''); } },
+          { key: 'do', label: 'due_odometer', num: true, render: function (x) { return esc(x.status.dueOdometer === null ? '—' : UI.dist(x.status.dueOdometer)) + (x.status.distanceLeft !== null ? '<br><small class="muted">' + esc(UI.distLeft(x.status.distanceLeft)) + '</small>' : ''); } },
           { key: 'a', label: 'actions', render: function (x) { return can('edit_maintenance') ? '<button class="btn sm" data-act="newWO" data-vehicle="' + esc(x.vehicle.id) + '" data-schedule="' + esc(x.schedule.id) + '">' + esc(T('create_wo')) + '</button> <button class="btn sm" data-act="markDone" data-id="' + esc(x.schedule.id) + '">' + esc(T('mark_done')) + '</button>' : ''; } }
         ], rows.map(function (x) { x.id = x.schedule.id; return x; }), { empty: 'nothing_due' });
       } else {
