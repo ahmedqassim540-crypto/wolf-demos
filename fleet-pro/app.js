@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:23:51.782Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T20:24:47.332Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1549,7 +1549,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     opt_keep: 'Keep as is', opt_repair: 'Major repair', opt_replace: 'Replace', monthly_running: 'Running cost per month', annual_increase: 'Yearly cost increase %', one_off: 'One-off cost (repair / new vehicle price)',
     downtime_days_opt: 'Downtime days', cash_in_now: 'Cash in now (sale / trade-in)', residual_horizon: 'Value at end of horizon', net_cost: 'Net cost over horizon', position: 'Revenue − net cost',
     delta_lowest: 'Difference vs lowest net cost', sc_basis: 'Defaults based on {m} month(s) of history.', sc_disclaimer: 'Lowest net cost under these assumptions is shown for comparison only. Check the inputs, quotes and data warnings; the decision is yours.',
-    lowest: 'Lowest under these assumptions',
+    lowest: 'Lowest under these assumptions', compare_options: 'Compare options',
     // reports
     rep_title: 'Reports', dataset: 'Report', columns: 'Columns', sort_by: 'Sort by', ascending: 'Ascending', descending: 'Descending', run: 'Run report', save_preset: 'Save as preset', presets: 'Saved presets',
     export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} rows', preset_name: 'Preset name', print_note: 'PDF: use Print and choose “Save as PDF”.',
@@ -1673,7 +1673,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
     opt_keep: 'الإبقاء كما هي', opt_repair: 'إصلاح كبير', opt_replace: 'استبدال', monthly_running: 'تكلفة التشغيل الشهرية', annual_increase: 'الزيادة السنوية في التكلفة %', one_off: 'تكلفة لمرة واحدة (إصلاح / سعر مركبة جديدة)',
     downtime_days_opt: 'أيام التوقف', cash_in_now: 'نقد مستلم الآن (بيع / استبدال)', residual_horizon: 'القيمة في نهاية المدة', net_cost: 'صافي التكلفة خلال المدة', position: 'الإيراد − صافي التكلفة',
     delta_lowest: 'الفرق عن أقل صافي تكلفة', sc_basis: 'القيم الافتراضية مبنية على {m} شهر من السجلات.', sc_disclaimer: 'أقل صافي تكلفة بهذه الافتراضات يُعرض للمقارنة فقط. راجع المدخلات وعروض الأسعار وتنبيهات البيانات؛ القرار لك.',
-    lowest: 'الأقل بهذه الافتراضات',
+    lowest: 'الأقل بهذه الافتراضات', compare_options: 'مقارنة الخيارات',
     rep_title: 'التقارير', dataset: 'التقرير', columns: 'الأعمدة', sort_by: 'ترتيب حسب', ascending: 'تصاعدي', descending: 'تنازلي', run: 'تشغيل التقرير', save_preset: 'حفظ كقالب', presets: 'القوالب المحفوظة',
     export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} صف', preset_name: 'اسم القالب', print_note: 'PDF: اضغط طباعة واختر «حفظ بتنسيق PDF».',
     ds_vehicles: 'سجل المركبات', ds_maintenance_due: 'الصيانة المستحقة', ds_work_orders: 'أوامر العمل', ds_service_history: 'سجل الصيانة', ds_fuel: 'سجل الوقود', ds_fuel_economy: 'استهلاك الوقود',
@@ -2323,7 +2323,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
       });
     }
   };
-  function sel(name, options, val) { return '<select name="' + name + '" aria-label="' + esc(T(name === 'dept' ? 'department' : name)) + '">' + options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(val || '') === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+  var SEL_LABEL = { dept: 'department', p: 'period', st: 'status', v: 'vehicle', kind: 'kind', ent: 'record', act: 'what', dir: 'sort_by', sort: 'sort_by', type: 'type', status: 'status', vehicle: 'vehicle' };
+  function sel(name, options, val) { return '<select name="' + name + '" aria-label="' + esc(T(SEL_LABEL[name] || name)) + '">' + options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(val || '') === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
   WFP.sel = sel;
   A.bulk = async function (el) {
     var scope = document.getElementById('main'), ids = UI.selectedIds(scope), op = el.dataset.op;
@@ -2957,7 +2958,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.0","demo":t
         { key: 'cpd', label: 'cost_per', labelText: T('cost_per', { u: du }), num: true, render: function (r) { return esc(r.costPerDistance === null ? '—' : UI.money(r.costPerDistance)); } },
         { key: 'downtimeDays', label: 'downtime_days', num: true },
         { key: 'flags', label: 'flags', render: function (r) { return r.flags.map(function (fl) { return UI.badge(fl === 'incomplete_data' ? 'muted' : 'bad', T('fl_' + fl)); }).join(' ') + (r.warnings.length ? '<br><small class="muted">' + r.warnings.map(function (w) { return esc(T('w_' + w)); }).join('; ') + '</small>' : ''); } },
-        { key: 'tr', label: 'details', render: function (r) { return '<button class="btn sm" data-act="trace" data-id="' + esc(r.vehicleId) + '">' + esc(T('trace')) + '</button> <a class="btn sm" href="#/scenarios/' + esc(r.vehicleId) + '">' + esc(T('opt_repair')) + '?</a>'; } }
+        { key: 'tr', label: 'details', render: function (r) { return '<button class="btn sm" data-act="trace" data-id="' + esc(r.vehicleId) + '">' + esc(T('trace')) + '</button> <a class="btn sm" href="#/scenarios/' + esc(r.vehicleId) + '">' + esc(T('compare_options')) + '</a>'; } }
       ], rows.map(function (r) { r.id = r.vehicleId; return r; }), { label: T('fin_title') });
       var trend = FIN.monthlyTrend(db, per.from, per.to);
       html += '<section class="card"><h3>' + esc(T('trend')) + '</h3>' + UI.barChart(trend.map(function (m) { return { label: m.month, short: m.month.slice(2), values: m }; }), [{ key: 'fuel', label: T('fuel_cost'), cls: 's1' }, { key: 'maintenance', label: T('maint_cost'), cls: 's2' }, { key: 'other', label: T('other_cost'), cls: 's3' }], { label: T('trend'), fmt: function (v) { return UI.money(v); } }) + '</section>';
