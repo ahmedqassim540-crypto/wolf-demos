@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Invoices - Nova Digital Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="admin.html">Nova Digital Studio</a><nav><a href="admin.html">Dashboard</a><a class="on" href="invoices.html">Invoices</a><a href="clients.html">Clients</a><a href="settings.html">Settings</a><a href="login.html">Logout</a><a href="invoices.ar.html">العربية</a></nav></header><main class="wrap"><h1>Invoices</h1><form method="get" class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+    <div style="flex:2;min-width:160px"><label>Search</label><input name="q" value=""></div>
+    <div style="flex:1;min-width:130px"><label>Status</label>
+        <select name="s"><option value="">All</option>
+            <option value="draft">Draft</option><option value="sent">Sent</option><option value="overdue">Overdue</option><option value="paid">Paid</option>        </select></div>
+    <button class="btn" style="margin:0">Search</button>
+</form>
+<p><a class="btn" href="invoice_edit.html">New invoice</a>
+   <a class="btn gray" href="#" onclick="alert('This feature is available in the full app (read-only demo).');return false">Export CSV</a></p>
+<div class="tbl"><table>
+    <tbody><tr><th>Number</th><th>Client</th><th>Due date</th><th>Total</th><th>Status</th><th>Actions</th></tr>
+            <tr>
+            <td>INV-1005</td><td>Gulf Trading Co.</td><td>2026-11-20</td><td>$472.50</td>
+            <td><span class="badge b-paid">Paid</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-ba1362f3f9ada9fe397ce5abc2002c88.html">View / Print</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=ba1362f3f9ada9fe397ce5abc2002c88">Copy link</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=Invoice%20INV-1005%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-ba1362f3f9ada9fe397ce5abc2002c88.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-5.html">Edit</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="5">
+                    <button class="btn sm gray" name="action" value="sent">Mark sent</button>
+                    <button class="btn sm green" name="action" value="paid">Mark paid</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1004</td><td>Sahara Logistics</td><td>2027-01-17</td><td>$3,360.00</td>
+            <td><span class="badge b-draft">Draft</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-f23cd19062954f9752eab5376c017bc9.html">View / Print</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=f23cd19062954f9752eab5376c017bc9">Copy link</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=Invoice%20INV-1004%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-f23cd19062954f9752eab5376c017bc9.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-4.html">Edit</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="4">
+                    <button class="btn sm gray" name="action" value="sent">Mark sent</button>
+                    <button class="btn sm green" name="action" value="paid">Mark paid</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1003</td><td>Blue Wave Cafe</td><td>2026-12-30</td><td>$430.00</td>
+            <td><span class="badge b-sent">Sent</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-1862d62740904488600b1b4fbe2dc1ec.html">View / Print</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=1862d62740904488600b1b4fbe2dc1ec">Copy link</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=Invoice%20INV-1003%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-1862d62740904488600b1b4fbe2dc1ec.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-3.html">Edit</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="3">
+                    <button class="btn sm gray" name="action" value="sent">Mark sent</button>
+                    <button class="btn sm green" name="action" value="paid">Mark paid</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1002</td><td>Oasis Real Estate</td><td>2026-12-23</td><td>$997.50</td>
+            <td><span class="badge b-sent">Sent</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-8b633baba6418ee35f56dc32fb42a3b3.html">View / Print</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=8b633baba6418ee35f56dc32fb42a3b3">Copy link</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=Invoice%20INV-1002%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-8b633baba6418ee35f56dc32fb42a3b3.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-2.html">Edit</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="2">
+                    <button class="btn sm gray" name="action" value="sent">Mark sent</button>
+                    <button class="btn sm green" name="action" value="paid">Mark paid</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1001</td><td>Gulf Trading Co.</td><td>2026-12-05</td><td>$2,142.00</td>
+            <td><span class="badge b-paid">Paid</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-03a6c339cd6bda9eee5e59842d13711f.html">View / Print</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=03a6c339cd6bda9eee5e59842d13711f">Copy link</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=Invoice%20INV-1001%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-03a6c339cd6bda9eee5e59842d13711f.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-1.html">Edit</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="1">
+                    <button class="btn sm gray" name="action" value="sent">Mark sent</button>
+                    <button class="btn sm green" name="action" value="paid">Mark paid</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody></table></div>
+<script>
+var cb = document.querySelectorAll('.copy');
+for (var i = 0; i < cb.length; i++) cb[i].addEventListener('click', function () {
+    var u = this.getAttribute('data-url'), b = this, old = b.textContent;
+    function done() { b.textContent = '\u2713'; setTimeout(function () { b.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(done); }
+    else { var t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+});
+</script>
+</main><footer class="foot">© 2026 Nova Digital Studio</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

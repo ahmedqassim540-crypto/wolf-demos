@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>فاتورة جديدة - Nova Digital Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" dir="rtl" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">نسخة تجريبية للعرض فقط &middot; لوحة الإدارة: <a href="login.ar.html" style="color:#fff;text-decoration:underline">ادخل بأي اسم مستخدم وكلمة مرور</a> &middot; الملف المحمّل فيه التطبيق كامل (PHP + MySQL)</div><header class="top"><a class="brand" href="admin.ar.html">Nova Digital Studio</a><nav><a href="admin.ar.html">لوحة التحكم</a><a href="invoices.ar.html">الفواتير</a><a href="clients.ar.html">العملاء</a><a href="settings.ar.html">الإعدادات</a><a href="login.ar.html">تسجيل الخروج</a><a href="invoice_edit.html">English</a></nav></header><main class="wrap"><h1>فاتورة جديدة</h1><form method="post" class="card">
+    <input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a">    <label>العميل</label>
+    <select name="client_id">
+                    <option value="3">Blue Wave Cafe</option>
+                    <option value="1">Gulf Trading Co.</option>
+                    <option value="2">Oasis Real Estate</option>
+                    <option value="4">Sahara Logistics</option>
+            </select>
+    <label>تاريخ الإصدار</label><input type="date" name="issue_date" value="2026-12-20" required="">
+    <label>تاريخ الاستحقاق</label><input type="date" name="due_date" value="2027-01-03" required="">
+    <label>الضريبة %</label><input type="number" step="0.01" min="0" max="100" name="tax_rate" value="5">
+    <h3>البنود</h3>
+    <div id="rows">
+                    <div class="grid" style="grid-template-columns:3fr 1fr 1fr;margin-bottom:8px">
+                <input name="desc[]" placeholder="الوصف" value="" maxlength="255">
+                <input name="qty[]" type="number" step="0.01" min="0" placeholder="الكمية" value="1">
+                <input name="price[]" type="number" step="0.01" placeholder="السعر" value="0">
+            </div>
+            </div>
+    <button type="button" class="btn sm gray" id="addrow">+ إضافة بند</button>
+    <label>ملاحظات</label><textarea name="notes"></textarea>
+    <button class="btn">حفظ</button>
+</form>
+<script>
+document.getElementById('addrow').addEventListener('click', function () {
+    var rows = document.getElementById('rows');
+    var copy = rows.lastElementChild.cloneNode(true);
+    var inputs = copy.querySelectorAll('input');
+    inputs[0].value = ''; inputs[1].value = '1'; inputs[2].value = '0';
+    rows.appendChild(copy);
+});
+</script>
+</main><footer class="foot">© 2026 Nova Digital Studio</footer><script>(function(){var L='login.ar.html',A='admin.ar.html',M='هذه نسخة للعرض فقط ولا يتم حفظ التغييرات. اشترِ المنتج للحصول على التطبيق كاملًا.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

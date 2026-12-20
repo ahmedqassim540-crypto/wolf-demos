@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Clients - Nova Digital Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="admin.html">Nova Digital Studio</a><nav><a href="admin.html">Dashboard</a><a href="invoices.html">Invoices</a><a class="on" href="clients.html">Clients</a><a href="settings.html">Settings</a><a href="login.html">Logout</a><a href="clients.ar.html">العربية</a></nav></header><main class="wrap"><h1>Clients</h1><form method="post" class="card">
+    <input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="action" value="add">
+    <label>Name</label><input name="name" maxlength="150" required="">
+    <label>Email</label><input type="email" name="email" maxlength="150">
+    <label>Address</label><textarea name="address"></textarea>
+    <button class="btn">Add</button>
+</form>
+<div class="tbl"><table>
+    <tbody><tr><th>Name</th><th>Email</th><th>Actions</th></tr>
+            <tr><td>Blue Wave Cafe</td><td>owner@bluewave.example</td>
+            <td><form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="3">
+                <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button></form></td></tr>
+            <tr><td>Gulf Trading Co.</td><td>accounts@gulftrading.example</td>
+            <td><form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="1">
+                <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button></form></td></tr>
+            <tr><td>Oasis Real Estate</td><td>finance@oasis.example</td>
+            <td><form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="2">
+                <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button></form></td></tr>
+            <tr><td>Sahara Logistics</td><td>ap@sahara.example</td>
+            <td><form method="post" class="inline"><input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae"><input type="hidden" name="id" value="4">
+                <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button></form></td></tr>
+        </tbody></table></div>
+</main><footer class="foot">© 2026 Nova Digital Studio</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

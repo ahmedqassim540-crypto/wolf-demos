@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Bookings - Lumière Beauty Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="admin.html">Lumière Beauty Studio</a><nav><a class="on" href="admin.html">Bookings</a><a href="services.html">Services</a><a href="settings.html">Settings</a><a href="login.html">Logout</a><a href="admin__show-all.ar.html">العربية</a></nav></header><main class="wrap"><h1>Bookings</h1><div class="grid">
+    <div class="card"><div class="muted">Confirmed revenue (this month)</div><div class="stat">$235.00</div></div>
+    <div class="card"><div class="muted">Pending requests</div><div class="stat">4</div></div>
+    <div class="card"><div class="muted">Bookings today</div><div class="stat">3</div></div>
+</div>
+<div class="card"><strong>Bookings - next 7 days</strong>
+    <div class="chart">
+        <div title="2026-12-20: 3" style="height:100%"></div><div title="2026-12-21: 1" style="height:33%"></div><div title="2026-12-22: 1" style="height:33%"></div><div title="2026-12-23: 1" style="height:33%"></div><div title="2026-12-24: 1" style="height:33%"></div><div title="2026-12-25: 0" style="height:0%"></div><div title="2026-12-26: 0" style="height:0%"></div>    </div>
+</div>
+<p><a class="btn sm gray" href="#" onclick="alert('This feature is available in the full app (read-only demo).');return false">Export CSV</a>
+   <a class="btn sm gray" href="admin.html">Upcoming</a>
+   <a class="btn sm " href="admin__show-all.html">All</a></p>
+<div class="tbl"><table>
+    <tbody><tr><th>Date</th><th>Customer</th><th>Service</th><th>Status</th><th>Actions</th></tr>
+                    <tr>
+            <td>2026-12-24<br>10:30</td>
+            <td>Dana Fahad<br><span class="muted">+966563334455</span></td>
+            <td>Hair Coloring</td>
+            <td><span class="badge b-pending">Pending</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="8">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/966563334455?text=Hello%20Dana%20Fahad%2C%20your%20booking%20on%202026-12-24%20at%2010%3A30%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/966563334455?text=Hello%20Dana%20Fahad%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-24%20at%2010%3A30.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-23<br>12:00</td>
+            <td>Amal Yousef<br><span class="muted">+966541234000</span></td>
+            <td>Haircut &amp; Styling</td>
+            <td><span class="badge b-pending">Pending</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="6">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/966541234000?text=Hello%20Amal%20Yousef%2C%20your%20booking%20on%202026-12-23%20at%2012%3A00%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/966541234000?text=Hello%20Amal%20Yousef%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-23%20at%2012%3A00.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-22<br>16:00</td>
+            <td>Huda Saleh<br><span class="muted">+971504443322</span></td>
+            <td>Bridal Makeup</td>
+            <td><span class="badge b-confirmed">Confirmed</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="5">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/971504443322?text=Hello%20Huda%20Saleh%2C%20your%20booking%20on%202026-12-22%20at%2016%3A00%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/971504443322?text=Hello%20Huda%20Saleh%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-22%20at%2016%3A00.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-21<br>09:30</td>
+            <td>Noor Ali<br><span class="muted">+966500000111</span></td>
+            <td>Facial Treatment</td>
+            <td><span class="badge b-pending">Pending</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="4">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/966500000111?text=Hello%20Noor%20Ali%2C%20your%20booking%20on%202026-12-21%20at%2009%3A30%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/966500000111?text=Hello%20Noor%20Ali%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-21%20at%2009%3A30.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-20<br>14:00</td>
+            <td>Layla Hassan<br><span class="muted">+971559876543</span></td>
+            <td>Hair Coloring</td>
+            <td><span class="badge b-confirmed">Confirmed</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="3">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/971559876543?text=Hello%20Layla%20Hassan%2C%20your%20booking%20on%202026-12-20%20at%2014%3A00%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/971559876543?text=Hello%20Layla%20Hassan%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-20%20at%2014%3A00.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-20<br>11:30</td>
+            <td>Mona Khalid<br><span class="muted">+966551112233</span></td>
+            <td>Manicure</td>
+            <td><span class="badge b-pending">Pending</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="2">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/966551112233?text=Hello%20Mona%20Khalid%2C%20your%20booking%20on%202026-12-20%20at%2011%3A30%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/966551112233?text=Hello%20Mona%20Khalid%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-20%20at%2011%3A30.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-20<br>10:00</td>
+            <td>Sara Ahmed<br><span class="muted">+971501234567</span></td>
+            <td>Haircut &amp; Styling</td>
+            <td><span class="badge b-confirmed">Confirmed</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="1">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/971501234567?text=Hello%20Sara%20Ahmed%2C%20your%20booking%20on%202026-12-20%20at%2010%3A00%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/971501234567?text=Hello%20Sara%20Ahmed%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-20%20at%2010%3A00.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+                    <tr>
+            <td>2026-12-19<br>15:30</td>
+            <td>Reem Omar<br><span class="muted">+971507771122</span></td>
+            <td>Manicure</td>
+            <td><span class="badge b-cancelled">Cancelled</span></td>
+            <td>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384"><input type="hidden" name="id" value="7">
+                    <button class="btn sm green" name="action" value="confirmed">Confirm</button>
+                    <button class="btn sm gray" name="action" value="cancelled">Cancel</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('Delete this item? This cannot be undone.')">Delete</button>
+                </form>
+                <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/971507771122?text=Hello%20Reem%20Omar%2C%20your%20booking%20on%202026-12-19%20at%2015%3A30%20is%20confirmed.%20See%20you%21">WhatsApp</a>
+                <a class="btn sm gray" target="_blank" rel="noopener" href="https://wa.me/971507771122?text=Hello%20Reem%20Omar%2C%20a%20reminder%20of%20your%20appointment%20on%202026-12-19%20at%2015%3A30.%20See%20you%20soon%21">Reminder</a>            </td>
+        </tr>
+        </tbody></table></div>
+</main><footer class="foot">© 2026 Lumière Beauty Studio</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='index__date-20261221__service-1.html';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

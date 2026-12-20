@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>الفواتير - Nova Digital Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" dir="rtl" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">نسخة تجريبية للعرض فقط &middot; لوحة الإدارة: <a href="login.ar.html" style="color:#fff;text-decoration:underline">ادخل بأي اسم مستخدم وكلمة مرور</a> &middot; الملف المحمّل فيه التطبيق كامل (PHP + MySQL)</div><header class="top"><a class="brand" href="admin.ar.html">Nova Digital Studio</a><nav><a href="admin.ar.html">لوحة التحكم</a><a class="on" href="invoices.ar.html">الفواتير</a><a href="clients.ar.html">العملاء</a><a href="settings.ar.html">الإعدادات</a><a href="login.ar.html">تسجيل الخروج</a><a href="invoices.html">English</a></nav></header><main class="wrap"><h1>الفواتير</h1><form method="get" class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+    <div style="flex:2;min-width:160px"><label>بحث</label><input name="q" value=""></div>
+    <div style="flex:1;min-width:130px"><label>الحالة</label>
+        <select name="s"><option value="">الكل</option>
+            <option value="draft">مسودة</option><option value="sent">مرسلة</option><option value="overdue">متأخرة</option><option value="paid">مدفوعة</option>        </select></div>
+    <button class="btn" style="margin:0">بحث</button>
+</form>
+<p><a class="btn" href="invoice_edit.ar.html">فاتورة جديدة</a>
+   <a class="btn gray" href="#" onclick="alert('هذه نسخة للعرض فقط.');return false">تصدير CSV</a></p>
+<div class="tbl"><table>
+    <tbody><tr><th>الرقم</th><th>العميل</th><th>تاريخ الاستحقاق</th><th>الإجمالي</th><th>الحالة</th><th>الإجراءات</th></tr>
+            <tr>
+            <td>INV-1005</td><td>Gulf Trading Co.</td><td>2026-11-20</td><td>$472.50</td>
+            <td><span class="badge b-paid">مدفوعة</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-ba1362f3f9ada9fe397ce5abc2002c88.ar.html">عرض / طباعة</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=ba1362f3f9ada9fe397ce5abc2002c88">نسخ الرابط</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20INV-1005%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-ba1362f3f9ada9fe397ce5abc2002c88.ar.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-5.ar.html">تعديل</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a"><input type="hidden" name="id" value="5">
+                    <button class="btn sm gray" name="action" value="sent">تحديد كمرسلة</button>
+                    <button class="btn sm green" name="action" value="paid">تحديد كمدفوعة</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('حذف هذا العنصر؟ لا يمكن التراجع.')">حذف</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1004</td><td>Sahara Logistics</td><td>2027-01-17</td><td>$3,360.00</td>
+            <td><span class="badge b-draft">مسودة</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-f23cd19062954f9752eab5376c017bc9.ar.html">عرض / طباعة</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=f23cd19062954f9752eab5376c017bc9">نسخ الرابط</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20INV-1004%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-f23cd19062954f9752eab5376c017bc9.ar.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-4.ar.html">تعديل</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a"><input type="hidden" name="id" value="4">
+                    <button class="btn sm gray" name="action" value="sent">تحديد كمرسلة</button>
+                    <button class="btn sm green" name="action" value="paid">تحديد كمدفوعة</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('حذف هذا العنصر؟ لا يمكن التراجع.')">حذف</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1003</td><td>Blue Wave Cafe</td><td>2026-12-30</td><td>$430.00</td>
+            <td><span class="badge b-sent">مرسلة</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-1862d62740904488600b1b4fbe2dc1ec.ar.html">عرض / طباعة</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=1862d62740904488600b1b4fbe2dc1ec">نسخ الرابط</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20INV-1003%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-1862d62740904488600b1b4fbe2dc1ec.ar.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-3.ar.html">تعديل</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a"><input type="hidden" name="id" value="3">
+                    <button class="btn sm gray" name="action" value="sent">تحديد كمرسلة</button>
+                    <button class="btn sm green" name="action" value="paid">تحديد كمدفوعة</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('حذف هذا العنصر؟ لا يمكن التراجع.')">حذف</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1002</td><td>Oasis Real Estate</td><td>2026-12-23</td><td>$997.50</td>
+            <td><span class="badge b-sent">مرسلة</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-8b633baba6418ee35f56dc32fb42a3b3.ar.html">عرض / طباعة</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=8b633baba6418ee35f56dc32fb42a3b3">نسخ الرابط</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20INV-1002%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-8b633baba6418ee35f56dc32fb42a3b3.ar.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-2.ar.html">تعديل</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a"><input type="hidden" name="id" value="2">
+                    <button class="btn sm gray" name="action" value="sent">تحديد كمرسلة</button>
+                    <button class="btn sm green" name="action" value="paid">تحديد كمدفوعة</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('حذف هذا العنصر؟ لا يمكن التراجع.')">حذف</button>
+                </form>
+            </td>
+        </tr>
+            <tr>
+            <td>INV-1001</td><td>Gulf Trading Co.</td><td>2026-12-05</td><td>$2,142.00</td>
+            <td><span class="badge b-paid">مدفوعة</span></td>
+            <td>
+                <a class="btn sm" href="invoice__t-03a6c339cd6bda9eee5e59842d13711f.ar.html">عرض / طباعة</a>
+                <button type="button" class="btn sm gray copy" data-url="invoice.php?t=03a6c339cd6bda9eee5e59842d13711f">نسخ الرابط</button>
+                <a class="btn sm green" target="_blank" rel="noopener" href="https://wa.me/?text=%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20INV-1001%3A%20https%3A%2F%2Fahmedqassim540-crypto.github.io%2Fwolf-demos%2Finvoiceflow%2Finvoice__t-03a6c339cd6bda9eee5e59842d13711f.ar.html">WhatsApp</a>
+                <a class="btn sm gray" href="invoice_edit__id-1.ar.html">تعديل</a>
+                <form method="post" class="inline"><input type="hidden" name="_t" value="45671212db46963aae13576d5967c53a"><input type="hidden" name="id" value="1">
+                    <button class="btn sm gray" name="action" value="sent">تحديد كمرسلة</button>
+                    <button class="btn sm green" name="action" value="paid">تحديد كمدفوعة</button>
+                    <button class="btn sm red" name="action" value="delete" onclick="return confirm('حذف هذا العنصر؟ لا يمكن التراجع.')">حذف</button>
+                </form>
+            </td>
+        </tr>
+        </tbody></table></div>
+<script>
+var cb = document.querySelectorAll('.copy');
+for (var i = 0; i < cb.length; i++) cb[i].addEventListener('click', function () {
+    var u = this.getAttribute('data-url'), b = this, old = b.textContent;
+    function done() { b.textContent = '\u2713'; setTimeout(function () { b.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(done); }
+    else { var t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+});
+</script>
+</main><footer class="foot">© 2026 Nova Digital Studio</footer><script>(function(){var L='login.ar.html',A='admin.ar.html',M='هذه نسخة للعرض فقط ولا يتم حفظ التغييرات. اشترِ المنتج للحصول على التطبيق كاملًا.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

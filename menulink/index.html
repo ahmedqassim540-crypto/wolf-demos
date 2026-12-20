@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Al Bustan Restaurant - Al Bustan Restaurant</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="index.html">Al Bustan Restaurant</a><nav><a href="index.ar.html">العربية</a></nav></header><main class="wrap"><h1>Al Bustan Restaurant</h1><p class="muted">Fresh Arabic food, made daily</p><input type="search" id="q" placeholder="Search the menu..." style="margin-bottom:14px"><section class="cat"><h2>Starters</h2><div class="grid"><div class="card item" data-s="hummus hummus حمص" style=""><strong>Hummus</strong><br><span class="muted">Chickpea dip with tahini and olive oil</span><br><span class="stat" style="font-size:1.2rem">$4.50</span></div><div class="card item" data-s="fattoush fattoush فتوش" style=""><strong>Fattoush</strong><br><span class="muted">Fresh salad with crispy bread</span><br><span class="stat" style="font-size:1.2rem">$5.00</span></div><div class="card item" data-s="falafel (6 pcs) falafel (6 pcs) فلافل (٦ حبات)" style=""><strong>Falafel (6 pcs)</strong><br><span class="muted">Served with tahini sauce</span><br><span class="stat" style="font-size:1.2rem">$4.00</span></div></div></section><section class="cat"><h2>Main dishes</h2><div class="grid"><div class="card item" data-s="chicken kabsa chicken kabsa كبسة دجاج" style=""><strong>Chicken Kabsa</strong><br><span class="muted">Spiced rice with roasted chicken</span><br><span class="stat" style="font-size:1.2rem">$12.00</span></div><div class="card item" data-s="lamb mandi lamb mandi مندي لحم" style=""><strong>Lamb Mandi</strong><br><span class="muted">Slow-cooked lamb on fragrant rice</span><br><span class="stat" style="font-size:1.2rem">$18.00</span></div></div></section><section class="cat"><h2>Grills</h2><div class="grid"><div class="card item" data-s="mixed grill mixed grill مشاوي مشكلة" style=""><strong>Mixed Grill</strong><br><span class="muted">Kebab, shish tawook and lamb chops</span><br><span class="stat" style="font-size:1.2rem">$16.00</span></div><div class="card item" data-s="shish tawook shish tawook شيش طاووق" style=""><strong>Shish Tawook</strong><br><span class="muted">Marinated chicken skewers</span><br><span class="stat" style="font-size:1.2rem">$11.00</span></div></div></section><section class="cat"><h2>Drinks</h2><div class="grid"><div class="card item" data-s="fresh lemon mint fresh lemon mint ليمون بالنعناع" style=""><strong>Fresh Lemon Mint</strong><br><span class="stat" style="font-size:1.2rem">$3.00</span></div><div class="card item" data-s="arabic coffee arabic coffee قهوة عربية" style=""><strong>Arabic Coffee</strong><br><span class="muted">With dates</span><br><span class="stat" style="font-size:1.2rem">$2.50</span></div></div></section><section class="cat"><h2>Desserts</h2><div class="grid"><div class="card item" data-s="kunafa kunafa كنافة" style=""><strong>Kunafa</strong><br><span class="muted">Warm cheese pastry with syrup</span><br><span class="stat" style="font-size:1.2rem">$6.00</span></div><div class="card item" data-s="umm ali umm ali أم علي" style=""><strong>Umm Ali</strong><br><span class="muted">Traditional bread pudding</span><br><span class="stat" style="font-size:1.2rem">$5.00</span></div></div></section><script>
+(function () {
+    var q = document.getElementById('q');
+    if (q) q.addEventListener('input', function () {
+        var v = q.value.toLowerCase().trim(), secs = document.querySelectorAll('.cat');
+        for (var i = 0; i < secs.length; i++) {
+            var its = secs[i].querySelectorAll('.item'), shown = 0;
+            for (var j = 0; j < its.length; j++) { var ok = v === '' || its[j].getAttribute('data-s').indexOf(v) !== -1; its[j].style.display = ok ? '' : 'none'; if (ok) shown++; }
+            secs[i].style.display = shown ? '' : 'none';
+        }
+    });
+    var cart = document.getElementById('cart'); if (!cart) return;
+    var order = {}, cur = "$", wa = "", tbl = 0;
+    var hello = "Hello, I would like to order:", tl = "Total", tn = "Table", items = "items";
+    function render() {
+        var n = 0, total = 0, lines = [];
+        for (var k in order) { n += order[k].q; total += order[k].q * order[k].p; lines.push(order[k].q + 'x ' + k); }
+        cart.style.display = n ? '' : 'none';
+        document.getElementById('cnt').textContent = n + ' ' + items;
+        document.getElementById('tot').textContent = cur + total.toFixed(2);
+        var msg = hello + '\n' + lines.join('\n') + '\n' + tl + ': ' + cur + total.toFixed(2) + (tbl ? '\n' + tn + ': ' + tbl : '');
+        document.getElementById('send').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
+    }
+    var btns = document.querySelectorAll('.add');
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+        var n = this.getAttribute('data-n'), p = parseFloat(this.getAttribute('data-p'));
+        order[n] = order[n] || {q: 0, p: p}; order[n].q++; render();
+    });
+    document.getElementById('clr').addEventListener('click', function () { order = {}; render(); });
+})();
+</script>
+</main><footer class="foot">© 2026 Al Bustan Restaurant</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Edit invoice - Nova Digital Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="admin.html">Nova Digital Studio</a><nav><a href="admin.html">Dashboard</a><a href="invoices.html">Invoices</a><a href="clients.html">Clients</a><a href="settings.html">Settings</a><a href="login.html">Logout</a><a href="invoice_edit__id-5.ar.html">العربية</a></nav></header><main class="wrap"><h1>Edit invoice</h1><form method="post" class="card">
+    <input type="hidden" name="_t" value="b49fa40f8ba145871f412d497c0662ae">    <label>Client</label>
+    <select name="client_id">
+                    <option value="3">Blue Wave Cafe</option>
+                    <option value="1" selected="">Gulf Trading Co.</option>
+                    <option value="2">Oasis Real Estate</option>
+                    <option value="4">Sahara Logistics</option>
+            </select>
+    <label>Issue date</label><input type="date" name="issue_date" value="2026-11-05" required="">
+    <label>Due date</label><input type="date" name="due_date" value="2026-11-20" required="">
+    <label>Tax %</label><input type="number" step="0.01" min="0" max="100" name="tax_rate" value="5">
+    <h3>Items</h3>
+    <div id="rows">
+                    <div class="grid" style="grid-template-columns:3fr 1fr 1fr;margin-bottom:8px">
+                <input name="desc[]" placeholder="Description" value="SEO audit" maxlength="255">
+                <input name="qty[]" type="number" step="0.01" min="0" placeholder="Qty" value="1">
+                <input name="price[]" type="number" step="0.01" placeholder="Price" value="450">
+            </div>
+            </div>
+    <button type="button" class="btn sm gray" id="addrow">+ Add row</button>
+    <label>Notes</label><textarea name="notes">Payment by bank transfer within the due date.</textarea>
+    <button class="btn">Save</button>
+</form>
+<script>
+document.getElementById('addrow').addEventListener('click', function () {
+    var rows = document.getElementById('rows');
+    var copy = rows.lastElementChild.cloneNode(true);
+    var inputs = copy.querySelectorAll('input');
+    inputs[0].value = ''; inputs[1].value = '1'; inputs[2].value = '0';
+    rows.appendChild(copy);
+});
+</script>
+</main><footer class="foot">© 2026 Nova Digital Studio</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

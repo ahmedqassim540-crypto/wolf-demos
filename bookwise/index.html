@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Book an appointment - Lumière Beauty Studio</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="index.html">Lumière Beauty Studio</a><nav><a href="index__date-20261221__service-1.ar.html">العربية</a></nav></header><main class="wrap"><h1>Book an appointment</h1><form method="get" class="card">
+    <label>Service</label>
+    <select name="service" required="">
+                    <option value="5">
+                Bridal Makeup (120 min - $150.00)
+            </option>
+                    <option value="4">
+                Facial Treatment (60 min - $40.00)
+            </option>
+                    <option value="2">
+                Hair Coloring (90 min - $60.00)
+            </option>
+                    <option value="1" selected="">
+                Haircut &amp; Styling (45 min - $25.00)
+            </option>
+                    <option value="3">
+                Manicure (30 min - $15.00)
+            </option>
+            </select>
+    <label>Date</label>
+    <input type="date" name="date" min="2026-12-20" value="2026-12-21" required="">
+    <button class="btn">Check available times</button>
+</form>
+            <form method="post" action="book.html" class="card">
+            <input type="hidden" name="_t" value="07b5ba8982a9dfa68c741aa08ccfb384">            <input type="hidden" name="service" value="1">
+            <input type="hidden" name="date" value="2026-12-21">
+            <strong>Pick a time</strong>
+            <div class="slots">
+                                    <label><input type="radio" name="time" value="10:30" checked="">10:30</label>
+                                    <label><input type="radio" name="time" value="11:00">11:00</label>
+                                    <label><input type="radio" name="time" value="11:30">11:30</label>
+                                    <label><input type="radio" name="time" value="12:00">12:00</label>
+                                    <label><input type="radio" name="time" value="12:30">12:30</label>
+                                    <label><input type="radio" name="time" value="13:00">13:00</label>
+                                    <label><input type="radio" name="time" value="13:30">13:30</label>
+                                    <label><input type="radio" name="time" value="14:00">14:00</label>
+                                    <label><input type="radio" name="time" value="14:30">14:30</label>
+                                    <label><input type="radio" name="time" value="15:00">15:00</label>
+                                    <label><input type="radio" name="time" value="15:30">15:30</label>
+                                    <label><input type="radio" name="time" value="16:00">16:00</label>
+                                    <label><input type="radio" name="time" value="16:30">16:30</label>
+                                    <label><input type="radio" name="time" value="17:00">17:00</label>
+                                    <label><input type="radio" name="time" value="17:30">17:30</label>
+                                    <label><input type="radio" name="time" value="18:00">18:00</label>
+                            </div>
+            <label>Name</label><input name="name" maxlength="120" required="">
+            <label>Phone</label><input name="phone" maxlength="30" required="">
+            <label>Email</label><input type="email" name="email" maxlength="150">
+            <div class="hp"><input name="website" tabindex="-1" autocomplete="off"></div>
+            <button class="btn">Confirm booking</button>
+        </form>
+    </main><footer class="foot">© 2026 Lumière Beauty Studio</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='index__date-20261221__service-1.html';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>

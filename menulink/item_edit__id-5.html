@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234f46e5%27/%3E%3C/svg%3E"><title>Edit item - Al Bustan Restaurant</title><link rel="stylesheet" href="assets/style.css"></head><body><div id="demo-bar" style="position:sticky;top:0;z-index:9999;background:#0f766e;color:#fff;font:14px/1.5 system-ui,sans-serif;text-align:center;padding:7px 10px">Live demo (read-only) &middot; Admin panel: <a href="login.html" style="color:#fff;text-decoration:underline">sign in with any username and password</a> &middot; The download contains the full PHP + MySQL app</div><header class="top"><a class="brand" href="admin.html">Al Bustan Restaurant</a><nav><a href="admin.html">Menu items</a><a href="categories.html">Categories</a><a href="qr.html">QR code</a><a href="settings.html">Settings</a><a href="login.html">Logout</a><a href="item_edit__id-5.ar.html">العربية</a></nav></header><main class="wrap"><h1>Edit item</h1><form method="post" enctype="multipart/form-data" class="card">
+    <input type="hidden" name="_t" value="b8aec443fc0a14972816cef26fcea3ec">    <label>Category</label>
+    <select name="category_id">
+        <option value="1">Starters</option><option value="2" selected="">Main dishes</option><option value="3">Grills</option><option value="4">Drinks</option><option value="5">Desserts</option>    </select>
+    <label>Name</label><input name="name" maxlength="150" value="Lamb Mandi" required="">
+    <label>Name (Arabic)</label><input name="name_ar" maxlength="150" dir="rtl" value="مندي لحم">
+    <label>Description</label><input name="description" maxlength="500" value="Slow-cooked lamb on fragrant rice">
+    <label>Description (Arabic)</label><input name="description_ar" maxlength="500" dir="rtl" value="لحم مطهو ببطء على أرز بالبهارات">
+    <label>Price</label><input type="number" step="0.01" min="0" name="price" value="18" required="">
+    <label>Sort order</label><input type="number" name="sort_order" value="4">
+    <label>Image (JPG/PNG/WebP, max 2MB)</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+    <label style="font-weight:400"><input type="checkbox" name="available" value="1" style="width:auto" checked=""> Available</label>
+    <button class="btn">Save</button>
+</form>
+</main><footer class="foot">© 2026 Al Bustan Restaurant</footer><script>(function(){var L='login.html',A='admin.html',M='This is a read-only demo, so changes are not saved. Buy the product to get the full working app.',G='';document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.querySelector('input[type=password]')){location.href=A;return;}if(G&&(f.getAttribute('method')||'get').toLowerCase()==='get'){location.href=G;return;}alert(M);},true);})();</script></body></html>
