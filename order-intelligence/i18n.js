@@ -45,6 +45,7 @@
     d_agreed_currency: 'Agreed currency', d_agreed_price: 'Agreed price', d_amendment_of: 'Amends order', d_calculated: 'Calculated', d_catalog_unit: 'Catalog unit', d_contract_currency: 'Contract currency', d_discount_pct: 'Discount %', d_duplicate_of: 'Duplicate of order', d_field: 'Field', d_floor_pct: 'Minimum margin %', d_margin_pct: 'Margin %', d_net_unit_price: 'Net unit price', d_po_currency: 'PO currency', d_po_price: 'PO price', d_po_rate: 'PO tax %', d_po_unit: 'PO unit', d_printed: 'Printed on document', d_profile_rate: 'Customer tax %', d_suggestions: 'Suggestions',
     demo_inbox_note: 'Demo: CSV files are read in your browser. PDF, image and email reading needs the installed app (local OCR); the demo samples were read beforehand by the installed app.', demo_engine: 'Demo · the sample PDFs and scans were read beforehand by the installed app', st_not_on_doc: 'Not on document', back_orders: '← Orders', col_check: 'Check', exp_csv: 'Export CSV', exp_xlsx: 'Export Excel', exp_json: 'Export JSON', 'exp_woo-dryrun': 'WooCommerce test file', m_text_pdf: 'Text PDF', m_scan_pdf: 'Scanned PDF (local OCR)', m_image: 'Image (local OCR)', m_excel: 'Excel', m_csv: 'CSV', m_email: 'Email', m_manual: 'Manual entry',
     foot_product: 'Product page & price', foot_samples: 'Download the synthetic sample files', foot_synthetic: 'Synthetic data, no real customers.',
+    'a_alias.create': 'Customer code saved', 'a_auth.fail': 'Failed sign-in', 'a_auth.login': 'Signed in', 'a_backup.create': 'Backup created', 'a_backup.restore': 'Backup restored', 'a_customer.save': 'Customer saved', 'a_document.duplicate': 'Duplicate file skipped', 'a_document.failed': 'File could not be read', 'a_document.import': 'File imported', 'a_document.rejected': 'File refused', 'a_finding.override': 'Finding overridden', 'a_order.approve': 'Order approved', 'a_order.edit': 'Order edited', 'a_order.export': 'Order exported', 'a_order.extracted': 'Order read from file', 'a_order.reject': 'Order rejected', 'a_order.reprocess': 'File re-read', 'a_price.save': 'Agreed price saved', 'a_product.save': 'Product saved', 'a_sample_data.load': 'Sample data loaded', 'a_settings.save': 'Settings saved', 'a_user.create': 'User added',
   };
   const ar = {
     m_exact: 'رمز مطابق', m_alias: 'رمز العميل المحفوظ', m_fuzzy: 'مقترح', m_none: '', m_confirmed_by: 'مؤكَّد',
@@ -76,7 +77,7 @@
     tax_rate: 'الضريبة %', date_format: 'صيغة التاريخ', aliases: 'أسماء أخرى (مفصولة بفواصل)', cost_currency: 'عملة التكلفة', price: 'السعر',
     thresholds: 'حدود درع الإيرادات', price_tolerance_pct: 'سماحية السعر %', margin_floor_pct: 'أدنى هامش %',
     qty_max: 'أقصى كمية للبند', four_eyes: 'مبدأ الأربع عيون: من عدّل الطلب لا يعتمده',
-    lan: 'الوصول عبر الشبكة المحلية', lan_text: 'مغلق افتراضياً. عند تفعيله هنا شغّل البرنامج مع ‎--lan. الدخول مطلوب دائماً.',
+    lan: 'الوصول عبر الشبكة المحلية', lan_text: 'مغلق افتراضياً. عند تفعيله هنا شغّل البرنامج مع الخيار ⁦--lan⁩. الدخول مطلوب دائماً.',
     backup: 'النسخ الاحتياطي والاستعادة', make_backup: 'تنزيل نسخة احتياطية', restore: 'استعادة من نسخة', users: 'المستخدمون', role: 'الدور',
     add_user: 'إضافة مستخدم', chain_ok: 'سلسلة التدقيق سليمة', chain_bad: 'السلسلة مكسورة عند السجل',
     when: 'الوقت', who: 'المستخدم', action: 'الإجراء', detail: 'التفاصيل', language: 'English', ocr_none: 'لا يوجد محرك OCR محلي: الصفحات الممسوحة تحتاج إدخالاً يدوياً',
@@ -91,6 +92,7 @@
     d_agreed_currency: 'العملة المتفق عليها', d_agreed_price: 'السعر المتفق عليه', d_amendment_of: 'تعديل للطلب', d_calculated: 'المحسوب', d_catalog_unit: 'وحدة الكتالوج', d_contract_currency: 'عملة العقد', d_discount_pct: 'الخصم %', d_duplicate_of: 'مكرر للطلب', d_field: 'الحقل', d_floor_pct: 'أدنى هامش %', d_margin_pct: 'الهامش %', d_net_unit_price: 'صافي سعر الوحدة', d_po_currency: 'عملة أمر الشراء', d_po_price: 'سعر أمر الشراء', d_po_rate: 'ضريبة أمر الشراء %', d_po_unit: 'وحدة أمر الشراء', d_printed: 'المطبوع في المستند', d_profile_rate: 'ضريبة العميل %', d_suggestions: 'اقتراحات',
     demo_inbox_note: 'ديمو: ملفات CSV تُقرأ داخل متصفحك. قراءة PDF والصور والإيميلات تحتاج البرنامج المثبّت (OCR محلي)، وعينات الديمو قرأها البرنامج المثبّت مسبقاً.', demo_engine: 'ديمو · ملفات PDF والصور التجريبية قرأها البرنامج المثبّت مسبقاً', st_not_on_doc: 'غير مذكور في المستند', back_orders: 'الطلبات →', col_check: 'تنبيه', exp_csv: 'تصدير CSV', exp_xlsx: 'تصدير Excel', exp_json: 'تصدير JSON', 'exp_woo-dryrun': 'ملف تجربة WooCommerce', m_text_pdf: 'PDF نصي', m_scan_pdf: 'PDF ممسوح (OCR محلي)', m_image: 'صورة (OCR محلي)', m_excel: 'Excel', m_csv: 'CSV', m_email: 'إيميل', m_manual: 'إدخال يدوي',
     foot_product: 'صفحة المنتج والسعر', foot_samples: 'تحميل الملفات التجريبية', foot_synthetic: 'بيانات تجريبية، بدون عملاء حقيقيين.',
+    'a_alias.create': 'حُفظ رمز العميل', 'a_auth.fail': 'محاولة دخول فاشلة', 'a_auth.login': 'تسجيل دخول', 'a_backup.create': 'نسخة احتياطية', 'a_backup.restore': 'استعادة نسخة احتياطية', 'a_customer.save': 'حُفظ العميل', 'a_document.duplicate': 'ملف مكرر تم تخطيه', 'a_document.failed': 'تعذّرت قراءة ملف', 'a_document.import': 'استيراد ملف', 'a_document.rejected': 'ملف مرفوض', 'a_finding.override': 'تجاوز ملاحظة', 'a_order.approve': 'اعتماد طلب', 'a_order.edit': 'تعديل طلب', 'a_order.export': 'تصدير طلب', 'a_order.extracted': 'قراءة الطلب من الملف', 'a_order.reject': 'رفض طلب', 'a_order.reprocess': 'إعادة قراءة ملف', 'a_price.save': 'حُفظ سعر متفق عليه', 'a_product.save': 'حُفظ منتج', 'a_sample_data.load': 'تحميل بيانات تجريبية', 'a_settings.save': 'حُفظت الإعدادات', 'a_user.create': 'إضافة مستخدم',
   };
   const findings = {
     en: {
@@ -157,11 +159,48 @@
     unparsed_amount: 'سعر الوحدة وإجمالي البند غير مقروءين',
     unreadable_pages: 'بعض الصفحات لم تُقرأ؛ أدخل بنودها يدوياً',
   };
+  // Arabic for messages that come from the service or the demo engine (English source text)
+  const errAr = [
+    [/^Order changed; reload$/, () => 'تغيّر الطلب، أعد تحميل الصفحة'],
+    [/^Order not found$/, () => 'الطلب غير موجود'],
+    [/^Order is (\w+) and can no longer be edited$/, () => 'الطلب لم يعد قابلاً للتعديل'],
+    [/^Order is (\w+)$/, () => 'حالة الطلب لا تسمح بهذا الإجراء'],
+    [/^unknown customer$/, () => 'عميل غير معروف'],
+    [/^unknown SKU$/, () => 'رمز منتج غير معروف'],
+    [/^line (\S+ )?not found$/, () => 'البند غير موجود'],
+    [/^field \S+ not editable$/, () => 'هذا الحقل غير قابل للتعديل'],
+    [/^cannot confirm /, () => 'لا يمكن تأكيد هذه القيمة'],
+    [/ has no value to confirm; enter it$/, () => 'لا توجد قيمة لتأكيدها، أدخلها أولاً'],
+    [/^No such finding/, () => 'الملاحظة غير موجودة'],
+    [/^This finding needs a data fix and cannot be overridden$/, () => 'هذه الملاحظة تحتاج تصحيح البيانات ولا يمكن تجاوزها'],
+    [/^Give a reason of at least 8 characters$/, () => 'اكتب سبباً من 8 أحرف على الأقل'],
+    [/^Give a reason$/, () => 'اكتب السبب'],
+    [/^(\d+) unresolved critical finding/, m => `توجد ${m[1]} ملاحظة حرجة لم تُحل`],
+    [/^Re-reading files needs the installed app$/, () => 'إعادة قراءة الملفات تحتاج البرنامج المثبّت'],
+    [/^Customer code: letters, digits, - or _ only$/, () => 'رمز العميل: حروف إنجليزية وأرقام و - أو _ فقط'],
+    [/^SKU required$/, () => 'رمز المنتج مطلوب'],
+    [/^Price required$/, () => 'السعر مطلوب'],
+    [/^Users are managed in the installed app$/, () => 'إدارة المستخدمين في البرنامج المثبّت'],
+    [/^Backup is part of the installed app$/, () => 'النسخ الاحتياطي في البرنامج المثبّت'],
+    [/^Restore is part of the installed app$/, () => 'الاستعادة في البرنامج المثبّت'],
+    [/^(\w+): not a number$/, () => 'القيمة يجب أن تكون رقماً'],
+    [/^(\w+): use YYYY-MM-DD$/, () => 'اكتب التاريخ بالشكل YYYY-MM-DD'],
+    [/^currency: unknown code$/, () => 'رمز عملة غير معروف'],
+    [/^CSV needs at least po_number and quantity columns/, () => 'ملف CSV يحتاج عمود po_number وعمود quantity على الأقل (شوف ملف CSV التجريبي)'],
+    [/^The public demo reads CSV in your browser only/, () => 'الديمو العام يقرأ ملفات CSV فقط داخل متصفحك. ملفات PDF والصور وExcel والإيميلات يقرأها البرنامج المثبّت.'],
+    [/^Demo limit is 2 MB$/, () => 'حد الديمو 2 ميجابايت'],
+    [/^CSV has no data rows$/, () => 'ملف CSV بدون صفوف بيانات'],
+    [/^Sign in required$/, () => 'سجّل الدخول أولاً'],
+    [/^Your role does not allow this$/, () => 'صلاحيتك لا تسمح بهذا'],
+    [/^Request too large$/, () => 'الملف أو الطلب كبير جداً'],
+    [/^Not found$/, () => 'غير موجود'],
+  ];
   let lang = (typeof localStorage !== 'undefined' && localStorage.getItem('woi_lang')) || 'en';
   const I18N = {
     get lang() { return lang; },
     set(l) { lang = l === 'ar' ? 'ar' : 'en'; try { localStorage.setItem('woi_lang', lang); } catch (e) { /* private mode */ } },
     t(k, ...a) { const v = (lang === 'ar' ? ar : en)[k] ?? en[k] ?? k; return typeof v === 'function' ? v(...a) : v; },
+    err(msg) { msg = String(msg ?? ''); if (lang !== 'ar') return msg; for (const [re, fn] of errAr) { const m = re.exec(msg); if (m) return fn(m); } return msg; },
     f(code) { return findings[lang][code] || findings.en[code] || code; },
     fdesc(code, message) { return lang === 'ar' ? (fdescAr[code] || '') : message; },
     keys() { return Object.keys(en); },

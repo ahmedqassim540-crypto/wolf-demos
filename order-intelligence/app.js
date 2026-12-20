@@ -13,8 +13,8 @@
       if (k === 'class') el.className = v;
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), ev => {
         let r;
-        try { r = v(ev); } catch (e) { if (!e || !e.shown) toast(T('error') + ': ' + (e && e.message), true); return; }
-        if (r && typeof r.catch === 'function') r.catch(e => { if (!e || !e.shown) toast(T('error') + ': ' + (e && e.message), true); });
+        try { r = v(ev); } catch (e) { if (!e || !e.shown) toast(T('error') + ': ' + I18N.err(e && e.message), true); return; }
+        if (r && typeof r.catch === 'function') r.catch(e => { if (!e || !e.shown) toast(T('error') + ': ' + I18N.err(e && e.message), true); });
       });
       else if (k === 'text') el.textContent = v;
       else el.setAttribute(k, v === true ? '' : v);
@@ -39,7 +39,7 @@
   }
   async function run(fn, okMsg) {
     try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
-    catch (e) { toast(T('error') + ': ' + e.message, true); if (e.status === 401) showLogin(); try { e.shown = true; } catch (x) { /* frozen */ } throw e; }
+    catch (e) { toast(T('error') + ': ' + I18N.err(e.message), true); if (e.status === 401) showLogin(); try { e.shown = true; } catch (x) { /* frozen */ } throw e; }
   }
   function download(blob, name) {
     const a = h('a', { href: URL.createObjectURL(blob), download: name || 'export' });
@@ -123,7 +123,7 @@
     } catch (e) {
       if (e.status === 401) return showLogin();
       if (state.view === 'order' && e.status === 404) { state.view = 'orders'; state.orderId = null; try { history.replaceState({ view: 'orders' }, '', '#orders'); } catch (x) { /* ignore */ } return render(); }
-      content = h('div', { class: 'card bad' }, T('error') + ': ' + e.message);
+      content = h('div', { class: 'card bad' }, T('error') + ': ' + I18N.err(e.message));
     }
     shell(content);
   }
@@ -210,8 +210,8 @@
         try {
           const r = await API.upload(f);
           const kids = r.children ? ` → ${r.children.map(c => c.filename + ': ' + T(c.status)).join(', ')}` : '';
-          log.lastChild.textContent = `${f.name}: ${T(r.status)}${r.reason ? ' — ' + r.reason : ''}${r.duplicate_of ? ' (#' + r.duplicate_of + ')' : ''}${kids}`;
-        } catch (e) { log.lastChild.textContent = `${f.name}: ${T('error')} — ${e.message}`; }
+          log.lastChild.textContent = `${f.name}: ${T(r.status)}${r.reason ? ' — ' + I18N.err(r.reason) : ''}${r.duplicate_of ? ' (#' + r.duplicate_of + ')' : ''}${kids}`;
+        } catch (e) { log.lastChild.textContent = `${f.name}: ${T('error')} — ${I18N.err(e.message)}`; }
       }
       setTimeout(render, 600);
     }
@@ -223,7 +223,7 @@
         h('thead', {}, h('tr', {}, ['#', T('file'), T('type'), T('method'), T('status'), T('order'), ''].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, docs.map(d => h('tr', { class: d.parent_id ? 'child' : '' },
           h('td', {}, String(d.id)), h('td', { class: 'ellip', title: d.filename }, (d.parent_id ? '↳ ' : '') + d.filename),
-          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', { class: 'wrap' }, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
+          h('td', {}, (d.kind || '').toUpperCase()), h('td', {}, methodLabel(d.method)), h('td', { class: d.error ? 'wrap' : '' }, T(d.status), d.error ? h('div', { class: 'small bad' }, d.error) : null),
           h('td', {}, d.order_id ? '#' + d.order_id : ''), h('td', {}, d.order_id ? h('button', { class: 'small', onclick: () => go('order', d.order_id) }, T('open')) : null))))))));
   }
 
@@ -396,7 +396,8 @@
     const m = await API.master();
     const isAdmin = state.user.role === 'admin';
     function form(fields, save) {
-      const ins = fields.map(f => h('input', { placeholder: T(f), 'aria-label': T(f), name: f }));
+      const LBL = { sku: 'code', customer_code: 'customer' };
+      const ins = fields.map(f => h('input', { placeholder: T(LBL[f] || f), 'aria-label': T(LBL[f] || f), name: f, dir: 'auto' }));
       return isAdmin ? h('form', { class: 'row wrap', onsubmit: async e => {
         e.preventDefault(); const b = {}; ins.forEach(i => (b[i.name] = i.value));
         if (b.aliases !== undefined) b.aliases = b.aliases.split(',').map(s => s.trim()).filter(Boolean);
@@ -453,19 +454,32 @@
       q.length ? h('div', { class: 'card' }, h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, [T('order'), T('po_number'), T('field'), T('value'), T('status'), T('confidence'), ''].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, q.map(x => h('tr', {}, h('td', {}, '#' + x.order_id), h('td', {}, x.po_number || '—'),
-          h('td', {}, `${x.where} · ${T(x.field)}`), h('td', { dir: 'auto' }, x.value ?? '—'), h('td', {}, badge(x.status)),
+          h('td', {}, ['header', 'totals'].includes(x.where) ? T(x.field) : `${x.where} · ${T(x.field)}`), h('td', { dir: 'auto' }, x.value ?? '—'), h('td', {}, badge(x.status)),
           h('td', {}, x.conf !== null && x.conf !== undefined ? Math.round(x.conf * 100) + '%' : '—'),
           h('td', {}, h('button', { class: 'small', onclick: () => go('order', x.order_id) }, T('open'))))))))) : h('p', {}, T('empty_queue')));
   }
 
+  function auditAction(a) { const t = I18N.t('a_' + a); return t === 'a_' + a ? a : t; }
+  function auditDetail(js) {
+    let d; try { d = JSON.parse(js || '{}'); } catch (e) { return js || ''; }
+    if (!d || typeof d !== 'object') return '';
+    const parts = [];
+    if (d.filename) parts.push(d.filename);
+    if (d.fmt) parts.push(String(d.fmt).toUpperCase());
+    if (d.reason) parts.push(d.reason);
+    if (d.code) parts.push(I18N.f(d.code));
+    if (d.note) parts.push(d.note);
+    if (d.document_id && !parts.length) parts.push(T('file') + ' #' + d.document_id);
+    return parts.length ? parts.join(' · ') : '';
+  }
   async function viewAudit() {
     const a = await API.audit();
     return h('section', {}, h('h1', {}, T('audit')),
       h('p', { class: a.chain_ok ? 'ok' : 'bad' }, a.chain_ok ? '✓ ' + T('chain_ok') : `✗ ${T('chain_bad')} ${a.first_bad}`),
       h('div', { class: 'card' }, h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, [T('when'), T('who'), T('action'), T('detail')].map(x => h('th', { scope: 'col' }, x)))),
-        h('tbody', {}, a.entries.map(e => h('tr', {}, h('td', { class: 'nowrap' }, dt(e.at)), h('td', {}, e.user || ''), h('td', {}, `${e.action} ${e.entity || ''} ${e.entity_id || ''}`),
-          h('td', { class: 'small mono ellip', dir: 'ltr', title: e.detail_json }, e.detail_json))))))));
+        h('tbody', {}, a.entries.map(e => h('tr', {}, h('td', { class: 'nowrap' }, dt(e.at)), h('td', {}, e.user || ''), h('td', {}, auditAction(e.action), e.entity_id ? h('span', { class: 'muted' }, ' ', h('bdi', {}, '#' + e.entity_id)) : null),
+          h('td', { class: 'small ellip', dir: 'auto', title: e.detail_json }, auditDetail(e.detail_json)))))))));
   }
 
   // ------------------------------------------------------------- boot
