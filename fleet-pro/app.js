@@ -1,5 +1,5 @@
 /*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:06:55.918Z"};
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:14:11.801Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1505,7 +1505,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     odometer: 'Odometer', initial_odometer: 'Odometer at start', in_service_date: 'In-service date', purchase_price: 'Purchase price', residual_value: 'Residual value',
     useful_life: 'Useful life (months)', powertrain: 'Powertrain', tags: 'Tags (comma separated)', disposed_date: 'Disposed date', unit_name: 'Unit name',
     add_vehicle: 'Add vehicle', edit_vehicle: 'Edit vehicle', vehicle_detail: 'Vehicle details', bulk_status: 'Set status', bulk_assign: 'Assign', bulk_department: 'Set department', bulk_tag: 'Add tag', bulk_delete: 'Delete selected', bulk_schedule: 'Add schedule to selected',
-    confirm_delete_n: 'Delete {n} record(s)? This cannot be undone (an audit entry is kept).', odometer_reading: 'Add odometer reading', current_odometer: 'Current odometer',
+    confirm_delete_n: 'Delete {n} records? This cannot be undone (an audit entry is kept).', confirm_delete_n_one: 'Delete 1 record? This cannot be undone (an audit entry is kept).', odometer_reading: 'Add odometer reading', current_odometer: 'Current odometer',
     vt_car: 'Car', vt_van: 'Van', vt_truck: 'Truck', vt_bus: 'Bus', vt_pickup: 'Pickup', vt_equipment: 'Equipment', vt_motorcycle: 'Motorcycle', vt_other: 'Other',
     vs_active: 'Active', vs_in_shop: 'In shop', vs_out_of_service: 'Out of service', vs_reserve: 'Reserve', vs_disposed: 'Disposed',
     pt_diesel: 'Diesel', pt_petrol: 'Petrol', pt_hybrid: 'Hybrid', pt_electric: 'Electric', pt_lpg: 'LPG/CNG',
@@ -1524,9 +1524,9 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     wo_cost: 'Work order cost', return_part: 'Return to stock', completion_odometer: 'Odometer at completion', add_wo: 'New work order',
     // inspections & defects
     inspection_template: 'Checklist', inspector: 'Inspector', new_inspection: 'New inspection', result: 'Result', pass: 'Pass', fail: 'Fail', na: 'N/A',
-    insp_passed: 'Passed', insp_failed: '{n} item(s) failed', insp_unanswered: 'Answer every item before saving.', templates: 'Checklists', add_template: 'Add checklist', items_one_per_line: 'Items (one per line)',
+    insp_passed: 'Passed', insp_failed: '{n} items failed', insp_failed_one: '1 item failed', insp_unanswered: 'Answer every item before saving.', templates: 'Checklists', add_template: 'Add checklist', items_one_per_line: 'Items (one per line)',
     severity: 'Severity', sev_minor: 'Minor', sev_major: 'Major', sev_critical: 'Critical', reported: 'Reported', df_open: 'Open', df_in_repair: 'In repair', df_fixed: 'Fixed', df_deferred: 'Deferred',
-    add_defect: 'Report defect', defects_created: '{n} defect(s) created from failed items.',
+    add_defect: 'Report defect', defects_created: '{n} defects created from failed items.', defects_created_one: '1 defect created from a failed item.',
     // fuel
     quantity: 'Quantity', total_cost: 'Total cost', unit_price: 'Unit price', full_tank: 'Full tank', station: 'Station / vendor', add_fuel: 'Log fuel', economy: 'Fuel economy',
     per100: '{v} per 100 {u}', economy_note: 'Calculated between consecutive full-tank fills only.', help_fuel_note: 'Fuel consumption is calculated only between two consecutive full-tank fills.',
@@ -1550,7 +1550,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     fuel_cost: 'Fuel', maint_cost: 'Maintenance', other_cost: 'Other direct', direct_cost: 'Direct costs', contribution: 'Contribution (revenue − direct costs)', depreciation: 'Depreciation', overhead: 'Allocated overhead',
     downtime_cost: 'Downtime cost', result_alloc: 'Result after declared allocations', distance: 'Distance', cost_per: 'Direct cost per {u}', full_cost_per: 'Full cost per {u}', margin: 'Contribution margin',
     downtime_days: 'Downtime days', data_warnings: 'Data warnings', flags: 'Flags', trace: 'Show source records', trace_title: 'Where these numbers come from', excluded: 'Excluded (not counted)',
-    fleet_total: 'Fleet total', incomplete_n: '{n} vehicle(s) have incomplete data — check warnings before deciding.', not_net_profit: 'Not net profit: allocations are your declared assumptions.',
+    fleet_total: 'Fleet total', incomplete_n: '{n} vehicles have incomplete data — check warnings before deciding.', incomplete_n_one: '1 vehicle has incomplete data — check warnings before deciding.', not_net_profit: 'Not net profit: allocations are your declared assumptions.',
     sc_pick_hint: 'Choose a vehicle above to compare keeping, repairing or replacing it.', sc_suggest: 'Vehicles the financial analysis flags for review:',
     fl_high_cost: 'High cost per distance', fl_negative_contribution: 'Negative contribution', fl_negative_after_allocations: 'Negative after allocations', fl_incomplete_data: 'Incomplete data',
     w_no_opening_odometer: 'No odometer reading at period start (distance may be understated)', w_zero_distance: 'No distance recorded', w_missing_depreciation_inputs: 'Depreciation inputs missing (price, life or in-service date)',
@@ -1564,11 +1564,11 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     horizon: 'Horizon (months)', monthly_distance: 'Expected distance per month', monthly_revenue: 'Expected revenue per month', daily_rev_risk: 'Revenue lost per downtime day',
     opt_keep: 'Keep as is', opt_repair: 'Major repair', opt_replace: 'Replace', monthly_running: 'Running cost per month', annual_increase: 'Yearly cost increase %', one_off: 'One-off cost (repair / new vehicle price)',
     downtime_days_opt: 'Downtime days', cash_in_now: 'Cash in now (sale / trade-in)', residual_horizon: 'Value at end of horizon', net_cost: 'Net cost over horizon', position: 'Revenue − net cost',
-    delta_lowest: 'Difference vs lowest net cost', sc_basis: 'Defaults based on {m} month(s) of history.', sc_disclaimer: 'Lowest net cost under these assumptions is shown for comparison only. Check the inputs, quotes and data warnings; the decision is yours.',
+    delta_lowest: 'Difference vs lowest net cost', sc_basis: 'Defaults based on {m} months of history.', sc_basis_one: 'Defaults based on 1 month of history.', sc_disclaimer: 'Lowest net cost under these assumptions is shown for comparison only. Check the inputs, quotes and data warnings; the decision is yours.',
     lowest: 'Lowest under these assumptions', compare_options: 'Compare options', option: 'Option', running_total: 'Running costs over horizon', scw_repair_cost_missing: 'Enter the repair quote (one-off cost) for “Major repair” and the running cost you expect after it.', scw_replace_price_missing: 'Enter the price of the replacement vehicle (one-off cost) and its expected running cost.', scw_distance_missing: 'Enter the expected distance per month to compare cost per distance.',
     // reports
     rep_title: 'Reports', dataset: 'Report', columns: 'Columns', sort_by: 'Sort by', ascending: 'Ascending', descending: 'Descending', run: 'Run report', save_preset: 'Save as preset', presets: 'Saved presets',
-    export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} rows', preset_name: 'Preset name', print_note: 'PDF: use Print and choose “Save as PDF”.',
+    export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} rows', rows_n_one: '1 row', preset_name: 'Preset name', print_note: 'PDF: use Print and choose “Save as PDF”.',
     ds_vehicles: 'Vehicle register', ds_maintenance_due: 'Maintenance due', ds_work_orders: 'Work orders', ds_service_history: 'Service history', ds_fuel: 'Fuel log', ds_fuel_economy: 'Fuel economy',
     ds_vehicle_financials: 'Vehicle financials', ds_costs_ledger: 'Costs & revenue ledger', ds_parts_stock: 'Parts stock', ds_stock_movements: 'Stock movements', ds_renewals: 'Renewals', ds_defects: 'Defects', ds_downtime: 'Downtime',
     col_number: 'WO #', col_task: 'Task', col_dueStatus: 'Due status', col_woStatus: 'Status', col_defectStatus: 'Status', col_renewalStatus: 'Status', col_renewalType: 'Type', col_moveType: 'Movement', col_onHandAfter: 'On hand after',
@@ -1576,7 +1576,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     // import
     imp_title: 'Guided import', imp_intro: 'Import CSV or Excel (.xlsx). You will map columns, preview every row and fix errors before anything is saved.',
     imp_kind: 'What are you importing?', imp_file: 'Choose file', imp_map: 'Map columns', imp_preview: 'Preview & validate', imp_valid_n: '{n} valid', imp_invalid_n: '{n} with errors',
-    imp_do: 'Import {n} valid row(s)', imp_all_or_nothing: 'Import only if every row is valid', imp_done: 'Imported {n} row(s).', imp_template: 'Download a template', imp_ignore: '— not imported —',
+    imp_do: 'Import {n} valid rows', imp_do_one: 'Import 1 valid row', imp_all_or_nothing: 'Import only if every row is valid', imp_done: 'Imported {n} rows.', imp_done_one: 'Imported 1 row.', imp_template: 'Download a template', imp_ignore: '— not imported —',
     imp_limits: 'Limits: up to 5 MB and 20,000 rows per file. Formulas are not evaluated.', row: 'Row', errors: 'Errors',
     e_required: 'required', e_number: 'must be a number', e_integer: 'must be a whole number', e_money: 'must be an amount', e_date: 'must be a date', e_enum: 'must be one of: {v}', e_duplicate: 'already exists',
     e_duplicate_in_file: 'repeated in this file', e_unknown_vehicle: 'no vehicle with this plate', e_vin_format: 'VIN must be 11–17 letters/digits (no I, O, Q)', e_too_long: 'too long', e_non_negative: 'cannot be negative',
@@ -1585,7 +1585,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     e_unsupported_compression: 'Unsupported .xlsx compression.', e_inflate_unavailable: 'This browser cannot read .xlsx files; save as CSV instead.', e_too_many_entries: 'The .xlsx file has too many parts.', e_odo_lower: 'lower than an earlier reading ({v})', e_odo_higher: 'higher than a later reading ({v})', e_date_order: 'end must be after start',
     // data
     data_title: 'Backup & data', backup_now: 'Download backup', backup_note: 'A backup is one .json file with a SHA-256 checksum. Keep copies outside this computer.',
-    restore: 'Restore from backup', restore_warn: 'Restoring replaces ALL current data with the backup. Download a backup of the current data first.', restore_ok: 'Backup restored ({n} vehicles).',
+    restore: 'Restore from backup', restore_warn: 'Restoring replaces ALL current data with the backup. Download a backup of the current data first.', restore_ok: 'Backup restored ({n} vehicles).', restore_ok_one: 'Backup restored (1 vehicle).',
     e_backup_checksum_mismatch: 'The backup checksum does not match: the file was changed or damaged. Nothing was restored.', e_backup_not_json: 'This is not a backup file.', e_backup_wrong_format: 'This is not a WOLF Fleet Pro backup.',
     e_backup_unsupported_version: 'This backup was made by a newer version.', e_backup_no_data: 'The backup has no data.', e_backup_too_large: 'The backup file is too large.',
     last_backup: 'Last backup: {d}', never: 'never', storage_used: 'Stored data: {s}', wipe: 'Erase all data on this computer', wipe_confirm: 'Type ERASE to confirm', load_sample: 'Load synthetic sample data (replaces current data)',
@@ -1639,7 +1639,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     odometer: 'العداد', initial_odometer: 'العداد عند البداية', in_service_date: 'تاريخ بدء التشغيل', purchase_price: 'سعر الشراء', residual_value: 'القيمة المتبقية',
     useful_life: 'العمر الافتراضي (بالأشهر)', powertrain: 'نوع المحرك', tags: 'وسوم (افصل بفاصلة)', disposed_date: 'تاريخ الاستبعاد', unit_name: 'اسم الوحدة',
     add_vehicle: 'إضافة مركبة', edit_vehicle: 'تعديل المركبة', vehicle_detail: 'تفاصيل المركبة', bulk_status: 'تغيير الحالة', bulk_assign: 'إسناد', bulk_department: 'تحديد القسم', bulk_tag: 'إضافة وسم', bulk_delete: 'حذف المحدد', bulk_schedule: 'إضافة جدول صيانة للمحدد',
-    confirm_delete_n: 'حذف {n} سجل؟ لا يمكن التراجع (يبقى قيد في سجل التدقيق).', odometer_reading: 'إضافة قراءة عداد', current_odometer: 'العداد الحالي',
+    confirm_delete_n: 'حذف {n} سجل؟ لا يمكن التراجع (يبقى قيد في سجل التدقيق).', confirm_delete_n_one: 'حذف سجل واحد؟ لا يمكن التراجع (يبقى قيد في سجل التدقيق).', odometer_reading: 'إضافة قراءة عداد', current_odometer: 'العداد الحالي',
     vt_car: 'سيارة', vt_van: 'فان', vt_truck: 'شاحنة', vt_bus: 'حافلة', vt_pickup: 'بيك أب', vt_equipment: 'معدّة', vt_motorcycle: 'دراجة نارية', vt_other: 'أخرى',
     vs_active: 'عاملة', vs_in_shop: 'في الورشة', vs_out_of_service: 'خارج الخدمة', vs_reserve: 'احتياط', vs_disposed: 'مستبعدة',
     pt_diesel: 'ديزل', pt_petrol: 'بنزين', pt_hybrid: 'هجين', pt_electric: 'كهربائي', pt_lpg: 'غاز',
@@ -1655,9 +1655,9 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     wo_open: 'مفتوح', wo_in_progress: 'قيد التنفيذ', wo_completed: 'منجز', wo_cancelled: 'ملغى', pr_low: 'منخفضة', pr_normal: 'عادية', pr_high: 'عالية', pr_critical: 'حرجة',
     wo_cost: 'تكلفة أمر العمل', return_part: 'إرجاع للمخزون', completion_odometer: 'العداد عند الإنجاز', add_wo: 'أمر عمل جديد',
     inspection_template: 'قائمة الفحص', inspector: 'الفاحص', new_inspection: 'فحص جديد', result: 'النتيجة', pass: 'سليم', fail: 'غير سليم', na: 'لا ينطبق',
-    insp_passed: 'ناجح', insp_failed: '{n} بند غير سليم', insp_unanswered: 'أجب على كل البنود قبل الحفظ.', templates: 'قوائم الفحص', add_template: 'إضافة قائمة فحص', items_one_per_line: 'البنود (بند في كل سطر)',
+    insp_passed: 'ناجح', insp_failed: '{n} بند غير سليم', insp_failed_one: 'بند واحد غير سليم', insp_unanswered: 'أجب على كل البنود قبل الحفظ.', templates: 'قوائم الفحص', add_template: 'إضافة قائمة فحص', items_one_per_line: 'البنود (بند في كل سطر)',
     severity: 'الخطورة', sev_minor: 'بسيط', sev_major: 'كبير', sev_critical: 'حرج', reported: 'تاريخ البلاغ', df_open: 'مفتوح', df_in_repair: 'قيد الإصلاح', df_fixed: 'تم الإصلاح', df_deferred: 'مؤجل',
-    add_defect: 'الإبلاغ عن عطل', defects_created: 'تم إنشاء {n} عطل من البنود غير السليمة.',
+    add_defect: 'الإبلاغ عن عطل', defects_created: 'تم إنشاء {n} عطل من البنود غير السليمة.', defects_created_one: 'تم إنشاء عطل واحد من البند غير السليم.',
     quantity: 'الكمية', total_cost: 'التكلفة الإجمالية', unit_price: 'سعر الوحدة', full_tank: 'تعبئة كاملة', station: 'المحطة / المورّد', add_fuel: 'تسجيل وقود', economy: 'استهلاك الوقود',
     per100: '{v} لكل 100 {u}', economy_note: 'يُحسب بين تعبئتين كاملتين متتاليتين فقط.', help_fuel_note: 'استهلاك الوقود يُحسب بين تعبئتين كاملتين متتاليتين فقط.',
     sku: 'رقم القطعة', unit: 'الوحدة', min_stock: 'الحد الأدنى للمخزون', location: 'الموقع', on_hand: 'الرصيد', avg_cost: 'متوسط التكلفة', stock_value: 'قيمة المخزون',
@@ -1676,7 +1676,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     fuel_cost: 'الوقود', maint_cost: 'الصيانة', other_cost: 'مباشرة أخرى', direct_cost: 'التكاليف المباشرة', contribution: 'المساهمة (الإيراد − التكاليف المباشرة)', depreciation: 'الإهلاك', overhead: 'المصاريف العامة الموزعة',
     downtime_cost: 'تكلفة التوقف', result_alloc: 'النتيجة بعد التوزيعات المعلنة', distance: 'المسافة', cost_per: 'التكلفة المباشرة لكل {u}', full_cost_per: 'التكلفة الكاملة لكل {u}', margin: 'هامش المساهمة',
     downtime_days: 'أيام التوقف', data_warnings: 'تنبيهات البيانات', flags: 'مؤشرات', trace: 'عرض السجلات المصدر', trace_title: 'من أين جاءت هذه الأرقام', excluded: 'مستبعد (غير محسوب)',
-    fleet_total: 'إجمالي الأسطول', incomplete_n: '{n} مركبة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', not_net_profit: 'ليست صافي ربح: التوزيعات هي افتراضاتك المعلنة.',
+    fleet_total: 'إجمالي الأسطول', incomplete_n: '{n} مركبة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', incomplete_n_one: 'مركبة واحدة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', not_net_profit: 'ليست صافي ربح: التوزيعات هي افتراضاتك المعلنة.',
     sc_pick_hint: 'اختر مركبة من الأعلى لمقارنة إبقائها أو إصلاحها أو استبدالها.', sc_suggest: 'مركبات يقترح التحليل المالي مراجعتها:',
     fl_high_cost: 'تكلفة عالية لكل مسافة', fl_negative_contribution: 'مساهمة سالبة', fl_negative_after_allocations: 'سالبة بعد التوزيع', fl_incomplete_data: 'بيانات ناقصة',
     w_no_opening_odometer: 'لا توجد قراءة عداد عند بداية الفترة (قد تكون المسافة أقل من الحقيقة)', w_zero_distance: 'لا توجد مسافة مسجلة', w_missing_depreciation_inputs: 'بيانات الإهلاك ناقصة (السعر أو العمر أو تاريخ التشغيل)',
@@ -1689,17 +1689,17 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     horizon: 'المدة (بالأشهر)', monthly_distance: 'المسافة المتوقعة شهريًا', monthly_revenue: 'الإيراد المتوقع شهريًا', daily_rev_risk: 'الإيراد الضائع لكل يوم توقف',
     opt_keep: 'الإبقاء كما هي', opt_repair: 'إصلاح كبير', opt_replace: 'استبدال', monthly_running: 'تكلفة التشغيل الشهرية', annual_increase: 'الزيادة السنوية في التكلفة %', one_off: 'تكلفة لمرة واحدة (إصلاح / سعر مركبة جديدة)',
     downtime_days_opt: 'أيام التوقف', cash_in_now: 'نقد مستلم الآن (بيع / استبدال)', residual_horizon: 'القيمة في نهاية المدة', net_cost: 'صافي التكلفة خلال المدة', position: 'الإيراد − صافي التكلفة',
-    delta_lowest: 'الفرق عن أقل صافي تكلفة', sc_basis: 'القيم الافتراضية مبنية على {m} شهر من السجلات.', sc_disclaimer: 'أقل صافي تكلفة بهذه الافتراضات يُعرض للمقارنة فقط. راجع المدخلات وعروض الأسعار وتنبيهات البيانات؛ القرار لك.',
+    delta_lowest: 'الفرق عن أقل صافي تكلفة', sc_basis: 'القيم الافتراضية مبنية على {m} شهر من السجلات.', sc_basis_one: 'القيم الافتراضية مبنية على شهر واحد من السجلات.', sc_disclaimer: 'أقل صافي تكلفة بهذه الافتراضات يُعرض للمقارنة فقط. راجع المدخلات وعروض الأسعار وتنبيهات البيانات؛ القرار لك.',
     lowest: 'الأقل بهذه الافتراضات', compare_options: 'مقارنة الخيارات', option: 'الخيار', running_total: 'تكاليف التشغيل خلال المدة', scw_repair_cost_missing: 'أدخل عرض سعر الإصلاح (التكلفة لمرة واحدة) لخيار «إصلاح كبير» وتكلفة التشغيل المتوقعة بعده.', scw_replace_price_missing: 'أدخل سعر المركبة البديلة (التكلفة لمرة واحدة) وتكلفة تشغيلها المتوقعة.', scw_distance_missing: 'أدخل المسافة المتوقعة شهريًا لمقارنة التكلفة لكل مسافة.',
     rep_title: 'التقارير', dataset: 'التقرير', columns: 'الأعمدة', sort_by: 'ترتيب حسب', ascending: 'تصاعدي', descending: 'تنازلي', run: 'تشغيل التقرير', save_preset: 'حفظ كقالب', presets: 'القوالب المحفوظة',
-    export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} صف', preset_name: 'اسم القالب', print_note: 'PDF: اضغط طباعة واختر «حفظ بتنسيق PDF».',
+    export_csv: 'CSV', export_xlsx: 'Excel (.xlsx)', rows_n: '{n} صف', rows_n_one: 'صف واحد', preset_name: 'اسم القالب', print_note: 'PDF: اضغط طباعة واختر «حفظ بتنسيق PDF».',
     ds_vehicles: 'سجل المركبات', ds_maintenance_due: 'الصيانة المستحقة', ds_work_orders: 'أوامر العمل', ds_service_history: 'سجل الصيانة', ds_fuel: 'سجل الوقود', ds_fuel_economy: 'استهلاك الوقود',
     ds_vehicle_financials: 'مالية المركبات', ds_costs_ledger: 'دفتر التكاليف والإيرادات', ds_parts_stock: 'مخزون القطع', ds_stock_movements: 'حركات المخزون', ds_renewals: 'التجديدات', ds_defects: 'الأعطال', ds_downtime: 'التوقف',
     col_number: 'رقم الأمر', col_task: 'المهمة', col_dueStatus: 'حالة الاستحقاق', col_woStatus: 'الحالة', col_defectStatus: 'الحالة', col_renewalStatus: 'الحالة', col_renewalType: 'النوع', col_moveType: 'الحركة', col_onHandAfter: 'الرصيد بعد الحركة',
     col_segments: 'المقاطع', col_belowMin: 'تحت الحد', col_events: 'أوامر العمل', col_mergedPeriods: 'فترات مدمجة', col_reportedDate: 'تاريخ البلاغ', col_workOrder: 'أمر العمل', col_dataWarnings: 'تنبيهات البيانات', col_cost: 'التكلفة',
     imp_title: 'استيراد موجّه', imp_intro: 'استورد ملف CSV أو Excel (.xlsx). تطابق الأعمدة وتعاين كل صف وتصحح الأخطاء قبل حفظ أي شيء.',
     imp_kind: 'ماذا تستورد؟', imp_file: 'اختر الملف', imp_map: 'مطابقة الأعمدة', imp_preview: 'المعاينة والتحقق', imp_valid_n: '{n} سليم', imp_invalid_n: '{n} بها أخطاء',
-    imp_do: 'استيراد {n} صف سليم', imp_all_or_nothing: 'الاستيراد فقط إذا كانت كل الصفوف سليمة', imp_done: 'تم استيراد {n} صف.', imp_template: 'تنزيل قالب', imp_ignore: '— لا يُستورد —',
+    imp_do: 'استيراد {n} صف سليم', imp_do_one: 'استيراد صف سليم واحد', imp_all_or_nothing: 'الاستيراد فقط إذا كانت كل الصفوف سليمة', imp_done: 'تم استيراد {n} صف.', imp_done_one: 'تم استيراد صف واحد.', imp_template: 'تنزيل قالب', imp_ignore: '— لا يُستورد —',
     imp_limits: 'الحدود: حتى 5 ميغابايت و20,000 صف لكل ملف. لا تُنفّذ المعادلات.', row: 'الصف', errors: 'الأخطاء',
     e_required: 'مطلوب', e_number: 'يجب أن يكون رقمًا', e_integer: 'يجب أن يكون عددًا صحيحًا', e_money: 'يجب أن يكون مبلغًا', e_date: 'يجب أن يكون تاريخًا', e_enum: 'يجب أن يكون أحد: {v}', e_duplicate: 'موجود مسبقًا',
     e_duplicate_in_file: 'مكرر في هذا الملف', e_unknown_vehicle: 'لا توجد مركبة بهذه اللوحة', e_vin_format: 'رقم الهيكل من 11 إلى 17 حرفًا ورقمًا (بدون I وO وQ)', e_too_long: 'طويل جدًا', e_non_negative: 'لا يمكن أن يكون سالبًا',
@@ -1707,7 +1707,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     e_zip_bomb: 'الملف يتمدد لحجم غير آمن وتم رفضه.', e_unsafe_path: 'الملف يحتوي مسارات غير آمنة وتم رفضه.', e_bad_zip: 'ملف .xlsx تالف.', e_no_sheet: 'لا توجد ورقة عمل.',
     e_unsupported_compression: 'ضغط .xlsx غير مدعوم.', e_inflate_unavailable: 'هذا المتصفح لا يقرأ ملفات .xlsx؛ احفظ الملف بصيغة CSV.', e_too_many_entries: 'ملف .xlsx يحتوي أجزاء كثيرة جدًا.', e_odo_lower: 'أقل من قراءة سابقة ({v})', e_odo_higher: 'أعلى من قراءة لاحقة ({v})', e_date_order: 'النهاية يجب أن تكون بعد البداية',
     data_title: 'النسخ الاحتياطي والبيانات', backup_now: 'تنزيل نسخة احتياطية', backup_note: 'النسخة الاحتياطية ملف .json واحد مع بصمة SHA-256. احتفظ بنسخ خارج هذا الجهاز.',
-    restore: 'الاستعادة من نسخة احتياطية', restore_warn: 'الاستعادة تستبدل كل البيانات الحالية بالنسخة. نزّل نسخة من البيانات الحالية أولًا.', restore_ok: 'تمت الاستعادة ({n} مركبة).',
+    restore: 'الاستعادة من نسخة احتياطية', restore_warn: 'الاستعادة تستبدل كل البيانات الحالية بالنسخة. نزّل نسخة من البيانات الحالية أولًا.', restore_ok: 'تمت الاستعادة ({n} مركبة).', restore_ok_one: 'تمت الاستعادة (مركبة واحدة).',
     e_backup_checksum_mismatch: 'بصمة النسخة غير مطابقة: الملف تغيّر أو تلف. لم تتم أي استعادة.', e_backup_not_json: 'هذا ليس ملف نسخة احتياطية.', e_backup_wrong_format: 'هذه ليست نسخة احتياطية من WOLF Fleet Pro.',
     e_backup_unsupported_version: 'هذه النسخة من إصدار أحدث.', e_backup_no_data: 'النسخة لا تحتوي بيانات.', e_backup_too_large: 'ملف النسخة كبير جدًا.',
     last_backup: 'آخر نسخة احتياطية: {d}', never: 'لم تُؤخذ', storage_used: 'حجم البيانات: {s}', wipe: 'مسح كل البيانات من هذا الجهاز', wipe_confirm: 'اكتب ERASE للتأكيد', load_sample: 'تحميل بيانات تجريبية مصطنعة (تستبدل البيانات الحالية)',
@@ -1740,6 +1740,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   function setLang(l) { lang = DICTS[l] ? l : 'en'; }
   function getLang() { return lang; }
   function t(key, params) {
+    // singular wording when the count is exactly one (key_one), e.g. "1 item failed"
+    if (params && (String(params.n) === '1' || String(params.m) === '1') && ((DICTS[lang] && DICTS[lang][key + '_one']) || en[key + '_one'])) key = key + '_one';
     var s = (DICTS[lang] && DICTS[lang][key]);
     if (s === undefined) s = en[key];
     if (s === undefined) return key;
