@@ -303,7 +303,7 @@
     }
 
     const hdrKeys = ['po_number', 'po_date', 'delivery_date', 'currency', 'buyer_name', 'ship_to'];
-    const custSel = h('select', { disabled: !editable, 'aria-label': T('customer') }, h('option', { value: '' }, T('unknown')),
+    const custSel = h('select', { disabled: !editable, 'aria-label': T('customer'), dir: 'auto' }, h('option', { value: '' }, T('unknown')),
       Object.entries(master.customers).map(([c, x]) => h('option', { value: c, selected: c === d.customer_code }, `${c} — ${x.name}`)));
     const headerBox = h('div', { class: 'grid2' },
       h('label', {}, T('customer'), custSel, d.customer_suggestions && d.customer_suggestions.length && !d.customer_code ? h('div', { class: 'small muted' }, T('suggestions') + ': ' + d.customer_suggestions.map(s => `${s.code} (${Math.round(s.score * 100)}%)`).join(', ')) : null),

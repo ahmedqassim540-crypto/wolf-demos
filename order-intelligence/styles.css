@@ -119,4 +119,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .card .addline { margin: 14px 0 0; box-shadow: none; background: var(--bg, #f6f7f9); }
 .card .addline h3 { margin-top: 0; }
 
+/* Order page: below 1600px wide the source document sits above the editable order so the line table has the full width. */
+@media (max-width: 1600px) { .split { grid-template-columns: minmax(0, 1fr); } .srcpane { max-height: 42vh; } }
+
 .demo-foot{text-align:center;padding:18px;color:#66758c;font-size:.85rem}.demo-foot a{color:#2f6fed}
