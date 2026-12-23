@@ -2363,7 +2363,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
           { key: 'v', label: 'vehicle', render: function (w) { return plateLink(w.vehicleId); } },
           { key: 'title', label: 'title', render: function (w) { return '<bdi>' + esc(w.title || '') + '</bdi>'; } },
           { key: 'status', label: 'status', render: function (w) { return UI.statusBadge('wo_', w.status); } },
-          { key: 'openedDate', label: 'opened', render: function (w) { return esc(UI.date(w.openedDate)); } }
+          { key: 'openedDate', label: 'opened', render: function (w) { return '<span class="nw">' + esc(UI.date(w.openedDate)) + '</span>'; } }
         ], openRows) + '<p><a href="#/workorders">' + esc(T('view_all')) + ' →</a></p></section></div>';
       // 2. Profitability: revenue against direct costs, per vehicle, lowest contribution first.
       var f12 = a12.fleet, margin12 = f12.revenue > 0 ? C.round(f12.contribution / f12.revenue * 100, 1) : null;
@@ -2391,7 +2391,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       var recent = db.workOrders.filter(function (w) { return w.status !== 'cancelled'; }).map(function (w) { return { w: w, d: w.completedDate || w.openedDate || '' }; })
         .sort(function (x, y) { return y.d.localeCompare(x.d); }).slice(0, 10).map(function (x) { return Object.assign({ id: x.w.id, when: x.d }, { w: x.w }); });
       html += band(T('band_history'), T('band_history_sub'), UI.table([
-        { key: 'when', label: 'date', render: function (r) { return esc(UI.date(r.when)); } },
+        { key: 'when', label: 'date', render: function (r) { return '<span class="nw">' + esc(UI.date(r.when)) + '</span>'; } },
         { key: 'v', label: 'vehicle', render: function (r) { return plateLink(r.w.vehicleId); } },
         { key: 'number', label: 'wo_number', render: function (r) { return '<a href="#/workorder/' + esc(r.w.id) + '">' + esc(r.w.number) + '</a>'; } },
         { key: 'title', label: 'title', render: function (r) { return '<bdi>' + esc(r.w.title || '') + '</bdi>'; } },
@@ -2568,7 +2568,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       db.defects.filter(function (d) { return d.vehicleId === v.id; }).forEach(function (d) { ev.push({ d: d.reportedDate || '', k: 'defects', html: UI.statusBadge('sev_', d.severity) + ' <bdi>' + esc(d.description || '') + '</bdi>', odo: null, amt: null }); });
       ev.sort(function (x, y) { return y.d.localeCompare(x.d); });
       html += '<section class="card"><h3>' + esc(T('vehicle_history')) + '</h3>' + UI.table([
-        { key: 'd', label: 'date', render: function (e) { return esc(UI.date(e.d)); } },
+        { key: 'd', label: 'date', render: function (e) { return '<span class="nw">' + esc(UI.date(e.d)) + '</span>'; } },
         { key: 'k', label: 'type', render: function (e) { return esc(T('entity_' + e.k)); } },
         { key: 'h', label: 'description', render: function (e) { return e.html; } },
         { key: 'odo', label: 'odometer', num: true, render: function (e) { return esc(e.odo ? UI.dist(e.odo) : '—'); } },

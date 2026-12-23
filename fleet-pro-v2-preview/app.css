@@ -165,7 +165,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:10px;m
 .print-head{display:none}.boot-err{padding:40px;text-align:center}
 details>summary{cursor:pointer}details[open]>summary{margin-bottom:12px}
 .tbl td a[href^="#/vehicle/"]{white-space:nowrap}
-.tbl td a,.list a{text-decoration:none;font-weight:600}.tbl td a:hover,.list a:hover{text-decoration:underline}
+.tbl td a,.list a{text-decoration:none;font-weight:600;white-space:nowrap}.nw{white-space:nowrap}.tbl td a:hover,.list a:hover{text-decoration:underline}
 
 @media (max-width:1100px){.cols-3{grid-template-columns:1fr}}
 @media (max-width:900px){.cols,.sc-cols{grid-template-columns:1fr}}
