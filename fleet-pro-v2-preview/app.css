@@ -74,14 +74,16 @@ main{padding:18px 24px 60px;min-width:0;max-width:1480px}main:focus{outline:none
 .band-head .muted{font-size:.82rem}
 
 /* ---- key figures ---- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:1px;margin-bottom:14px;background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
-.kpi{display:block;background:var(--surface);padding:10px 14px 12px;text-decoration:none;color:inherit;position:relative}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.kpi{display:block;background:var(--surface);padding:10px 14px 12px;text-decoration:none;color:inherit;position:relative;box-shadow:inset -1px 0 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
+[dir=rtl] .kpi{box-shadow:inset 1px 0 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
 .kpi::before{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:28px;height:3px;background:var(--line)}
 a.kpi:hover{background:var(--hover)}
 .kpi span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}.kpi b{display:block;font-size:clamp(1.05rem,1.3vw,1.35rem);font-weight:650;white-space:nowrap}
 .kpi.bad::before{background:var(--bad)}.kpi.bad b{color:var(--bad)}.kpi.warn::before{background:var(--accent)}.kpi.good::before{background:var(--petrol)}
-.statbar{display:flex;flex-wrap:wrap;gap:1px;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--line-soft);margin-bottom:14px}
-.statbar a{flex:1 1 150px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;text-decoration:none;color:var(--ink2);background:var(--surface)}
+.statbar{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);margin-bottom:14px}
+.statbar a{flex:1 1 150px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;text-decoration:none;color:var(--ink2);background:var(--surface);box-shadow:inset -1px 0 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
+[dir=rtl] .statbar a{box-shadow:inset 1px 0 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
 .statbar a:hover{background:var(--hover)}
 .statbar b{font-size:1.25rem;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
 .statbar .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:8px;background:var(--muted)}
@@ -163,6 +165,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:10px;m
 .print-head{display:none}.boot-err{padding:40px;text-align:center}
 details>summary{cursor:pointer}details[open]>summary{margin-bottom:12px}
 .tbl td a[href^="#/vehicle/"]{white-space:nowrap}
+.tbl td a,.list a{text-decoration:none;font-weight:600}.tbl td a:hover,.list a:hover{text-decoration:underline}
 
 @media (max-width:1100px){.cols-3{grid-template-columns:1fr}}
 @media (max-width:900px){.cols,.sc-cols{grid-template-columns:1fr}}

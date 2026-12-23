@@ -1530,7 +1530,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
   var WFP = root.WFP;
   var en = {
     app_name: 'WOLF Fleet Pro', tagline: 'Fleet maintenance, costs and vehicle financials — offline',
-    skip: 'Skip to content', menu: 'Menu', theme_dark: 'Dark mode', band_ops: 'Operational status', band_profit: 'Profitability', band_history: 'Vehicle history', band_history_sub: 'Latest work across the fleet. Open a vehicle for its full record.', lowest_contribution: 'Vehicles by contribution, lowest first', history_all: 'Full history', close: 'Close', save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', new: 'New',
+    skip: 'Skip to content', menu: 'Menu', theme_dark: 'Dark mode', band_ops: 'Operational status', band_profit: 'Profitability', band_history: 'Vehicle history', band_history_sub: 'Latest work across the fleet. Open a vehicle for its full record.', lowest_contribution: 'Vehicles by contribution, lowest first', vehicle_history: 'Vehicle history', close: 'Close', save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', new: 'New',
     search: 'Search', filter: 'Filter', all: 'All', none: 'None', yes: 'Yes', no: 'No', actions: 'Actions', details: 'Details', back: 'Back',
     confirm: 'Confirm', loading: 'Loading…', saved: 'Saved', deleted: 'Deleted', error: 'Something went wrong', retry: 'Try again',
     required: 'Required', optional: 'optional', from: 'From', to: 'To', apply: 'Apply', reset: 'Reset', export: 'Export', print: 'Print / Save as PDF',
@@ -1668,7 +1668,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
 
   var ar = {
     app_name: 'WOLF Fleet Pro', tagline: 'صيانة الأسطول والتكاليف والأداء المالي لكل مركبة — بدون إنترنت',
-    skip: 'انتقل إلى المحتوى', menu: 'القائمة', theme_dark: 'الوضع الداكن', band_ops: 'حالة التشغيل', band_profit: 'الربحية', band_history: 'سجل المركبات', band_history_sub: 'آخر الأعمال على الأسطول. افتح أي مركبة لسجلها الكامل.', lowest_contribution: 'المركبات حسب المساهمة، الأقل أولاً', history_all: 'السجل الكامل', close: 'إغلاق', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل', add: 'إضافة', new: 'جديد',
+    skip: 'انتقل إلى المحتوى', menu: 'القائمة', theme_dark: 'الوضع الداكن', band_ops: 'حالة التشغيل', band_profit: 'الربحية', band_history: 'سجل المركبات', band_history_sub: 'آخر الأعمال على الأسطول. افتح أي مركبة لسجلها الكامل.', lowest_contribution: 'المركبات حسب المساهمة، الأقل أولاً', vehicle_history: 'سجل المركبة', close: 'إغلاق', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل', add: 'إضافة', new: 'جديد',
     search: 'بحث', filter: 'تصفية', all: 'الكل', none: 'لا شيء', yes: 'نعم', no: 'لا', actions: 'إجراءات', details: 'التفاصيل', back: 'رجوع',
     confirm: 'تأكيد', loading: 'جارٍ التحميل…', saved: 'تم الحفظ', deleted: 'تم الحذف', error: 'حدث خطأ', retry: 'حاول مرة أخرى',
     required: 'مطلوب', optional: 'اختياري', from: 'من', to: 'إلى', apply: 'تطبيق', reset: 'إعادة ضبط', export: 'تصدير', print: 'طباعة / حفظ PDF',
@@ -2345,7 +2345,6 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
           return '<a href="#/vehicles?status=' + st + '"><span><i class="dot d-' + st + '" aria-hidden="true"></i>' + esc(T('vs_' + st)) + '</span><b>' + esc(UI.num(counts[st] || 0, 0)) + '</b></a>';
         }).join('') + '</div>' +
         '<div class="kpis">' +
-        kpi(T('kpi_active'), UI.num(counts.active || 0, 0) + ' / ' + UI.num(active.length, 0), '#/vehicles') +
         kpi(T('kpi_overdue'), UI.num(overdue.length, 0), '#/maintenance', overdue.length ? 'bad' : 'good') +
         kpi(T('kpi_open_wo'), UI.num(openWO.length, 0), '#/workorders', openWO.length ? 'warn' : '') +
         kpi(T('kpi_renewals'), UI.num(ren.filter(function (x) { return x.s.status === 'expired'; }).length, 0) + ' / ' + UI.num(ren.length, 0), '#/renewals', ren.length ? 'warn' : 'good') +
@@ -2358,7 +2357,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — <bdi>' + esc(d.description) + '</bdi></li>'); });
       var woCache = F.moveCosts(db);
       var openRows = openWO.slice().sort(function (x, y) { return (x.openedDate || '').localeCompare(y.openedDate || ''); }).slice(0, 8);
-      html += '<div class="cols"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>' +
+      html += '<div class="cols-3"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>' +
         '<section class="card"><h2>' + esc(T('kpi_open_wo')) + '</h2>' + UI.table([
           { key: 'number', label: 'wo_number', render: function (w) { return '<a href="#/workorder/' + esc(w.id) + '">' + esc(w.number) + '</a>'; } },
           { key: 'v', label: 'vehicle', render: function (w) { return plateLink(w.vehicleId); } },
@@ -2568,7 +2567,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       db.inspections.filter(function (i) { return i.vehicleId === v.id; }).forEach(function (i) { var fails = (i.items || []).filter(function (it) { return it.result === 'fail'; }).length; ev.push({ d: i.date, k: 'inspections', html: (fails ? UI.badge('bad', T('fail') + ' · ' + UI.num(fails, 0)) : UI.badge('good', T('pass'))) + (i.inspector ? ' <bdi>' + esc(i.inspector) + '</bdi>' : ''), odo: i.odometer, amt: null }); });
       db.defects.filter(function (d) { return d.vehicleId === v.id; }).forEach(function (d) { ev.push({ d: d.reportedDate || '', k: 'defects', html: UI.statusBadge('sev_', d.severity) + ' <bdi>' + esc(d.description || '') + '</bdi>', odo: null, amt: null }); });
       ev.sort(function (x, y) { return y.d.localeCompare(x.d); });
-      html += '<section class="card"><h3>' + esc(T('band_history')) + '</h3>' + UI.table([
+      html += '<section class="card"><h3>' + esc(T('vehicle_history')) + '</h3>' + UI.table([
         { key: 'd', label: 'date', render: function (e) { return esc(UI.date(e.d)); } },
         { key: 'k', label: 'type', render: function (e) { return esc(T('entity_' + e.k)); } },
         { key: 'h', label: 'description', render: function (e) { return e.html; } },
