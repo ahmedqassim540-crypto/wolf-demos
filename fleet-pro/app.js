@@ -1,5 +1,5 @@
-/*! WOLF Fleet Pro 1.0.2 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-23T12:00:00.000Z"};
+/*! WOLF Fleet Pro 1.1.0 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.1.0","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-23T16:27:21.135Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -1530,7 +1530,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
   var WFP = root.WFP;
   var en = {
     app_name: 'WOLF Fleet Pro', tagline: 'Fleet maintenance, costs and vehicle financials — offline',
-    skip: 'Skip to content', menu: 'Menu', close: 'Close', save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', new: 'New',
+    skip: 'Skip to content', menu: 'Menu', theme_dark: 'Dark mode', band_ops: 'Operational status', band_profit: 'Profitability', band_history: 'Vehicle history', band_history_sub: 'Latest work across the fleet. Open a vehicle for its full record.', lowest_contribution: 'Vehicles by contribution, lowest first', vehicle_history: 'Vehicle history', close: 'Close', save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', new: 'New',
     search: 'Search', filter: 'Filter', all: 'All', none: 'None', yes: 'Yes', no: 'No', actions: 'Actions', details: 'Details', back: 'Back',
     confirm: 'Confirm', loading: 'Loading…', saved: 'Saved', deleted: 'Deleted', error: 'Something went wrong', retry: 'Try again',
     required: 'Required', optional: 'optional', from: 'From', to: 'To', apply: 'Apply', reset: 'Reset', export: 'Export', print: 'Print / Save as PDF',
@@ -1668,7 +1668,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
 
   var ar = {
     app_name: 'WOLF Fleet Pro', tagline: 'صيانة الأسطول والتكاليف والأداء المالي لكل مركبة — بدون إنترنت',
-    skip: 'انتقل إلى المحتوى', menu: 'القائمة', close: 'إغلاق', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل', add: 'إضافة', new: 'جديد',
+    skip: 'انتقل إلى المحتوى', menu: 'القائمة', theme_dark: 'الوضع الداكن', band_ops: 'حالة التشغيل', band_profit: 'الربحية', band_history: 'سجل المركبات', band_history_sub: 'آخر الأعمال على الأسطول. افتح أي مركبة لسجلها الكامل.', lowest_contribution: 'المركبات حسب المساهمة، الأقل أولاً', vehicle_history: 'سجل المركبة', close: 'إغلاق', save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل', add: 'إضافة', new: 'جديد',
     search: 'بحث', filter: 'تصفية', all: 'الكل', none: 'لا شيء', yes: 'نعم', no: 'لا', actions: 'إجراءات', details: 'التفاصيل', back: 'رجوع',
     confirm: 'تأكيد', loading: 'جارٍ التحميل…', saved: 'تم الحفظ', deleted: 'تم الحذف', error: 'حدث خطأ', retry: 'حاول مرة أخرى',
     required: 'مطلوب', optional: 'اختياري', from: 'من', to: 'إلى', apply: 'تطبيق', reset: 'إعادة ضبط', export: 'تصدير', print: 'طباعة / حفظ PDF',
@@ -2337,28 +2337,68 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       var a12 = FIN.analyze(db, { from: C.addDays(C.addMonths(td, -12), 1), to: td, today: td });
       var low = db.parts.filter(function (p) { return F.partStock(db, p.id).onHand < (+p.minStock || 0); });
       function kpi(label, value, href, tone) { return '<a class="kpi ' + (tone || '') + '" href="' + href + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></a>'; }
-      var html = '<div class="kpis">' +
-        kpi(T('kpi_active'), UI.num(active.filter(function (v) { return v.status === 'active'; }).length, 0) + ' / ' + UI.num(active.length, 0), '#/vehicles') +
+      function band(title, sub, body) { return '<section class="band"><div class="band-head"><h2>' + esc(title) + '</h2>' + (sub ? '<span class="muted">' + esc(sub) + '</span>' : '') + '</div>' + body + '</section>'; }
+      // 1. Operational status: what is running, what is stopped, what needs action now.
+      var counts = {}; active.forEach(function (v) { counts[v.status] = (counts[v.status] || 0) + 1; });
+      var html = band(T('band_ops'), UI.date(td),
+        '<div class="statbar">' + ['active', 'in_shop', 'out_of_service', 'reserve'].map(function (st) {
+          return '<a href="#/vehicles?status=' + st + '"><span><i class="dot d-' + st + '" aria-hidden="true"></i>' + esc(T('vs_' + st)) + '</span><b>' + esc(UI.num(counts[st] || 0, 0)) + '</b></a>';
+        }).join('') + '</div>' +
+        '<div class="kpis">' +
         kpi(T('kpi_overdue'), UI.num(overdue.length, 0), '#/maintenance', overdue.length ? 'bad' : 'good') +
         kpi(T('kpi_open_wo'), UI.num(openWO.length, 0), '#/workorders', openWO.length ? 'warn' : '') +
         kpi(T('kpi_renewals'), UI.num(ren.filter(function (x) { return x.s.status === 'expired'; }).length, 0) + ' / ' + UI.num(ren.length, 0), '#/renewals', ren.length ? 'warn' : 'good') +
-        kpi(T('kpi_cost30'), UI.money(a30.fleet.directCost), '#/finance') +
-        kpi(T('kpi_cpd', { u: UI.du() }), a90.fleet.costPerDistance === null ? '—' : UI.money(a90.fleet.costPerDistance), '#/finance') +
         kpi(T('kpi_downtime'), UI.num(a30.fleet.downtimeDays, 0), '#/reports/downtime') +
-        kpi(T('kpi_low_stock'), UI.num(low.length, 0), '#/parts', low.length ? 'warn' : '') + '</div>';
+        kpi(T('kpi_low_stock'), UI.num(low.length, 0), '#/parts', low.length ? 'warn' : '') + '</div>');
       // needs attention list
       var items = [];
       overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — <bdi>' + esc(x.schedule.task) + '</bdi> <span class="muted"><bdi>' + esc(UI.dueText(x.status)) + '</bdi></span></li>'); });
       ren.slice(0, 6).forEach(function (x) { items.push('<li>' + UI.statusBadge('rs_', x.s.status) + ' ' + plateLink(x.r.vehicleId) + ' — ' + esc(T('rt_' + x.r.type)) + ' <span class="muted"><bdi>' + esc(UI.date(x.r.expiryDate) + ' (' + UI.daysLeft(x.s.daysLeft) + ')') + '</bdi></span></li>'); });
       db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — <bdi>' + esc(d.description) + '</bdi></li>'); });
-      html += '<div class="cols"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>';
-      var flagged = a12.vehicles.filter(function (r) { return r.flags.length; }).slice(0, 8);
-      html += '<section class="card"><h2>' + esc(T('flagged_vehicles')) + '</h2>' + (flagged.length ? '<ul class="list">' + flagged.map(function (r) {
-        return '<li>' + plateLink(r.vehicleId) + ' ' + r.flags.map(function (f) { return UI.badge(f === 'incomplete_data' ? 'muted' : 'bad', T('fl_' + f)); }).join(' ') + ' <span class="muted">' + esc(T('contribution')) + ': ' + esc(UI.money(r.contribution)) + '</span></li>';
-      }).join('') + '</ul>' : '<p class="empty">—</p>') + '<p><a href="#/finance">' + esc(T('nav_finance')) + ' →</a></p></section></div>';
+      var woCache = F.moveCosts(db);
+      var openRows = openWO.slice().sort(function (x, y) { return (x.openedDate || '').localeCompare(y.openedDate || ''); }).slice(0, 8);
+      html += '<div class="cols-3"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>' +
+        '<section class="card"><h2>' + esc(T('kpi_open_wo')) + '</h2>' + UI.table([
+          { key: 'number', label: 'wo_number', render: function (w) { return '<a href="#/workorder/' + esc(w.id) + '">' + esc(w.number) + '</a>'; } },
+          { key: 'v', label: 'vehicle', render: function (w) { return plateLink(w.vehicleId); } },
+          { key: 'title', label: 'title', render: function (w) { return '<bdi>' + esc(w.title || '') + '</bdi>'; } },
+          { key: 'status', label: 'status', render: function (w) { return UI.statusBadge('wo_', w.status); } },
+          { key: 'openedDate', label: 'opened', render: function (w) { return '<span class="nw">' + esc(UI.date(w.openedDate)) + '</span>'; } }
+        ], openRows) + '<p><a href="#/workorders">' + esc(T('view_all')) + ' →</a></p></section></div>';
+      // 2. Profitability: revenue against direct costs, per vehicle, lowest contribution first.
+      var f12 = a12.fleet, margin12 = f12.revenue > 0 ? C.round(f12.contribution / f12.revenue * 100, 1) : null;
+      var byVeh = a12.vehicles.slice().sort(function (x, y) { return x.contribution - y.contribution; }).slice(0, 10);
       var trend = FIN.monthlyTrend(db, C.addDays(C.addMonths(td, -11), 0).slice(0, 8) + '01', td);
-      html += '<section class="card"><h2>' + esc(T('monthly_costs')) + '</h2>' + UI.barChart(trend.map(function (m) { return { label: m.month, short: m.month.slice(5), values: m }; }),
-        [{ key: 'fuel', label: T('fuel_cost'), cls: 's1' }, { key: 'maintenance', label: T('maint_cost'), cls: 's2' }, { key: 'other', label: T('other_cost'), cls: 's3' }], { label: T('monthly_costs'), fmt: function (v) { return UI.money(v); } }) + '</section>';
+      html += band(T('band_profit'), T('last_12m'),
+        '<div class="kpis">' +
+        kpi(T('revenue'), UI.money(f12.revenue), '#/finance') +
+        kpi(T('direct_cost'), UI.money(f12.directCost), '#/finance') +
+        kpi(T('contribution'), UI.money(f12.contribution), '#/finance', f12.contribution < 0 ? 'bad' : 'good') +
+        kpi(T('margin'), margin12 === null ? '—' : UI.num(margin12, 1) + '%', '#/finance') +
+        kpi(T('kpi_cpd', { u: UI.du() }), a90.fleet.costPerDistance === null ? '—' : UI.money(a90.fleet.costPerDistance), '#/finance') +
+        kpi(T('kpi_cost30'), UI.money(a30.fleet.directCost), '#/costs') + '</div>' +
+        '<div class="cols-3"><section class="card"><h2>' + esc(T('lowest_contribution')) + '</h2>' + UI.table([
+          { key: 'v', label: 'vehicle', render: function (r) { return plateLink(r.vehicleId); } },
+          { key: 'revenue', label: 'revenue', num: true, render: function (r) { return esc(UI.money(r.revenue)); } },
+          { key: 'directCost', label: 'direct_cost', num: true, render: function (r) { return esc(UI.money(r.directCost)); } },
+          { key: 'contribution', label: 'contribution', num: true, render: function (r) { return '<span class="' + (r.contribution < 0 ? 'neg' : '') + '">' + esc(UI.money(r.contribution)) + '</span>'; } },
+          { key: 'marginPct', label: 'margin', num: true, render: function (r) { return esc(r.marginPct === null ? '—' : UI.num(r.marginPct, 1) + '%'); } },
+          { key: 'flags', label: 'flags', render: function (r) { return r.flags.map(function (f) { return UI.badge(f === 'incomplete_data' ? 'muted' : 'bad', T('fl_' + f)); }).join(' '); } }
+        ], byVeh.map(function (r) { r.id = r.vehicleId; return r; })) + '<p><a href="#/finance">' + esc(T('nav_finance')) + ' →</a></p></section>' +
+        '<section class="card"><h2>' + esc(T('monthly_costs')) + '</h2>' + UI.barChart(trend.map(function (m) { return { label: m.month, short: m.month.slice(5), values: m }; }),
+          [{ key: 'fuel', label: T('fuel_cost'), cls: 's1' }, { key: 'maintenance', label: T('maint_cost'), cls: 's2' }, { key: 'other', label: T('other_cost'), cls: 's3' }], { label: T('monthly_costs'), fmt: function (v) { return UI.money(v); } }) + '</section></div>');
+      // 3. Vehicle history: the latest work across the fleet; each plate opens the full vehicle record.
+      var recent = db.workOrders.filter(function (w) { return w.status !== 'cancelled'; }).map(function (w) { return { w: w, d: w.completedDate || w.openedDate || '' }; })
+        .sort(function (x, y) { return y.d.localeCompare(x.d); }).slice(0, 10).map(function (x) { return Object.assign({ id: x.w.id, when: x.d }, { w: x.w }); });
+      html += band(T('band_history'), T('band_history_sub'), UI.table([
+        { key: 'when', label: 'date', render: function (r) { return '<span class="nw">' + esc(UI.date(r.when)) + '</span>'; } },
+        { key: 'v', label: 'vehicle', render: function (r) { return plateLink(r.w.vehicleId); } },
+        { key: 'number', label: 'wo_number', render: function (r) { return '<a href="#/workorder/' + esc(r.w.id) + '">' + esc(r.w.number) + '</a>'; } },
+        { key: 'title', label: 'title', render: function (r) { return '<bdi>' + esc(r.w.title || '') + '</bdi>'; } },
+        { key: 'status', label: 'status', render: function (r) { return UI.statusBadge('wo_', r.w.status); } },
+        { key: 'odometer', label: 'odometer', num: true, render: function (r) { return esc(r.w.odometer ? UI.dist(r.w.odometer) : '—'); } },
+        { key: 'cost', label: 'total', num: true, render: function (r) { return esc(UI.money(F.workOrderCost(db, r.w, woCache).total, r.w.currency)); } }
+      ], recent));
       return html;
     }
   };
@@ -2491,31 +2531,60 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       var db = D(), v = S().get('vehicles', p[0]);
       if (!v) return '<div class="empty">' + esc(T('no_records')) + '</div>';
       var td = today(), odo = F.currentOdometer(db, v.id);
-      var html = '<div class="toolbar"><div><h2 class="h-veh">' + esc(v.plate) + ' ' + UI.statusBadge('vs_', v.status) + '</h2><p class="muted">' + [v.name, v.make, v.model, v.year, T('vt_' + v.type), v.department, v.assignedTo].filter(Boolean).concat(v.vin ? ['VIN ' + v.vin] : []).map(function (x) { return '<bdi>' + esc(x) + '</bdi>'; }).join(' · ') + '</p></div><div class="btns">' +
+      var html = '<div class="veh-head st-' + esc(v.status) + '"><div><h2 class="h-veh">' + esc(v.plate) + ' ' + UI.statusBadge('vs_', v.status) + '</h2><p class="muted">' + [v.name, v.make, v.model, v.year, T('vt_' + v.type), v.department, v.assignedTo].filter(Boolean).concat(v.vin ? ['VIN ' + v.vin] : []).map(function (x) { return '<bdi>' + esc(x) + '</bdi>'; }).join(' · ') + '</p></div><div class="btns">' +
         (can('edit') ? '<button class="btn" data-act="editVehicle" data-id="' + esc(v.id) + '">' + esc(T('edit')) + '</button><button class="btn" data-act="addOdo" data-id="' + esc(v.id) + '">' + esc(T('odometer_reading')) + '</button>' : '') +
         (can('edit_maintenance') ? '<button class="btn" data-act="newWO" data-vehicle="' + esc(v.id) + '">' + esc(T('add_wo')) + '</button><button class="btn" data-act="addFuel" data-vehicle="' + esc(v.id) + '">' + esc(T('add_fuel')) + '</button>' : '') +
         '<a class="btn" href="#/scenarios/' + esc(v.id) + '">' + esc(T('nav_scenarios')) + '</a></div></div>';
       var a = FIN.analyze(db, { from: C.addDays(C.addMonths(td, -12), 1), to: td, today: td, vehicleIds: [v.id] }).vehicles[0];
       var econ = F.fuelEconomy(db, v.id);
+      var due = F.maintenanceDue(db, td).filter(function (x) { return x.vehicle.id === v.id; });
+      var dueNow = due.filter(function (x) { return x.status.status === 'overdue' || x.status.status === 'due'; }).length;
+      var openW = db.workOrders.filter(function (w) { return w.vehicleId === v.id && (w.status === 'open' || w.status === 'in_progress'); }).length;
+      var rens = db.renewals.filter(function (r) { return r.vehicleId === v.id; });
+      var renSoon = rens.filter(function (r) { var st = F.renewalStatus(r, td).status; return st === 'expired' || st === 'soon'; }).length;
+      // Operational status first, then the money, then the record.
       html += '<div class="kpis">' +
         '<div class="kpi"><span>' + esc(T('current_odometer')) + '</span><b>' + esc(UI.dist(odo)) + '</b></div>' +
-        '<div class="kpi"><span>' + esc(T('economy')) + '</span><b>' + esc(econ.average === null ? '—' : T('per100', { v: UI.vol(econ.average), u: UI.du() })) + '</b></div>' +
-        (a ? '<div class="kpi"><span>' + esc(T('contribution')) + ' · ' + esc(T('last_12m')) + '</span><b>' + esc(UI.money(a.contribution)) + '</b></div><div class="kpi"><span>' + esc(T('cost_per', { u: UI.du() })) + '</span><b>' + esc(a.costPerDistance === null ? '—' : UI.money(a.costPerDistance)) + '</b></div>' : '') + '</div>';
-      if (a && a.warnings.length) html += '<div class="note warn">' + a.warnings.map(function (w) { return esc(T('w_' + w)); }).join('<br>') + '</div>';
-      var due = F.maintenanceDue(db, td).filter(function (x) { return x.vehicle.id === v.id; });
+        '<div class="kpi ' + (dueNow ? 'bad' : 'good') + '"><span>' + esc(T('kpi_overdue')) + '</span><b>' + esc(UI.num(dueNow, 0)) + '</b></div>' +
+        '<div class="kpi ' + (openW ? 'warn' : '') + '"><span>' + esc(T('kpi_open_wo')) + '</span><b>' + esc(UI.num(openW, 0)) + '</b></div>' +
+        '<div class="kpi ' + (renSoon ? 'warn' : 'good') + '"><span>' + esc(T('kpi_renewals')) + '</span><b>' + esc(UI.num(renSoon, 0)) + '</b></div>' +
+        '<div class="kpi"><span>' + esc(T('economy')) + '</span><b>' + esc(econ.average === null ? '—' : T('per100', { v: UI.vol(econ.average), u: UI.du() })) + '</b></div></div>';
+      if (a) {
+        html += '<div class="kpis">' +
+          '<div class="kpi"><span>' + esc(T('revenue')) + ' · ' + esc(T('last_12m')) + '</span><b>' + esc(UI.money(a.revenue)) + '</b></div>' +
+          '<div class="kpi"><span>' + esc(T('direct_cost')) + '</span><b>' + esc(UI.money(a.directCost)) + '</b></div>' +
+          '<div class="kpi ' + (a.contribution < 0 ? 'bad' : 'good') + '"><span>' + esc(T('contribution')) + ' · ' + esc(T('last_12m')) + '</span><b>' + esc(UI.money(a.contribution)) + '</b></div>' +
+          '<div class="kpi"><span>' + esc(T('margin')) + '</span><b>' + esc(a.marginPct === null ? '—' : UI.num(a.marginPct, 1) + '%') + '</b></div>' +
+          '<div class="kpi"><span>' + esc(T('cost_per', { u: UI.du() })) + '</span><b>' + esc(a.costPerDistance === null ? '—' : UI.money(a.costPerDistance)) + '</b></div></div>';
+        if (a.warnings.length) html += '<div class="note warn">' + a.warnings.map(function (w) { return esc(T('w_' + w)); }).join('<br>') + '</div>';
+      }
+      var cache = F.moveCosts(db);
+      // Vehicle history: every dated record of this vehicle in one list, newest first.
+      var ev = [];
+      db.workOrders.filter(function (w) { return w.vehicleId === v.id; }).forEach(function (w) { ev.push({ d: w.completedDate || w.openedDate || '', k: 'workOrders', html: '<a href="#/workorder/' + esc(w.id) + '">' + esc(w.number) + '</a> <bdi>' + esc(w.title || '') + '</bdi> ' + UI.statusBadge('wo_', w.status), odo: w.odometer, amt: w.status === 'cancelled' ? null : -F.workOrderCost(db, w, cache).total, cur: w.currency }); });
+      db.fuel.filter(function (f) { return f.vehicleId === v.id; }).forEach(function (f) { ev.push({ d: f.date, k: 'fuel', html: esc(UI.vol(f.quantity)) + (f.station ? ' · <bdi>' + esc(f.station) + '</bdi>' : ''), odo: f.odometer, amt: -(+f.totalCost || 0), cur: f.currency }); });
+      db.transactions.filter(function (t) { return t.vehicleId === v.id; }).forEach(function (t) { ev.push({ d: t.date, k: 'transactions', html: UI.badge(t.kind === 'revenue' ? 'good' : 'muted', T(t.kind)) + ' ' + esc(T('cat_' + t.category) !== 'cat_' + t.category ? T('cat_' + t.category) : t.category), odo: null, amt: t.kind === 'revenue' ? +t.amount : -(+t.amount || 0), cur: t.currency }); });
+      db.inspections.filter(function (i) { return i.vehicleId === v.id; }).forEach(function (i) { var fails = (i.items || []).filter(function (it) { return it.result === 'fail'; }).length; ev.push({ d: i.date, k: 'inspections', html: (fails ? UI.badge('bad', T('fail') + ' · ' + UI.num(fails, 0)) : UI.badge('good', T('pass'))) + (i.inspector ? ' <bdi>' + esc(i.inspector) + '</bdi>' : ''), odo: i.odometer, amt: null }); });
+      db.defects.filter(function (d) { return d.vehicleId === v.id; }).forEach(function (d) { ev.push({ d: d.reportedDate || '', k: 'defects', html: UI.statusBadge('sev_', d.severity) + ' <bdi>' + esc(d.description || '') + '</bdi>', odo: null, amt: null }); });
+      ev.sort(function (x, y) { return y.d.localeCompare(x.d); });
+      html += '<section class="card"><h3>' + esc(T('vehicle_history')) + '</h3>' + UI.table([
+        { key: 'd', label: 'date', render: function (e) { return '<span class="nw">' + esc(UI.date(e.d)) + '</span>'; } },
+        { key: 'k', label: 'type', render: function (e) { return esc(T('entity_' + e.k)); } },
+        { key: 'h', label: 'description', render: function (e) { return e.html; } },
+        { key: 'odo', label: 'odometer', num: true, render: function (e) { return esc(e.odo ? UI.dist(e.odo) : '—'); } },
+        { key: 'amt', label: 'amount', num: true, render: function (e) { return e.amt === null ? '—' : esc(UI.money(e.amt, e.cur)); } }
+      ], ev.map(function (e, i) { e.id = 'ev' + i; return e; }), { pageSize: 40 }) + '</section>';
       html += '<div class="cols"><section class="card"><h3>' + esc(T('nav_maintenance')) + '</h3>' + UI.table([
         { key: 'task', label: 'task', render: function (x) { return esc(x.schedule.task); } },
         { key: 'st', label: 'status', render: function (x) { return UI.statusBadge('ds_', x.status.status); } },
         { key: 'dd', label: 'due_date', render: function (x) { return esc(UI.date(x.status.dueDate)); } },
         { key: 'dl', label: 'distance_left', num: true, render: function (x) { return esc(UI.distLeft(x.status.distanceLeft)); } }
       ], due.map(function (x) { x.id = x.schedule.id; return x; })) + '</section>';
-      var rens = db.renewals.filter(function (r) { return r.vehicleId === v.id; });
       html += '<section class="card"><h3>' + esc(T('nav_renewals')) + '</h3>' + UI.table([
         { key: 'type', label: 'renewal_type', render: function (r) { return esc(T('rt_' + r.type)); } },
         { key: 'expiryDate', label: 'expiry', render: function (r) { return esc(UI.date(r.expiryDate)); } },
         { key: 's', label: 'status', render: function (r) { return UI.statusBadge('rs_', F.renewalStatus(r, td).status); } }
       ], rens) + '</section></div>';
-      var cache = F.moveCosts(db);
       var wos = db.workOrders.filter(function (w) { return w.vehicleId === v.id; }).sort(function (x, y) { return (y.openedDate || '').localeCompare(x.openedDate || ''); });
       html += '<section class="card"><h3>' + esc(T('tab_history')) + '</h3>' + UI.table([
         { key: 'number', label: 'wo_number', render: function (w) { return '<a href="#/workorder/' + esc(w.id) + '">' + esc(w.number) + '</a>'; } }, { key: 'title', label: 'title' },
@@ -3448,7 +3517,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
   var T = function (k, p) { return WFP.i18n.t(k, p); };
   var esc = C.esc;
   var V = WFP.VIEWS, A = WFP.ACTIONS;
-  WFP.BUILD = WFP.BUILD || { version: '1.0.2', demo: false, demoVehicleCap: 30, buyUrl: '' };
+  WFP.BUILD = WFP.BUILD || { version: '1.1.0', demo: false, demoVehicleCap: 30, buyUrl: '' };
 
   var NAV = [
     ['nav_group_ops', [['dashboard', 'nav_dashboard', 'view'], ['vehicles', 'nav_vehicles', 'view'], ['maintenance', 'nav_maintenance', 'view'], ['workorders', 'nav_workorders', 'view'], ['inspections', 'nav_inspections', 'view'], ['defects', 'nav_defects', 'view'], ['fuel', 'nav_fuel', 'view'], ['parts', 'nav_parts', 'view'], ['renewals', 'nav_renewals', 'view']]],
@@ -3484,6 +3553,24 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
     WFP.i18n.setLang(l);
     document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
     document.title = T('app_name') + (WFP.BUILD.demo ? ' — Demo' : '');
+    applyTheme();
+  }
+  // Light/dark: follows the system until the user picks one. The choice is a display preference
+  // kept on this device only (not in the workspace or its backups).
+  var THEME_KEY = 'wolf-fleet-pro:theme';
+  function storedTheme() { try { var t = root.localStorage && root.localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } }
+  function applyTheme(t) {
+    t = t || app.themeChoice || storedTheme();
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  }
+  app.theme = function () {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t) return t;
+    return root.matchMedia && root.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  };
+  function themeButton() {
+    var dark = app.theme() === 'dark';
+    return '<button class="btn sm" data-act="theme" aria-pressed="' + (dark ? 'true' : 'false') + '">' + esc(T('theme_dark')) + '</button>';
   }
 
   app.boot = async function (reuse) {
@@ -3520,7 +3607,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       (app.store.fallback ? '<div class="conflict" role="note">' + esc(T('storage_fallback')) + '</div>' : '') +
       '<header class="top"><button class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side" aria-label="' + esc(T('menu')) + '">☰</button>' +
       '<a class="brand" href="#/dashboard"><span class="logo" aria-hidden="true">◆</span> WOLF <b>Fleet Pro</b></a><span class="org">' + esc(s.orgName || '') + '</span>' +
-      '<div class="top-right"><button class="btn sm" data-act="lang">' + esc(WFP.i18n.getLang() === 'ar' ? 'English' : 'العربية') + '</button>' +
+      '<div class="top-right">' + themeButton() + '<button class="btn sm" data-act="lang">' + esc(WFP.i18n.getLang() === 'ar' ? 'English' : 'العربية') + '</button>' +
       (app.user ? '<span class="who">' + esc(T('signed_in_as', { u: app.user.username, r: T('role_' + app.user.role) })) + '</span><button class="btn sm" data-act="logout">' + esc(T('sign_out')) + '</button>' : '') + '</div></header>' +
       '<div class="layout"><nav id="side" class="side" aria-label="' + esc(T('menu')) + '">' + nav + '</nav><main id="main" tabindex="-1"><h1 id="page-title"></h1><div id="view"></div></main></div><div id="toasts" class="toasts" aria-live="polite"></div>';
     var mb = document.getElementById('menu-btn');
@@ -3586,7 +3673,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
       ];
   }
   function renderSetup(rootEl) {
-    rootEl.innerHTML = '<div class="setup"><div class="setup-card"><div class="setup-lang"><button class="btn sm" data-act="lang">' + esc(WFP.i18n.getLang() === 'ar' ? 'English' : 'العربية') + '</button></div><h1><span class="logo">◆</span> ' + esc(T('setup_title')) + '</h1><p>' + esc(T('setup_intro')) + '</p>' +
+    rootEl.innerHTML = '<div class="setup"><div class="setup-card"><div class="setup-lang">' + themeButton() + '<button class="btn sm" data-act="lang">' + esc(WFP.i18n.getLang() === 'ar' ? 'English' : 'العربية') + '</button></div><h1><span class="logo">◆</span> ' + esc(T('setup_title')) + '</h1><p>' + esc(T('setup_intro')) + '</p>' +
       UI.form('f-setup', setupFields(), { baseCurrency: 'USD', distanceUnit: 'km', volumeUnit: 'L', dateFormat: 'DMY', start: 'empty' }, { noCancel: true, submit: 'setup_go' }) + '</div><div id="toasts" class="toasts" aria-live="polite"></div></div>';
     var form = rootEl.querySelector('#f-setup');
     form.addEventListener('submit', async function (e) {
@@ -3614,6 +3701,15 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":t
     var l = WFP.i18n.getLang() === 'ar' ? 'en' : 'ar';
     if (app.store.db && app.store.db.settings) { app.store.db.settings.language = l; if (app.store.db.settings.setupDone) { try { await app.store.persist(); } catch (e) { app.handleError(e); } } }
     WFP.i18n.setLang(l); app.boot(true);
+  };
+  A.theme = function () {
+    var next = app.theme() === 'dark' ? 'light' : 'dark';
+    app.themeChoice = next;
+    try { root.localStorage.setItem(THEME_KEY, next); } catch (e) { }
+    applyTheme(next);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act=theme]'), function (b) {
+      b.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    });
   };
   A.reload = function () { location.reload(); };
   A.logout = function () { app.logout(); app.boot(true); };
