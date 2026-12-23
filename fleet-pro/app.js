@@ -1,5 +1,5 @@
-/*! WOLF Fleet Pro 1.0.1 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
-var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-20T23:21:01.417Z"};
+/*! WOLF Fleet Pro 1.0.2 (public demo build) — (c) WOLF Solutions. Demo build: product-only modules removed. */
+var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.2","demo":true,"demoVehicleCap":30,"buyUrl":"../buy/fleet-pro/","builtAt":"2026-12-23T12:00:00.000Z"};
 
 /* ---- engine/core.js ---- */
 /* WOLF Fleet Pro — core engine: namespace, money (integer minor units), dates, ids.
@@ -32,7 +32,9 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     }
     var s = String(input).trim();
     if (!s) return null;
-    s = normalizeDigits(s).replace(/[\s,\u066C]/g, '').replace('\u066B', '.');
+    s = normalizeDigits(s).replace(/\u066C/g, ',').replace('\u066B', '.');
+    if (!/^[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:\.\d*)?|\.\d+)$/.test(s)) return null;
+    s = s.replace(/[\s,]/g, '');
     if (!/^[-+]?\d*(\.\d*)?$/.test(s) || s === '.' || s === '-' || s === '+') return null;
     var neg = s[0] === '-';
     s = s.replace(/^[-+]/, '');
@@ -64,15 +66,33 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   }
 
   /** Multiply minor units by a decimal factor (e.g. qty 2.5) with half-away-from-zero rounding. */
+  // Use the decimal representation, including exponents, and round exactly once.
+  function scaled(minor, factors, divisors) {
+    if (!Number.isSafeInteger(minor)) throw new RangeError('Invalid minor units');
+    var n = BigInt(minor), d = 1n;
+    function apply(v, inverse) {
+      if (!Number.isFinite(v)) throw new RangeError('Invalid factor');
+      var pair = String(v).toLowerCase().split('e'), digits = pair[0].split('.');
+      var exp = Number(pair[1] || 0) - (digits[1] || '').length;
+      var num = BigInt(digits.join('')) * 10n ** BigInt(Math.max(0, exp));
+      var den = 10n ** BigInt(Math.max(0, -exp));
+      n *= inverse ? den : num;
+      d *= inverse ? num : den;
+    }
+    factors.forEach(function (v) { apply(v, false); });
+    divisors.forEach(function (v) { apply(v, true); });
+    if (d < 0n) { n = -n; d = -d; }
+    var result = Number((n < 0n ? -1n : 1n) * (((n < 0n ? -n : n) + d / 2n) / d));
+    if (!Number.isSafeInteger(result)) throw new RangeError('Money overflow');
+    return result;
+  }
   function mulMoney(minor, factor) {
-    var r = minor * factor;
-    return r < 0 ? -Math.round(-r) : Math.round(r);
+    return scaled(minor, [factor], []);
   }
   /** Divide with rounding; returns null when divisor is 0. */
   function divMoney(minor, divisor) {
     if (!divisor) return null;
-    var r = minor / divisor;
-    return r < 0 ? -Math.round(-r) : Math.round(r);
+    return scaled(minor, [], [divisor]);
   }
   /** Convert between currencies using user-declared rates {code: unitsOfBasePerOne}. */
   // rates are declared by the user as: 1 unit of CODE = rate units of BASE. Base itself is 1.
@@ -85,9 +105,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     var rf = from === base ? 1 : (rates && +rates[from]);
     var rt = to === base ? 1 : (rates && +rates[to]);
     if (!rf || !rt || !isFinite(rf) || !isFinite(rt) || rf <= 0 || rt <= 0) return null;
-    var targetMajor = (minor / Math.pow(10, decimalsOf(from))) * rf / rt;
-    var r = targetMajor * Math.pow(10, decimalsOf(to));
-    return r < 0 ? -Math.round(-r) : Math.round(r);
+    return scaled(minor, [rf, Math.pow(10, decimalsOf(to))], [rt, Math.pow(10, decimalsOf(from))]);
   }
 
   function formatMoney(minor, currency, locale) {
@@ -187,7 +205,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
 
   WFP.core = {
     CURRENCY_DECIMALS: CURRENCY_DECIMALS, decimalsOf: decimalsOf, parseMoney: parseMoney,
-    toMajorString: toMajorString, mulMoney: mulMoney, divMoney: divMoney, convert: convert,
+    toMajorString: toMajorString, proportion: function (minor, part, whole) { return scaled(minor,[part],[whole]); }, mulMoney: mulMoney, divMoney: divMoney, convert: convert,
     formatMoney: formatMoney, normalizeDigits: normalizeDigits, parseNum: parseNum, round: round,
     isISODate: isISODate, dayNum: dayNum, fromDayNum: fromDayNum, addDays: addDays, diffDays: diffDays,
     addMonths: addMonths, todayISO: todayISO, monthKey: monthKey, monthsBetween: monthsBetween,
@@ -210,8 +228,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     var out = [];
     (db.odometer || []).forEach(function (r) { if (r.vehicleId === vehicleId) out.push({ date: r.date, value: +r.value, src: 'odometer', id: r.id }); });
     (db.fuel || []).forEach(function (r) { if (r.vehicleId === vehicleId && r.odometer !== null && r.odometer !== undefined && r.odometer !== '') out.push({ date: r.date, value: +r.odometer, src: 'fuel', id: r.id }); });
-    (db.workOrders || []).forEach(function (r) { if (r.vehicleId === vehicleId && r.status === 'completed' && r.odometer) out.push({ date: r.completedDate || r.openedDate, value: +r.odometer, src: 'workOrders', id: r.id }); });
-    (db.inspections || []).forEach(function (r) { if (r.vehicleId === vehicleId && r.odometer) out.push({ date: r.date, value: +r.odometer, src: 'inspections', id: r.id }); });
+    (db.workOrders || []).forEach(function (r) { if (r.vehicleId === vehicleId && r.status === 'completed' && r.odometer != null && r.odometer !== "") out.push({ date: r.completedDate || r.openedDate, value: +r.odometer, src: 'workOrders', id: r.id }); });
+    (db.inspections || []).forEach(function (r) { if (r.vehicleId === vehicleId && r.odometer != null && r.odometer !== "") out.push({ date: r.date, value: +r.odometer, src: 'inspections', id: r.id }); });
     var v = (db.vehicles || []).filter(function (x) { return x.id === vehicleId; })[0];
     if (v && v.initialOdometer !== undefined && v.initialOdometer !== null && v.initialOdometer !== '' && v.inServiceDate) {
       out.push({ date: v.inServiceDate, value: +v.initialOdometer, src: 'vehicles', id: v.id });
@@ -347,20 +365,34 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
    *  movement: {type: receive|issue|adjust|return, qty (>0), unitCost (minor, receive only), date} */
   function stockLedger(movements) {
     var ms = movements.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq || 0) - (b.seq || 0); });
-    var onHand = 0, value = 0, ledger = [], errors = [];
+    var onHand = 0, value = 0, ledger = [], errors = [], issues = new Map();
     ms.forEach(function (m) {
       var q = +m.qty;
       if (!(q > 0)) { errors.push({ id: m.id, code: 'qty_positive' }); return; }
       var avg = onHand > 0 ? value / onHand : 0;
       var cost = 0;
-      if (m.type === 'receive') { cost = C.mulMoney(+m.unitCost || 0, q); onHand += q; value += cost; }
-      else if (m.type === 'return') { cost = C.mulMoney(+m.unitCost || Math.round(avg), q); onHand += q; value += cost; }
+      if (m.type === 'receive') { cost = C.mulMoney(+m.unitCost || 0, q); onHand = round6(onHand + q); value += cost; }
+      else if (m.type === 'return') {
+        if (m.issueId) {
+          var issue = issues.get(m.issueId);
+          if (!issue || issue.ref !== m.ref || issue.qty !== q) {
+            errors.push({ id: m.id, code: 'invalid_return' }); return;
+          }
+          cost = issue.cost;
+          issues.delete(m.issueId);
+        } else {
+          // Historical records did not identify the original issue.
+          cost = C.mulMoney(m.unitCost == null ? Math.round(avg) : +m.unitCost, q);
+        }
+        onHand = round6(onHand + q); value += cost;
+      }
       else if (m.type === 'issue' || (m.type === 'adjust' && m.direction === 'out')) {
         if (q > onHand + 1e-9) { errors.push({ id: m.id, code: 'insufficient_stock', onHand: onHand }); return; }
-        cost = onHand - q < 1e-9 ? value : Math.round(avg * q);
+        cost = onHand - q < 1e-9 ? value : (onHand ? C.proportion(value,q,onHand) : 0);
+        if (m.type === 'issue') issues.set(m.id, {qty:q, cost:cost, ref:m.ref});
         onHand = round6(onHand - q); value -= cost;
         if (onHand === 0) value = 0;
-      } else if (m.type === 'adjust') { cost = Math.round(avg * q); onHand += q; value += cost; }
+      } else if (m.type === 'adjust') { cost = (onHand ? C.proportion(value,q,onHand) : 0); onHand = round6(onHand + q); value += cost; }
       ledger.push({ id: m.id, date: m.date, type: m.type, qty: q, cost: cost, onHand: onHand, value: value, ref: m.ref || null });
     });
     return { onHand: onHand, avgCost: onHand > 0 ? Math.round(value / onHand) : 0, value: value, ledger: ledger, errors: errors };
@@ -371,6 +403,16 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     var test = movements.concat([{ id: '__test', type: 'issue', qty: qty, date: date, seq: 1e12 }]);
     var r = stockLedger(test);
     return r.errors.length === 0 ? { ok: true } : { ok: false, onHand: stockLedger(movements).onHand, errors: r.errors };
+  }
+  function returned(db, issue) {
+    var records = db.stockMoves.filter(function (m) { return m.ref === issue.ref && m.partId === issue.partId && +m.qty === +issue.qty; });
+    if (records.some(function (m) { return m.type === 'return' && m.issueId === issue.id; })) return true;
+    var old = records.filter(function (m) { return m.type === 'return' && !m.issueId; }).length;
+    if (!old) return false;
+    var unlinked = records.filter(function (m) {
+      return m.type === 'issue' && !records.some(function (r) { return r.type === 'return' && r.issueId === m.id; });
+    });
+    return unlinked.findIndex(function (m) { return m.id === issue.id; }) < old;
   }
   function partStock(db, partId) {
     return stockLedger((db.stockMoves || []).filter(function (m) { return m.partId === partId; }));
@@ -402,7 +444,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   // ---------------- fuel ----------------
   /** Consumption between consecutive full-tank fills (litres or gallons per 100 distance units). */
   function fuelEconomy(db, vehicleId) {
-    var fills = (db.fuel || []).filter(function (f) { return f.vehicleId === vehicleId && f.odometer; })
+    var fills = (db.fuel || []).filter(function (f) { return f.vehicleId === vehicleId && f.odometer != null && f.odometer !== "" && Number.isFinite(+f.odometer); })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.odometer - b.odometer; });
     var segs = [], lastFull = null, qtySince = 0;
     fills.forEach(function (f) {
@@ -424,7 +466,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     if (!C.isISODate(r.expiryDate)) return { status: 'unknown', daysLeft: null };
     var d = C.diffDays(today, r.expiryDate);
     if (d < 0) return { status: 'expired', daysLeft: d };
-    if (d <= (+r.remindDays || 30)) return { status: 'soon', daysLeft: d };
+    if (d <= (r.remindDays == null || r.remindDays === "" || !Number.isFinite(+r.remindDays) ? 30 : +r.remindDays)) return { status: 'soon', daysLeft: d };
     return { status: 'ok', daysLeft: d };
   }
 
@@ -463,7 +505,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     odometerReadings: odometerReadings, currentOdometer: currentOdometer, checkOdometer: checkOdometer,
     distanceInPeriod: distanceInPeriod, scheduleStatus: scheduleStatus, completeSchedule: completeSchedule,
     maintenanceDue: maintenanceDue, mergeIntervals: mergeIntervals, downtimeDays: downtimeDays,
-    stockLedger: stockLedger, moveCosts: moveCosts, canIssue: canIssue, partStock: partStock, workOrderCost: workOrderCost,
+    returned: returned, stockLedger: stockLedger, moveCosts: moveCosts, canIssue: canIssue, partStock: partStock, workOrderCost: workOrderCost,
     fuelEconomy: fuelEconomy, renewalStatus: renewalStatus, inspectionResult: inspectionResult,
     validateVehicle: validateVehicle, normKey: normKey, findById: findById, VIN_RE: VIN_RE
   };
@@ -531,7 +573,22 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     var from = opts.from, to = opts.to, today = opts.today || to;
     var vehicles = (db.vehicles || []).filter(function (v) { return (!opts.vehicleIds || opts.vehicleIds.indexOf(v.id) >= 0) && activeInPeriod(v, from, to); });
     var fleetWarnings = [];
-    var rows = {};
+    var rows = Object.create(null);
+    // Index once per run so all vehicle readings are scanned only once.
+    var byVehicle = new Map(), byOrder = new Map();
+    vehicles.forEach(function(v) {
+      byVehicle.set(v.id, {vehicles:[v],odometer:[],fuel:[],workOrders:[],inspections:[]});
+    });
+    ['odometer','fuel','workOrders','inspections'].forEach(function (key) {
+      (db[key] || []).forEach(function (r) {
+        var group=byVehicle.get(r.vehicleId);
+        if (group) group[key].push(r);
+      });
+    });
+    (db.stockMoves || []).forEach(function (m) {
+      if (!byOrder.has(m.ref)) byOrder.set(m.ref,[]);
+      byOrder.get(m.ref).push(m);
+    });
     vehicles.forEach(function (v) {
       rows[v.id] = {
         vehicleId: v.id, plate: v.plate, name: v.name || '', type: v.type || '',
@@ -561,7 +618,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     (db.workOrders || []).forEach(function (w) {
       var row = rows[w.vehicleId]; if (!row) return;
       if (w.status === 'completed' && inPeriod(w.completedDate, from, to)) {
-        var c = F.workOrderCost(db, w, moveCostCache);
+        var c = F.workOrderCost({stockMoves:byOrder.get(w.id) || []}, w, moveCostCache);
         add(row, 'maintenance', { id: w.id, date: w.completedDate }, c.total, w.currency);
       } else if ((w.status === 'open' || w.status === 'in_progress') && w.openedDate <= to) {
         row.pendingWorkOrders++;
@@ -588,12 +645,12 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     var totalDistance = 0, totalRevenue = 0, activeCount = 0;
     vehicles.forEach(function (v) {
       var row = rows[v.id];
-      var d = F.distanceInPeriod(db, v.id, from, to);
+      var d = F.distanceInPeriod(byVehicle.get(v.id), v.id, from, to);
       row.distance = d.distance;
       row.distanceReadings = d.readings.map(function (r) { return { src: r.src, id: r.id, date: r.date, value: r.value }; });
       if (!d.complete) pushWarn(row, 'no_opening_odometer');
       if (d.distance === 0) pushWarn(row, 'zero_distance');
-      var dt = F.downtimeDays(db, v.id, from, to, today);
+      var dt = F.downtimeDays(byVehicle.get(v.id), v.id, from, to, today);
       row.downtimeDays = dt.days; row.downtimeRefs = dt.refs;
       if (A.depreciationEnabled) {
         var dep = depreciation(v, from, to, base, rates);
@@ -612,14 +669,16 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     if (overheadTotal > 0 && activeCount > 0) {
       if (method === 'distance' && totalDistance === 0) { method = 'equal'; fleetWarnings.push('overhead_fallback_equal_distance'); }
       if (method === 'revenue' && totalRevenue === 0) { method = 'equal'; fleetWarnings.push('overhead_fallback_equal_revenue'); }
-      var allocated = 0, ids = vehicles.map(function (v) { return v.id; });
+      var allocated = 0, cumulative = 0, ids = vehicles.map(function (v) { return v.id; });
       ids.forEach(function (id, i) {
         var row = rows[id], share;
         if (method === 'distance') share = row.distance / totalDistance;
         else if (method === 'revenue') share = Math.max(0, row.revenue) / totalRevenue;
         else share = 1 / activeCount;
         // last vehicle takes the rounding remainder so the total allocated equals the declared total exactly
-        row.overhead = i === ids.length - 1 ? overheadTotal - allocated : Math.round(overheadTotal * share);
+        cumulative += share;
+        var target = i === ids.length - 1 ? overheadTotal : Math.min(overheadTotal, Math.round(overheadTotal * cumulative));
+        row.overhead = target - allocated;
         allocated += row.overhead;
       });
     }
@@ -1676,7 +1735,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     fuel_cost: 'الوقود', maint_cost: 'الصيانة', other_cost: 'مباشرة أخرى', direct_cost: 'التكاليف المباشرة', contribution: 'المساهمة (الإيراد − التكاليف المباشرة)', depreciation: 'الإهلاك', overhead: 'المصاريف العامة الموزعة',
     downtime_cost: 'تكلفة التوقف', result_alloc: 'النتيجة بعد التوزيعات المعلنة', distance: 'المسافة', cost_per: 'التكلفة المباشرة لكل {u}', full_cost_per: 'التكلفة الكاملة لكل {u}', margin: 'هامش المساهمة',
     downtime_days: 'أيام التوقف', data_warnings: 'تنبيهات البيانات', flags: 'مؤشرات', trace: 'عرض السجلات المصدر', trace_title: 'من أين جاءت هذه الأرقام', excluded: 'مستبعد (غير محسوب)',
-    fleet_total: 'إجمالي الأسطول', incomplete_n: '{n} مركبة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', incomplete_n_one: 'مركبة واحدة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', not_net_profit: 'ليست صافي ربح: التوزيعات هي افتراضاتك المعلنة.',
+    fleet_total: 'إجمالي الأسطول', incomplete_n: 'عدد المركبات ذات البيانات الناقصة: {n} — راجع التنبيهات قبل اتخاذ القرار.', incomplete_n_one: 'مركبة واحدة بياناتها ناقصة — راجع التنبيهات قبل اتخاذ القرار.', not_net_profit: 'ليست صافي ربح: التوزيعات هي افتراضاتك المعلنة.',
     sc_pick_hint: 'اختر مركبة من الأعلى لمقارنة إبقائها أو إصلاحها أو استبدالها.', sc_suggest: 'مركبات يقترح التحليل المالي مراجعتها:',
     fl_high_cost: 'تكلفة عالية لكل مسافة', fl_negative_contribution: 'مساهمة سالبة', fl_negative_after_allocations: 'سالبة بعد التوزيع', fl_incomplete_data: 'بيانات ناقصة',
     w_no_opening_odometer: 'لا توجد قراءة عداد عند بداية الفترة (قد تكون المسافة أقل من الحقيقة)', w_zero_distance: 'لا توجد مسافة مسجلة', w_missing_depreciation_inputs: 'بيانات الإهلاك ناقصة (السعر أو العمر أو تاريخ التشغيل)',
@@ -1849,9 +1908,12 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
     if (this.channel) try { this.channel.postMessage({ rev: next }); } catch (e) { }
   };
   Store.prototype.replaceAll = async function (data, action) {
-    this.db = data;
-    this.audit(action || 'restore', 'data', null, null, null);
-    await this.persist();
+    var previous = this.db;
+    try {
+      this.db = data;
+      this.audit(action || 'restore', 'data', null, null, null);
+      await this.persist();
+    } catch (e) { this.db = previous; throw e; }
     this.emit('change');
   };
   Store.prototype.on = function (fn) { this.listeners.push(fn); };
@@ -1954,7 +2016,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   UI.date = function (s) { return s ? C.formatDate(s, UI.locale()) : '—'; };
   UI.du = function () { return UI.ctx.settings.distanceUnit === 'mi' ? 'mi' : 'km'; };
   UI.vu = function () { return UI.ctx.settings.volumeUnit === 'gal' ? 'gal' : 'L'; };
-  UI.dist = function (n) { return n === null || n === undefined ? '—' : iso(UI.num(n, 0) + ' ' + UI.du()); };
+  UI.vol = function (n, d) { return n === null || n === undefined ? '—' : iso(UI.num(n, d === undefined ? 1 : d) + '\u00a0' + UI.vu()); };
+  UI.dist = function (n) { return n === null || n === undefined ? '—' : iso(UI.num(n, 0) + '\u00a0' + UI.du()); };
 
   /** Human text for remaining distance / days (negative = overdue). */
   UI.distLeft = function (n) { if (n === null || n === undefined) return '—'; return n < 0 ? T('over_by', { v: UI.dist(-n) }) : UI.dist(n); };
@@ -2267,7 +2330,8 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       var due = F.maintenanceDue(db, td);
       var overdue = due.filter(function (x) { return x.status.status === 'overdue' || x.status.status === 'due'; });
       var openWO = db.workOrders.filter(function (w) { return w.status === 'open' || w.status === 'in_progress'; });
-      var ren = db.renewals.map(function (r) { return { r: r, s: F.renewalStatus(r, td) }; }).filter(function (x) { return x.s.status === 'expired' || x.s.status === 'soon'; });
+      var ren = db.renewals.map(function (r) { return { r: r, s: F.renewalStatus(r, td) }; }).filter(function (x) { return x.s.status === 'expired' || x.s.status === 'soon'; })
+        .sort(function (a, b) { return a.s.daysLeft - b.s.daysLeft; });
       var a30 = FIN.analyze(db, { from: C.addDays(td, -29), to: td, today: td, assumptions: { overheadMethod: 'none', depreciationEnabled: false } });
       var a90 = FIN.analyze(db, { from: C.addDays(td, -89), to: td, today: td, assumptions: { overheadMethod: 'none', depreciationEnabled: false } });
       var a12 = FIN.analyze(db, { from: C.addDays(C.addMonths(td, -12), 1), to: td, today: td });
@@ -2285,7 +2349,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       // needs attention list
       var items = [];
       overdue.slice(0, 8).forEach(function (x) { items.push('<li>' + UI.statusBadge('ds_', x.status.status) + ' ' + plateLink(x.vehicle.id) + ' — <bdi>' + esc(x.schedule.task) + '</bdi> <span class="muted"><bdi>' + esc(UI.dueText(x.status)) + '</bdi></span></li>'); });
-      ren.slice(0, 6).forEach(function (x) { items.push('<li>' + UI.statusBadge('rs_', x.s.status) + ' ' + plateLink(x.r.vehicleId) + ' — ' + esc(T('rt_' + x.r.type)) + ' <span class="muted">' + esc(UI.date(x.r.expiryDate)) + '</span></li>'); });
+      ren.slice(0, 6).forEach(function (x) { items.push('<li>' + UI.statusBadge('rs_', x.s.status) + ' ' + plateLink(x.r.vehicleId) + ' — ' + esc(T('rt_' + x.r.type)) + ' <span class="muted"><bdi>' + esc(UI.date(x.r.expiryDate) + ' (' + UI.daysLeft(x.s.daysLeft) + ')') + '</bdi></span></li>'); });
       db.defects.filter(function (d) { return d.status === 'open' && d.severity !== 'minor'; }).slice(0, 4).forEach(function (d) { items.push('<li>' + UI.statusBadge('sev_', d.severity) + ' ' + plateLink(d.vehicleId) + ' — <bdi>' + esc(d.description) + '</bdi></li>'); });
       html += '<div class="cols"><section class="card"><h2>' + esc(T('due_now')) + '</h2>' + (items.length ? '<ul class="list">' + items.join('') + '</ul>' : '<p class="empty">' + esc(T('nothing_due')) + '</p>') + '<p><a href="#/maintenance">' + esc(T('view_all')) + ' →</a></p></section>';
       var flagged = a12.vehicles.filter(function (r) { return r.flags.length; }).slice(0, 8);
@@ -2435,7 +2499,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       var econ = F.fuelEconomy(db, v.id);
       html += '<div class="kpis">' +
         '<div class="kpi"><span>' + esc(T('current_odometer')) + '</span><b>' + esc(UI.dist(odo)) + '</b></div>' +
-        '<div class="kpi"><span>' + esc(T('economy')) + '</span><b>' + esc(econ.average === null ? '—' : T('per100', { v: UI.num(econ.average, 1) + ' ' + UI.vu(), u: UI.du() })) + '</b></div>' +
+        '<div class="kpi"><span>' + esc(T('economy')) + '</span><b>' + esc(econ.average === null ? '—' : T('per100', { v: UI.vol(econ.average), u: UI.du() })) + '</b></div>' +
         (a ? '<div class="kpi"><span>' + esc(T('contribution')) + ' · ' + esc(T('last_12m')) + '</span><b>' + esc(UI.money(a.contribution)) + '</b></div><div class="kpi"><span>' + esc(T('cost_per', { u: UI.du() })) + '</span><b>' + esc(a.costPerDistance === null ? '—' : UI.money(a.costPerDistance)) + '</b></div>' : '') + '</div>';
       if (a && a.warnings.length) html += '<div class="note warn">' + a.warnings.map(function (w) { return esc(T('w_' + w)); }).join('<br>') + '</div>';
       var due = F.maintenanceDue(db, td).filter(function (x) { return x.vehicle.id === v.id; });
@@ -2667,7 +2731,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
         { key: 'p', label: 'sku', render: function (m) { var pt = S().get('parts', m.partId) || {}; return esc((pt.sku || '') + ' · ' + (pt.name || '')); } },
         { key: 'type', label: 'type', render: function (m) { return esc(T('mv_' + m.type)); } }, { key: 'qty', label: 'qty', num: true },
         { key: 'cost', label: 'total', num: true, render: function (m) { return esc(UI.money(costs[m.id] || 0)); } },
-        { key: 'a', label: 'actions', render: function (m) { return m.type === 'issue' && w.status !== 'completed' && can('edit_maintenance') ? '<button class="btn sm" data-act="returnPart" data-id="' + esc(m.id) + '">' + esc(T('return_part')) + '</button>' : ''; } }
+        { key: 'a', label: 'actions', render: function (m) { return m.type === 'issue' && !F.returned(D(),m) && w.status !== 'completed' && m.date <= today() && can('edit_maintenance') ? '<button class="btn sm" data-act="returnPart" data-id="' + esc(m.id) + '">' + esc(T('return_part')) + '</button>' : ''; } }
       ], moves) + '</section>';
       html += '<section class="card"><h3>' + esc(T('external')) + '</h3>' + UI.table([{ key: 'vendor', label: 'vendor' }, { key: 'amount', label: 'amount', num: true, render: function (l) { return esc(UI.money(l.amount, cur)); } }], (w.external || []).map(function (l, i) { return Object.assign({ id: 'e' + i }, l); })) + '</section>';
       var dt = C.isISODate(w.downStart) ? C.diffDays(w.downStart, C.isISODate(w.downEnd) ? w.downEnd : today()) + 1 : 0;
@@ -2693,8 +2757,11 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   };
   A.returnPart = async function (el) {
     var m = S().get('stockMoves', el.dataset.id); if (!m) return;
-    var cost = F.moveCosts(D())[m.id] || 0;
-    try { await S().upsert('stockMoves', { partId: m.partId, type: 'return', qty: m.qty, unitCost: Math.round(cost / m.qty), date: today(), ref: m.ref, seq: Date.now() }); WFP.app.refresh(); } catch (e) { WFP.app.handleError(e); }
+    var order = S().get('workOrders',m.ref);
+    if (!can('edit_maintenance') || !order || order.status === 'completed' || m.type !== 'issue' || m.date > today() || F.returned(D(),m)) return;
+    var cost = F.moveCosts(D())[m.id];
+    if (cost == null) return;
+    try { await S().upsert('stockMoves', { partId: m.partId, type: 'return', issueId: m.id, qty: m.qty, unitCost: Math.round(cost / m.qty), date: today(), ref: m.ref, seq: Date.now() }); WFP.app.refresh(); } catch (e) { WFP.app.handleError(e); }
   };
   A.completeWO = function (el) {
     var w = S().get('workOrders', el.dataset.id);
@@ -2807,12 +2874,12 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
         '<label class="inl">' + esc(T('from')) + ' <input type="date" name="from" value="' + esc(from) + '"></label><label class="inl">' + esc(T('to')) + ' <input type="date" name="to" value="' + esc(to) + '"></label><button class="btn">' + esc(T('filter')) + '</button></form>' +
         (can('edit_maintenance') ? '<button class="btn primary" data-act="addFuel" data-vehicle="' + esc(q.v || '') + '">+ ' + esc(T('add_fuel')) + '</button>' : '') + '</div>';
       var totQ = 0, totC = 0; rows.forEach(function (f) { totQ += +f.quantity || 0; var cv = C.convert(+f.totalCost || 0, f.currency || UI.base(), UI.base(), UI.ctx.settings.rates, UI.base()); totC += cv || 0; });
-      html += '<p class="muted">' + esc(T('rows_n', { n: rows.length })) + ' · ' + esc(UI.num(totQ, 1)) + ' ' + esc(UI.vu()) + ' · ' + esc(UI.money(totC)) + '</p>';
-      if (q.v) { var e = F.fuelEconomy(db, q.v); html += '<p>' + esc(T('economy')) + ': <b>' + esc(e.average === null ? '—' : T('per100', { v: UI.num(e.average, 1) + ' ' + UI.vu(), u: UI.du() })) + '</b> <small class="muted">' + esc(T('economy_note')) + '</small></p>'; }
+      html += '<p class="muted">' + esc(T('rows_n', { n: rows.length })) + ' · ' + esc(UI.vol(totQ)) + ' · ' + esc(UI.money(totC)) + '</p>';
+      if (q.v) { var e = F.fuelEconomy(db, q.v); html += '<p>' + esc(T('economy')) + ': <b>' + esc(e.average === null ? '—' : T('per100', { v: UI.vol(e.average), u: UI.du() })) + '</b> <small class="muted">' + esc(T('economy_note')) + '</small></p>'; }
       html += UI.table([
         { key: 'date', label: 'date', render: function (f) { return esc(UI.date(f.date)); } }, { key: 'v', label: 'vehicle', render: function (f) { return plateLink(f.vehicleId); } },
         { key: 'odometer', label: 'odometer', num: true, render: function (f) { return esc(f.odometer ? UI.dist(f.odometer) : '—'); } },
-        { key: 'quantity', label: 'quantity', num: true, render: function (f) { return esc(UI.num(f.quantity, 1) + ' ' + UI.vu()); } },
+        { key: 'quantity', label: 'quantity', num: true, render: function (f) { return esc(UI.vol(f.quantity)); } },
         { key: 'totalCost', label: 'total_cost', num: true, render: function (f) { return esc(UI.money(f.totalCost, f.currency)); } },
         { key: 'fullTank', label: 'full_tank', render: function (f) { return esc(T(f.fullTank ? 'yes' : 'no')); } }, { key: 'station', label: 'station' },
         { key: 'a', label: 'actions', render: function (f) { return can('edit_maintenance') ? '<button class="btn sm" data-act="editFuel" data-id="' + esc(f.id) + '">' + esc(T('edit')) + '</button>' : ''; } }
@@ -3001,7 +3068,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
         { key: 'distance', label: 'distance', num: true, render: function (r) { return esc(UI.dist(r.distance)); } },
         { key: 'cpd', label: 'cost_per', labelText: T('cost_per', { u: du }), num: true, render: function (r) { return esc(r.costPerDistance === null ? '—' : UI.money(r.costPerDistance)); } },
         { key: 'downtimeDays', label: 'downtime_days', num: true },
-        { key: 'flags', label: 'flags', render: function (r) { return r.flags.map(function (fl) { return UI.badge(fl === 'incomplete_data' ? 'muted' : 'bad', T('fl_' + fl)); }).join(' ') + (r.warnings.length ? '<br><small class="muted">' + r.warnings.map(function (w) { return esc(T('w_' + w)); }).join('; ') + '</small>' : ''); } },
+        { key: 'flags', label: 'flags', render: function (r) { return r.flags.map(function (fl) { return UI.badge(fl === 'incomplete_data' ? 'muted' : 'bad', T('fl_' + fl)); }).join(' ') + (r.warnings.length ? '<br><small class="muted">' + r.warnings.map(function (w) { return esc(T('w_' + w)); }).join(' · ') + '</small>' : ''); } },
         { key: 'tr', label: 'details', render: function (r) { return '<button class="btn sm" data-act="trace" data-id="' + esc(r.vehicleId) + '">' + esc(T('trace')) + '</button> <a class="btn sm" href="#/scenarios/' + esc(r.vehicleId) + '">' + esc(T('compare_options')) + '</a>'; } }
       ], rows.map(function (r) { r.id = r.vehicleId; return r; }), { label: T('fin_title') });
       var trend = FIN.monthlyTrend(db, per.from, per.to);
@@ -3064,7 +3131,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
       html += '<form id="sc-form" class="form"><div class="grid">' + fieldsTop.map(function (f) { return inputHtml(f, d[f.key]); }).join('') + '</div><div class="sc-cols">' +
         ['keep', 'repair', 'replace'].map(function (k) {
           return '<fieldset class="card"><legend>' + esc(T('opt_' + k)) + '</legend>' + optFields().map(function (f) { return inputHtml(Object.assign({}, f, { key: k + '.' + f.key }), d[k][f.key]); }).join('') + '</fieldset>';
-        }).join('') + '</div></form><p class="muted small">' + esc(T('sc_basis', { m: d.observedMonths })) + (d.basis.warnings.length ? ' ' + d.basis.warnings.map(function (w) { return esc(T('w_' + w)); }).join('; ') : '') + '</p><div id="sc-out" aria-live="polite"></div>';
+        }).join('') + '</div></form><p class="muted small">' + esc(T('sc_basis', { m: d.observedMonths })) + (d.basis.warnings.length ? ' ' + d.basis.warnings.map(function (w) { return esc(T('w_' + w)); }).join(' · ') : '') + '</p><div id="sc-out" aria-live="polite"></div>';
       return html;
     },
     mount: function (el, p) {
@@ -3381,7 +3448,7 @@ var WFP = window.WFP = window.WFP || {}; WFP.BUILD = {"version":"1.0.1","demo":t
   var T = function (k, p) { return WFP.i18n.t(k, p); };
   var esc = C.esc;
   var V = WFP.VIEWS, A = WFP.ACTIONS;
-  WFP.BUILD = WFP.BUILD || { version: '1.0.1', demo: false, demoVehicleCap: 30, buyUrl: '' };
+  WFP.BUILD = WFP.BUILD || { version: '1.0.2', demo: false, demoVehicleCap: 30, buyUrl: '' };
 
   var NAV = [
     ['nav_group_ops', [['dashboard', 'nav_dashboard', 'view'], ['vehicles', 'nav_vehicles', 'view'], ['maintenance', 'nav_maintenance', 'view'], ['workorders', 'nav_workorders', 'view'], ['inspections', 'nav_inspections', 'view'], ['defects', 'nav_defects', 'view'], ['fuel', 'nav_fuel', 'view'], ['parts', 'nav_parts', 'view'], ['renewals', 'nav_renewals', 'view']]],
