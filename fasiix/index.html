@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fasiix</title>
-<meta name="description" content="Baro Qur’aanka iyo Carabiga, af Soomaali lagu sharxay. تعلّم القرآن والعربية بشرح صومالي.">
+<meta name="description" content="Carabiga ka baro macallimiin afkooda hooyo yahay Carabi. تعلّم العربية من معلمين لغتهم الأولى العربية.">
 <meta property="og:title" content="Fasiix">
-<meta property="og:description" content="Baro Qur’aanka iyo Carabiga, af Soomaali lagu sharxay. تعلّم القرآن والعربية بشرح صومالي.">
+<meta property="og:description" content="Carabiga ka baro macallimiin afkooda hooyo yahay Carabi. تعلّم العربية من معلمين لغتهم الأولى العربية.">
 <meta property="og:url" content="https://ahmedqassim540-crypto.github.io/wolf-demos/fasiix/">
 <meta name="claude:search" content="Website of Fasiix, a school teaching Quran and spoken Arabic to Somali speakers. Visitors meet the Arabic teacher, browse six study tracks, take an eight-question level test, see how points and levels work, try an Arabic alphabet lesson, and prepare a WhatsApp message to register. Turquoise poster with a wooden writing slate. Somali, Arabic and English.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+Bhaijaan+2:wght@400;500;700&display=swap">
@@ -31,15 +31,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .logo{font-size:28px;font-weight:700;line-height:1}
 .lang{display:flex;gap:6px}.lang button{background:none;border:1px solid #ffffff80;border-radius:10px;padding:4px 12px}.lang button[aria-pressed=true]{background:#fff;color:#07545a;font-weight:700}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
-h1{font-size:clamp(38px,6.4vw,64px);margin-bottom:16px}.hero p{font-size:19px;max-width:46ch;margin-bottom:24px}
+h1{font-size:clamp(36px,5.6vw,56px);margin-bottom:16px}.hero p{font-size:19px;max-width:46ch;margin-bottom:24px}
 .hero svg{width:100%;max-height:440px;display:block}
 @media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr);gap:20px}.hero svg{max-height:300px}}
 </style>
 <section class="band sea" style="padding-top:20px"><div class="in">
 <header><div class="logo">Fasiix</div><div class="lang" role="group" aria-label="Language"><button data-l="so">Soomaali</button><button data-l="ar" lang="ar">عربي</button><button data-l="en">English</button></div></header>
 <div class="hero"><div>
-<h1 data-i="h1">Baro Qur’aanka, kuna hadal Carabi</h1>
-<p data-i="sub">Macallimiin Carabiga fusxada ah ku baraya, waxna ku sharxa af Soomaali. Casharro toos ah oo WhatsApp ah.</p>
+<h1 data-i="h1">Carabiga ka baro macallimiin afkooda hooyo yahay Carabi</h1>
+<p data-i="sub">Carabiga fusxada ah iyo Qur’aanka, af Soomaali lagu sharxay. Casharro toos ah oo WhatsApp ah.</p>
 <a class="btn" href="#join" data-i="cta">Isdiiwaangeli</a>
 </div>
 <svg viewBox="0 0 420 440" role="img" aria-label="Loox: ا ب ت ث ج ح">
@@ -136,8 +136,8 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 // أرقام واتساب المنصة: [رقم مع مفتاح الدولة، الوصف بالصومالي، بالعربي، بالإنجليزي]
 const WA=[['252636981693','','','']];
 const $=i=>document.getElementById(i),L=['so','ar','en'];let l=0;
-const T={h1:['تعلّم القرآن، وتحدّث العربية','Learn the Quran and speak Arabic'],
-sub:['معلمون يدرّسون العربية الفصحى ويشرحون بالصومالية. دروس مباشرة عبر واتساب.','Teachers of Standard Arabic who explain in Somali. Live lessons on WhatsApp.'],
+const T={h1:['تعلّم العربية من معلمين لغتهم الأولى العربية','Learn Arabic from teachers whose first language is Arabic'],
+sub:['العربية الفصحى والقرآن الكريم، بشرح صومالي. دروس مباشرة عبر واتساب.','Standard Arabic and the Quran, explained in Somali. Live lessons on WhatsApp.'],
 cta:['سجّل الآن','Register'],m2:['تعرّف على الأستاذ أحمد فارح','Meet your teacher, Ahmed Farah'],m2p:['من السعودية، وهو أول من يرحّب بك في Fasiix.','He is from Saudi Arabia, and he is the first person you will meet at Fasiix.'],m2b:['تواصل معه عبر واتساب','Message him on WhatsApp'],
 m3:['العربية لغته الأم','Arabic is his mother tongue'],m4:['مدرس لغة عربية في هرجيسا','Teaches Arabic in Hargeisa'],m5:['حافظ للقرآن الكريم كاملاً','Has memorised the whole Quran'],t2:['اختر مسارك','Choose your track'],t2p:['ست طرق للتعلّم، للصغار والكبار.','Six ways to learn, for children and adults.'],
 l2:['درس مجاني: الحروف','Free lesson: the letters'],l2p:['اضغط على أي حرف لترى اسمه وكلمة تبدأ به.','Tap a letter to see its name and a word that starts with it.'],
