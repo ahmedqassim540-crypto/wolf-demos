@@ -6,8 +6,8 @@
 <title>WOLF Order Intelligence — check every customer PO before it becomes a sales order</title>
 <meta name="description" content="Local, installable purchase-order review for wholesalers and distributors. Reads PDFs, scans, Excel, CSV and saved emails; checks prices, quantities, units, totals and margins. USD 299 one-time.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="sales.css?v=1.1.0-883b38d3">
-<script src="sales.js?v=1.1.0-883b38d3" defer></script>
+<link rel="stylesheet" href="sales.css?v=1.2.0-2c708f84">
+<script src="sales.js?v=1.2.0-2c708f84" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -31,7 +31,7 @@
   <article><h2 data-i="f2h">Revenue Shield</h2><p data-i="f2">Agreed price vs PO price (after discounts), units vs catalog, line and header arithmetic, tax, freight, currency, duplicates and amended POs, missing products, costs and margins — all with exact decimal maths. Confirmed discrepancies are kept apart from possible risks, and each line's money at stake is counted once.</p></article>
   <article><h2 data-i="f3h">Human approval, full audit</h2><p data-i="f3">Roles for admin, reviewer, approver and viewer. Critical findings block approval until fixed or overridden with a written reason. Every edit, override and approval goes into a tamper-evident audit log with version history.</p></article>
   <article><h2 data-i="f4h">Learns your customers</h2><p data-i="f4">Customer profiles, agreed price lists, cost basis and customer-specific item codes. Fuzzy product matches are only suggestions: a person confirms them, and can save the code for next time.</p></article>
-  <article><h2 data-i="f5h">Arabic and English</h2><p data-i="f5">Full Arabic right-to-left interface and mixed Arabic/English documents. Text PDFs in Arabic are read; Arabic scanned images are not read by the bundled OCR and are sent to manual entry — never guessed.</p></article>
+  <article><h2 data-i="f5h">Arabic and English</h2><p data-i="f5">Full Arabic right-to-left interface and mixed Arabic/English documents. Text PDFs in Arabic are read. Arabic scans are read with the free Tesseract engine (optional, installed separately); scans whose numbers use Arabic-Indic digits, and Arabic scans without Tesseract, go to manual entry — never guessed.</p></article>
   <article><h2 data-i="f6h">Your data stays on your computer</h2><p data-i="f6">Installs locally and runs offline. No WOLF server, no telemetry, no AI service required. Exports to Excel, CSV and JSON, plus a WooCommerce order payload in dry-run form (nothing is sent to a store in version 1).</p></article>
 </section>
 

@@ -101,7 +101,7 @@
       unknown_customer: 'Customer not identified', missing_po_date: 'PO date missing/ambiguous', unconfirmed_field: 'Field needs confirmation',
       currency_mismatch: 'Currency differs from contract', no_lines: 'No lines found', unknown_product: 'Unknown product',
       unconfirmed_match: 'Product match not confirmed', invalid_quantity: 'Invalid quantity', quantity_outlier: 'Unusual quantity',
-      unparsed_amount: 'Amounts unreadable', unit_mismatch: 'Unit differs from catalog', missing_unit: 'Unit missing',
+      invalid_discount: 'Invalid price or discount', unparsed_amount: 'Unit price or line total missing or unreadable', unit_mismatch: 'Unit differs from catalog', missing_unit: 'Unit missing',
       fractional_quantity: 'Fractional quantity', line_arithmetic: 'Line arithmetic error', price_currency_mismatch: 'Agreed price in other currency',
       price_below_agreement: 'Price below agreement', price_above_agreement: 'Price above agreement', no_agreed_price: 'No agreed price on file',
       missing_fx: 'No exchange rate declared', missing_cost: 'No cost basis', negative_margin: 'Sells below cost', low_margin: 'Margin below floor',
@@ -114,7 +114,7 @@
       unknown_customer: 'العميل غير معروف', missing_po_date: 'تاريخ الأمر ناقص أو غامض', unconfirmed_field: 'حقل يحتاج تأكيد',
       currency_mismatch: 'العملة تختلف عن العقد', no_lines: 'لا توجد بنود', unknown_product: 'منتج غير معروف',
       unconfirmed_match: 'مطابقة المنتج غير مؤكدة', invalid_quantity: 'كمية غير صحيحة', quantity_outlier: 'كمية غير معتادة',
-      unparsed_amount: 'مبالغ غير مقروءة', unit_mismatch: 'الوحدة تختلف عن الكتالوج', missing_unit: 'الوحدة ناقصة',
+      invalid_discount: 'سعر أو خصم غير صالح', unparsed_amount: 'سعر الوحدة أو إجمالي البند ناقص أو غير مقروء', unit_mismatch: 'الوحدة تختلف عن الكتالوج', missing_unit: 'الوحدة ناقصة',
       fractional_quantity: 'كمية كسرية', line_arithmetic: 'خطأ حسابي في البند', price_currency_mismatch: 'السعر المتفق عليه بعملة أخرى',
       price_below_agreement: 'السعر أقل من الاتفاق', price_above_agreement: 'السعر أعلى من الاتفاق', no_agreed_price: 'لا يوجد سعر متفق عليه',
       missing_fx: 'لا يوجد سعر صرف معلن', missing_cost: 'لا توجد تكلفة', negative_margin: 'بيع بأقل من التكلفة', low_margin: 'هامش أقل من الحد',
@@ -156,7 +156,7 @@
     unit_mismatch: 'وحدة الطلب تختلف عن وحدة الكتالوج — معنى الكمية غير واضح',
     unknown_customer: 'العميل غير محدد',
     unknown_product: 'المنتج غير موجود في الكتالوج أو رموز العميل',
-    unparsed_amount: 'سعر الوحدة وإجمالي البند غير مقروءين',
+    unparsed_amount: 'سعر الوحدة أو إجمالي البند ناقص أو غير مقروء',
     unreadable_pages: 'بعض الصفحات لم تُقرأ؛ أدخل بنودها يدوياً',
   };
   // Arabic for messages that come from the service or the demo engine (English source text)
@@ -202,7 +202,11 @@
     t(k, ...a) { const v = (lang === 'ar' ? ar : en)[k] ?? en[k] ?? k; return typeof v === 'function' ? v(...a) : v; },
     err(msg) { msg = String(msg ?? ''); if (lang !== 'ar') return msg; for (const [re, fn] of errAr) { const m = re.exec(msg); if (m) return fn(m); } return msg; },
     f(code) { return findings[lang][code] || findings.en[code] || code; },
-    fdesc(code, message) { return lang === 'ar' ? (fdescAr[code] || '') : message; },
+    fdesc(code, message) {
+      if (lang === 'ar') return fdescAr[code] || '';
+      if (code === 'unconfirmed_field') return 'Check this field against the original document before approval.';
+      return message;
+    },
     keys() { return Object.keys(en); },
     missingAr() { return Object.keys(en).filter(k => !(k in ar)).concat(Object.keys(findings.en).filter(k => !(k in findings.ar))); },
   };

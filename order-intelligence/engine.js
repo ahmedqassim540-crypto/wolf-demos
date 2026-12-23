@@ -50,7 +50,7 @@
 
   const NON_OVERRIDABLE = new Set(['missing_po_number', 'missing_currency', 'unknown_product',
     'unconfirmed_match', 'duplicate_document', 'unconfirmed_field', 'unknown_customer', 'no_lines',
-    'unreadable_pages', 'invalid_quantity', 'unparsed_amount']);
+    'unreadable_pages', 'invalid_quantity', 'unparsed_amount', 'missing_unit', 'missing_grand_total', 'line_arithmetic', 'subtotal_mismatch', 'grand_total_mismatch', 'tax_arithmetic', 'invalid_discount']);
   const CATEGORY = {"unconfirmed_field": "ocr_confidence", "unreadable_pages": "ocr_confidence", "unparsed_amount": "ocr_confidence", "missing_po_number": "data_missing", "missing_currency": "data_missing", "unknown_customer": "data_missing", "missing_po_date": "data_missing", "no_lines": "data_missing", "unknown_product": "data_missing", "unconfirmed_match": "data_missing", "missing_unit": "data_missing", "missing_fx": "data_missing", "missing_cost": "data_missing", "no_agreed_price": "data_missing", "missing_grand_total": "data_missing", "line_arithmetic": "source_discrepancy", "subtotal_mismatch": "source_discrepancy", "tax_arithmetic": "source_discrepancy", "grand_total_mismatch": "source_discrepancy", "negative_freight": "source_discrepancy", "invalid_quantity": "source_discrepancy", "duplicate_document": "source_discrepancy", "possible_duplicate_po": "source_discrepancy", "amended_po": "source_discrepancy", "fractional_quantity": "source_discrepancy", "quantity_outlier": "source_discrepancy", "tax_rate_differs": "source_discrepancy", "price_below_agreement": "financial_risk", "price_above_agreement": "financial_risk", "negative_margin": "financial_risk", "low_margin": "financial_risk", "currency_mismatch": "financial_risk", "price_currency_mismatch": "financial_risk", "unit_mismatch": "financial_risk"};
   const UNIT_SYNONYMS = [['EA', 'EACH', 'PC', 'PCS', 'PIECE', 'NOS', 'حبة', 'قطعة'], ['BOX', 'BX'],
     ['PK', 'PACK', 'PKT'], ['CTN', 'CARTON', 'كرتون'], ['DRM', 'DRUM'], ['RL', 'ROLL', 'RLS'], ['KG', 'KGS'],
@@ -110,7 +110,7 @@
       const unit = val(ln.unit);
       const m = ln.match || {}; const sku = m.sku;
       const exp = [];
-      for (const fname of ['quantity', 'unit_price', 'line_total', 'sku', 'unit']) {
+      for (const fname of ['quantity', 'unit_price', 'line_total', 'sku', 'unit', 'discount_pct']) {
         const f = ln[fname];
         if (f && typeof f === 'object' && ['uncertain', 'ambiguous'].includes(f.status) && !f.confirmed)
           addF('unconfirmed_field', 'critical', 'possible', `Line field '${fname}' read with low confidence — confirm against source`, key, null, { field: fname });
@@ -121,11 +121,13 @@
         addF('unconfirmed_match', 'critical', 'possible', 'Product match is a suggestion — a person must confirm it', key, null, { suggestions: (m.suggestions || []).map(x => x.sku) });
       if (qty === null || qty <= 0n) addF('invalid_quantity', 'critical', 'confirmed', 'Quantity missing, zero or negative', key);
       else if (qty > D(s.qty_max)) addF('quantity_outlier', 'warning', 'possible', 'Quantity above configured maximum', key, null, { qty });
-      if (price === null && printed === null) addF('unparsed_amount', 'critical', 'possible', 'Unit price and line total unreadable', key);
+      if (disc < ZERO || disc > D('100') || (price !== null && price < ZERO))
+        addF('invalid_discount','critical','confirmed','Invalid price or discount',key);
+      if (price === null || printed === null) addF('unparsed_amount', 'critical', 'possible', 'Unit price or line total missing or unreadable', key);
       const prod = sku ? products[sku] : null;
       if (prod && unit && !sameUnit(unit, prod.unit))
         addF('unit_mismatch', 'critical', 'confirmed', 'Order unit differs from catalog unit — quantity meaning is unclear', key, null, { po_unit: unit, catalog_unit: prod.unit });
-      else if (prod && !unit) addF('missing_unit', 'warning', 'possible', 'Unit not stated on the line', key);
+      else if (prod && !unit) addF('missing_unit', 'critical', 'possible', 'Unit not stated on the line', key);
       if (prod && qty !== null && qty % ONE !== 0n && ['EA', 'BOX', 'PK', 'PC', 'DRM', 'RL', 'SET', 'CTN'].includes((prod.unit || '').toUpperCase()))
         addF('fractional_quantity', 'warning', 'possible', 'Fractional quantity for a countable unit', key, null, { qty });
       let calc = null;
@@ -141,7 +143,7 @@
         }
       }
       const net = calc !== null ? calc : printed;
-      if (printed !== null) sumPrinted = add(sumPrinted, printed);
+      if (net !== null) sumPrinted = add(sumPrinted, printed ?? net);
       if (net !== null) sumCalc = add(sumCalc, net);
       const agreed = custCode && sku ? prices[`${custCode}|${sku}`] : null;
       if (agreed && price !== null && qty !== null) {
@@ -188,6 +190,15 @@
     function costCostIncomplete() { costComplete = false; }
 
     const tot = order.totals || {};
+    if (String(order.method || '').includes('ocr')) {
+      for (const key of ['subtotal','tax']) {
+        if (D(val(tot[key])) === null) addF('unconfirmed_field','critical','possible','Check missing scanned amount against the original',null,null,{field:key});
+      }
+    }
+    for (const [key, f] of Object.entries(tot)) {
+      if (f && ['uncertain','ambiguous','suggested'].includes(f.status) && !f.confirmed)
+        addF('unconfirmed_field', 'critical', 'possible', 'Check total against source', null, null, {field:key});
+    }
     const pSub = D(val(tot.subtotal)), pTax = D(val(tot.tax)), pTaxPct = D(val(tot.tax_pct));
     const pFreight = D(val(tot.freight)) ?? ZERO, pHdisc = D(val(tot.header_discount)) ?? ZERO;
     const pGrand = D(val(tot.grand_total));

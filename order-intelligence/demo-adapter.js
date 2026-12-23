@@ -75,6 +75,7 @@
   function getOrder(id) { const o = S.orders.find(x => x.id === Number(id)); if (!o) throw err(404, 'Order not found'); return o; }
   function bump(o, data, note) {
     if (o.status !== 'in_review') throw err(409, `Order is ${o.status} and can no longer be edited`);
+    S.overrides = S.overrides.filter(entry => entry.order_id !== o.id);
     o.data = data; o.version += 1; o.updated_at = now(); o.customer_code = data.customer_code; o.po_number = v(data.header.po_number);
     S.versions[o.id].push({ version: o.version, user: 'demo', at: now(), note }); audit('order.edit', 'order', o.id, { note }); save(); return { version: o.version };
   }

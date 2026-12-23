@@ -121,5 +121,9 @@ details summary { cursor: pointer; font-weight: 600; }
 
 /* Order page: below 1600px wide the source document sits above the editable order so the line table has the full width. */
 @media (max-width: 1600px) { .split { grid-template-columns: minmax(0, 1fr); } .srcpane { max-height: 42vh; } }
+.grid2 > .wide { grid-column: span 2; }
+@media (max-width: 560px) { .grid2 > .wide { grid-column: 1 / -1; } }
+
+.demo-foot{text-align:center;padding:18px;color:#66758c;font-size:.85rem}.demo-foot a{color:#2f6fed}
 
 .demo-foot{text-align:center;padding:18px;color:#66758c;font-size:.85rem}.demo-foot a{color:#2f6fed}
