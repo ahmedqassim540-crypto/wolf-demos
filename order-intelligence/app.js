@@ -78,6 +78,18 @@
     // static text outside the app (demo footer) follows the language too
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
   }
+  // Light or dark: the user's choice is kept in this browser; otherwise the system setting is followed.
+  function theme() {
+    let t = null; try { t = localStorage.getItem('woi_theme'); } catch (e) { /* private mode */ }
+    if (t !== 'dark' && t !== 'light') t = (globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    return t;
+  }
+  function applyTheme() { document.documentElement.dataset.theme = theme(); }
+  function toggleTheme() {
+    const t = theme() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('woi_theme', t); } catch (e) { /* private mode: this page only */ }
+    document.documentElement.dataset.theme = t; render();
+  }
   function shell(content) {
     const nav = ['dashboard', 'inbox', 'orders', 'review', 'master', 'settings', 'audit'];
     const root = $('#app'); root.replaceChildren();
@@ -88,6 +100,7 @@
       h('nav', { 'aria-label': 'Main' }, nav.map(n => h('button', { class: 'nav' + (state.view === n ? ' on' : ''), 'aria-current': state.view === n ? 'page' : null, onclick: () => go(n) }, T(n)))),
       h('div', { class: 'who' },
         h('button', { class: 'ghost', onclick: () => { I18N.set(I18N.lang === 'ar' ? 'en' : 'ar'); applyLang(); render(); }, lang: I18N.lang === 'ar' ? 'en' : 'ar' }, T('language')),
+        h('button', { class: 'ghost', onclick: toggleTheme, 'aria-pressed': String(theme() === 'dark'), title: T('theme_toggle') }, theme() === 'dark' ? T('theme_light') : T('theme_dark')),
         state.user ? h('span', { class: 'muted' }, h('bdi', {}, state.user.username), ' · ', T('role_' + state.user.role)) : null,
         state.user ? h('button', { class: 'ghost', onclick: async () => { await API.logout(); state.user = null; showLogin(); } }, T('signout')) : null)));
     root.append(h('main', { id: 'main', tabindex: '-1' }, content));
@@ -412,7 +425,7 @@
       statusLine,
       h('div', { class: 'split' },
         h('div', { class: 'card' }, h('h2', {}, T('source')), h('p', { class: 'small muted' }, `${methodLabel(d.method)}${(d.warnings || []).length ? ' · ' + d.warnings.join('; ') : ''}`), srcPane),
-        h('div', {}, h('div', { class: 'card' }, h('h2', {}, T('extraction')), headerBox, h('h3', {}, T('lines')), linesBox, h('h3', {}, T('totals')), totalsBox, actions, editable ? addForm : null), shieldBox)),
+        h('div', { class: 'review-col' }, shieldBox, h('div', { class: 'card' }, h('h2', {}, T('extraction')), headerBox, h('h3', {}, T('lines')), linesBox, h('h3', {}, T('totals')), totalsBox, actions, editable ? addForm : null))),
       h('details', { class: 'card' }, h('summary', {}, T('history')), h('ul', { class: 'plain small' }, history.map(x => h('li', {}, [`v${x.version}`, dt(x.at), x.user, x.note].filter(Boolean).join(' · '))))));
   }
 
@@ -509,6 +522,7 @@
 
   // ------------------------------------------------------------- boot
   async function boot() {
+    applyTheme();
     applyLang();
     try {
       state.status = await API.status();

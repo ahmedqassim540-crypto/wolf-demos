@@ -6,8 +6,8 @@
 <title>WOLF Order Intelligence — check every customer PO before it becomes a sales order</title>
 <meta name="description" content="Local, installable purchase-order review for wholesalers and distributors. Reads PDFs, scans, Excel, CSV and saved emails; checks prices, quantities, units, totals and margins. USD 299 one-time.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="sales.css?v=1.2.0-6be8df48">
-<script src="sales.js?v=1.2.0-6be8df48" defer></script>
+<link rel="stylesheet" href="sales.css?v=1.3.0-044baa3e">
+<script src="sales.js?v=1.3.0-044baa3e" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -29,9 +29,9 @@
 <section id="features" class="grid">
   <article><h2 data-i="f1h">Reads real-world PO files</h2><p data-i="f1">Text PDFs, multi-page orders, Excel and CSV exports, saved .eml emails with attachments. Scanned pages and photos are read with a bundled local OCR engine (English). Every value keeps its page and line so you can check it against the source.</p></article>
   <article><h2 data-i="f2h">Revenue Shield</h2><p data-i="f2">Agreed price vs PO price (after discounts), units vs catalog, line and header arithmetic, tax, freight, currency, duplicates and amended POs, missing products, costs and margins — all with exact decimal maths. Confirmed discrepancies are kept apart from possible risks, and each line's money at stake is counted once.</p></article>
-  <article><h2 data-i="f3h">Human approval, full audit</h2><p data-i="f3">Roles for admin, reviewer, approver and viewer. Critical findings block approval until fixed or overridden with a written reason. Every edit, override and approval goes into a tamper-evident audit log with version history.</p></article>
+  <article><h2 data-i="f3h">Human approval, full audit</h2><p data-i="f3">The review screen shows the source document beside the extracted fields, with warnings first. Roles for admin, reviewer, approver and viewer. Critical findings block approval until fixed or overridden with a written reason. Every edit, override and approval goes into a tamper-evident audit log with version history.</p></article>
   <article><h2 data-i="f4h">Learns your customers</h2><p data-i="f4">Customer profiles, agreed price lists, cost basis and customer-specific item codes. Fuzzy product matches are only suggestions: a person confirms them, and can save the code for next time.</p></article>
-  <article><h2 data-i="f5h">Arabic and English</h2><p data-i="f5">Full Arabic right-to-left interface and mixed Arabic/English documents. Text PDFs in Arabic are read. Arabic scans are read with the free Tesseract engine (optional, installed separately); scans whose numbers use Arabic-Indic digits, and Arabic scans without Tesseract, go to manual entry — never guessed.</p></article>
+  <article><h2 data-i="f5h">Arabic and English</h2><p data-i="f5">Full Arabic right-to-left interface, light and dark modes, and mixed Arabic/English documents. Text PDFs in Arabic are read. Arabic scans are read with the free Tesseract engine (optional, installed separately); numbers in Arabic-Indic digits are read too and always marked for review; Arabic scans without Tesseract go to manual entry — never guessed.</p></article>
   <article><h2 data-i="f6h">Your data stays on your computer</h2><p data-i="f6">Installs locally and runs offline. No WOLF server, no telemetry, no AI service required. Exports to Excel, CSV and JSON, plus a WooCommerce order payload in dry-run form (nothing is sent to a store in version 1).</p></article>
 </section>
 
@@ -47,7 +47,7 @@
 
 <section id="req" class="two">
   <div><h2 data-i="req_h">Requirements</h2><ul>
-    <li data-i="req1">Windows 64-bit and Linux. The offline install was tested on a clean Windows machine (Windows Server 2025) and on Linux; a test on a physical Windows 10/11 PC is still to come. macOS is not tested.</li>
+    <li data-i="req1">Windows 64-bit and Linux. The offline install was tested on clean Windows Server 2025 and Windows 11 on Arm virtual machines and on Linux; a test on an x64 Windows 10/11 PC is still to come. macOS is not tested.</li>
     <li data-i="req2">Python 3.12 on Windows and Linux (free, one-time install from python.org). All other parts are included in the package — no internet needed after installation.</li>
     <li data-i="req3">4 GB RAM (reading a scan used about 0.9 GB in our test), 1 GB free disk, and a modern browser (Edge, Chrome, Firefox).</li>
   </ul></div>
